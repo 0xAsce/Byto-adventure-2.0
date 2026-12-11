@@ -45,6 +45,7 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
 
 /* ---- wordmark, shared by the loading and the title page */
 .mark { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.scc-logo { display: block; width: clamp(44px, 10vmin, 68px); height: auto; object-fit: contain; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .28)); }
 .mark .cn { font-family: var(--f-lat); font-weight: 600; font-size: clamp(46px, 15vmin, 84px); line-height: 1; letter-spacing: .34em; margin-right: -.34em; text-shadow: 0 0 34px rgba(145, 105, 235, .38); }
 .mark .rule { width: 26px; height: 1px; background: var(--sun); margin: clamp(14px, 4vmin, 22px) 0 clamp(12px, 3.4vmin, 18px); }
 .mark .en { font-family: var(--f-lat); font-weight: 400; font-size: clamp(10px, 2.9vmin, 13px); letter-spacing: .62em; margin-right: -.62em; color: rgba(244, 247, 251, .88); text-shadow: 0 1px 12px rgba(5, 8, 13, .55); }
@@ -52,10 +53,14 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
 
 /* ---- loading */
 #load { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 44%, rgba(130, 91, 220, .20), transparent 58%), var(--ink); }
+#load .scc-logo { position: absolute; left: 50%; bottom: calc(var(--gb) + 8px); width: clamp(60px, 13vmin, 88px); transform: translateX(-50%); }
 #load .mark .cn { font-family: var(--f-lat); font-size: clamp(38px, 12vmin, 64px); text-shadow: 0 0 32px rgba(185, 154, 255, .32); }
 #load .bar { width: min(calc(var(--cw) * .46), 190px); height: 1px; background: var(--hair); margin-top: clamp(34px, 9vmin, 52px); overflow: hidden; }
 #load .bar i { display: block; height: 100%; background: var(--sun); transform-origin: 0 50%; transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .6, .2, 1); }
 #load .stage { margin-top: 14px; height: 16px; font-size: 11px; letter-spacing: .5em; margin-right: -.5em; color: var(--faint); }
+.brand-credit { display: flex; align-items: center; gap: 10px; margin-top: clamp(12px, 3vmin, 20px); font-family: var(--f-lat); font-size: 10px; letter-spacing: .16em; color: var(--dim); }
+.brand-credit img { width: 30px; height: 30px; object-fit: contain; }
+.brand-credit strong { color: var(--snow); font-weight: 500; }
 
 /* ---- title */
 #title { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--gt) + clamp(18px, calc(var(--ch) * .07), 64px)) var(--gr) calc(var(--gb) + clamp(10px, calc(var(--ch) * .03), 28px)) var(--gl); box-sizing: border-box; }
@@ -535,6 +540,45 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
 #menu .mbback { appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 36px; margin: -6px 0 6px -8px; padding: 0 10px 0 4px; background: none; border: 0; color: var(--dim); font-family: var(--f-ui); font-size: 13px; letter-spacing: .2em; cursor: pointer; }
 #menu .mbback svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { #menu .mbback:hover { color: var(--snow); } }
+/* SCC refresh: a framed title card, a clearer side-sheet menu and compact instrument panels. */
+#title { isolation: isolate; }
+#title::before { content: ""; position: absolute; z-index: -1; inset: clamp(14px, 3.2vmin, 34px); border: 1px solid rgba(231, 220, 255, .18); border-radius: 26px;
+  background: linear-gradient(135deg, rgba(17, 12, 31, .70), rgba(17, 12, 31, .28) 62%, rgba(17, 12, 31, .08)); box-shadow: 0 20px 70px rgba(5, 4, 12, .18); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+#title .mark { position: relative; }
+#title .mark .scc-logo { width: clamp(40px, 8vmin, 58px); margin-bottom: clamp(14px, 3.5vmin, 24px); }
+#title .brand-credit { margin-top: clamp(14px, 3vmin, 22px); }
+#title .brand-credit img { width: 26px; height: 26px; }
+#title .tag { max-width: 24em; line-height: 1.55; text-wrap: balance; }
+#menu { --menu-accent: rgba(18, 12, 31, .82); }
+#menu .scrim { background: linear-gradient(105deg, rgba(8, 6, 15, .82), rgba(8, 6, 15, .42) 58%, rgba(8, 6, 15, .20)); -webkit-backdrop-filter: blur(12px) saturate(.82); backdrop-filter: blur(12px) saturate(.82); }
+#menu nav { width: clamp(190px, calc(var(--cw) * .24), 300px); border-right: 1px solid rgba(231, 220, 255, .16); background: linear-gradient(180deg, rgba(21, 14, 37, .88), rgba(14, 10, 25, .68)); }
+#menu nav .mk { color: #d3baff; }
+#menu nav #m-go { padding: 10px 14px; border: 1px solid rgba(185, 154, 255, .48); border-radius: 12px; background: rgba(185, 154, 255, .10); }
+#menu .mpane { padding-left: clamp(22px, calc(var(--cw) * .05), 76px); }
+#menu section { box-sizing: border-box; width: min(100%, 760px); padding: clamp(18px, 3vmin, 28px); border: 1px solid rgba(231, 220, 255, .15); border-radius: 20px; background: linear-gradient(145deg, rgba(22, 16, 38, .82), rgba(15, 11, 27, .64)); box-shadow: 0 18px 56px rgba(0, 0, 0, .20); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+#menu section[data-sec="vers"] { width: auto; }
+#menu .cards button, #menu .tiles button { border-radius: 13px; background: rgba(255, 255, 255, .045); }
+#menu .chips button, #menu .pill { background: rgba(255, 255, 255, .045); }
+#hud .spd, #hud .drop { box-sizing: border-box; padding: 12px 16px; border: 1px solid rgba(239, 230, 255, .35); border-radius: 16px; background: linear-gradient(145deg, rgba(20, 13, 35, .76), rgba(11, 9, 20, .48)); box-shadow: 0 10px 28px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#hud .spd { min-width: 128px; }
+#hud .drop { min-width: 112px; }
+#hud .spd b, #hud .drop b { text-shadow: 0 0 24px rgba(185, 154, 255, .20); }
+#hud .tach { height: 3px; border-radius: 4px; background: rgba(239, 230, 255, .22); }
+#hud .tach i { border-radius: inherit; background: linear-gradient(90deg, #a87cff, #f3d9ff); box-shadow: 0 0 10px rgba(185, 154, 255, .55); }
+#app:not(.desk) #hud .spd { min-width: 120px; padding: 10px 13px; }
+#app:not(.desk) #hud .spd .unit { letter-spacing: .16em; }
+#app:not(.desk) #hud #drop2 { display: block; margin: 6px 0 0; font-size: 9px; letter-spacing: .08em; }
+@media (max-width: 560px) {
+  #title::before { inset: 12px; border-radius: 20px; background: linear-gradient(160deg, rgba(17, 12, 31, .78), rgba(17, 12, 31, .44)); }
+  #title .mark .cn { font-size: clamp(40px, 14vmin, 66px); }
+  #title .scc-logo { width: 42px; }
+  #menu nav, #app:not(.desk) #menu nav { width: clamp(150px, 34vw, 190px); }
+  #app.short #title .mark .scc-logo { width: 34px; margin-bottom: 8px; }
+  #app.short #title .brand-credit { margin-top: 8px; }
+  #menu .mpane { padding: var(--gt) 12px var(--gb) 14px !important; }
+  #menu section { padding: 14px; border-radius: 16px; }
+  #hud .spd, #hud .drop { padding: 9px 11px; border-radius: 13px; }
+}
 #app.en #seg b { letter-spacing: .04em; font-weight: 500; font-size: clamp(30px, 8.6vmin, 42px); }
 #app.en.wide #seg b { font-size: clamp(28px, 7vmin, 52px); }
 #app.en #day .t { letter-spacing: .12em; font-weight: 500; }
@@ -545,6 +589,71 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
 #app.en #menu .vrow > span { width: 9em; letter-spacing: .02em; } #app.en #menu .vrow button, #app.en #menu .vgrp > i { letter-spacing: .04em; } #app.en #menu .vrow button { white-space: nowrap; }
 #app.en #pause b { letter-spacing: .1em; margin-right: -.1em; }
 #app.en #tuck { font-size: 10px; letter-spacing: .04em; text-indent: .04em; } #app.en #jump { font-size: 12px; letter-spacing: .02em; }
+/* Arabic interface: RTL layout with an Arabic-capable system font. */
+#app.ar { --f-song: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", sans-serif; font-family: var(--f-song); }
+#app.ar #title .tag { letter-spacing: 0; margin-right: 0; }
+#app.ar #menu nav { padding-left: 0; padding-right: var(--col); border-right: 0; border-left: 1px solid rgba(231, 220, 255, .16); }
+#app.ar #menu nav button::before { left: auto; right: -30px; transform-origin: 0 50%; }
+#app.ar #menu nav button.back { margin-left: 0; margin-right: -12px; padding: 0 6px 0 14px; letter-spacing: 0; }
+#app.ar #spd, #app.ar .unit { direction: ltr; }
+/* Title screen refresh: paired brand and action panels on wide screens, a compact stack on phones. */
+#title { position: relative; justify-content: center; gap: clamp(22px, 5vh, 52px); }
+#title::before { inset: clamp(14px, 3.2vmin, 34px); border-color: rgba(224, 214, 255, .24); border-radius: 30px;
+  background: radial-gradient(ellipse at 18% 20%, rgba(147, 106, 255, .16), transparent 46%), linear-gradient(135deg, rgba(17, 12, 31, .82), rgba(17, 12, 31, .48) 64%, rgba(17, 12, 31, .28)); box-shadow: 0 24px 80px rgba(5, 4, 12, .32); backdrop-filter: blur(12px); }
+#title .mark { max-width: 100%; }
+#title .cta .act, #title .cta .more { width: min(100%, 420px); }
+#title .brand-credit { letter-spacing: .08em; }
+.lang-switch { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border: 1px solid rgba(231, 220, 255, .3); border-radius: 999px;
+  background: rgba(16, 11, 29, .62); color: var(--snow); font: 500 12px/1 var(--f-ui); letter-spacing: .04em; cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.lang-switch:hover { background: rgba(185, 154, 255, .16); border-color: rgba(231, 220, 255, .62); }
+.lang-switch:active { transform: scale(.97); }
+.lang-switch:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+#title .lang-switch { position: absolute; z-index: 2; top: calc(var(--gt) + 8px); right: var(--gr); }
+#app.wide:not(.short) #title { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); grid-template-rows: auto; align-content: center; align-items: center;
+  justify-content: stretch; column-gap: clamp(28px, 7vw, 108px); row-gap: 24px; padding: calc(var(--gt) + clamp(48px, 8vh, 82px)) clamp(34px, 8vw, 124px) calc(var(--gb) + clamp(28px, 6vh, 64px)); }
+#app.wide:not(.short) #title .mark { justify-self: start; width: 100%; text-align: left; }
+#app.wide:not(.short) #title .cta { justify-self: end; align-items: flex-start; width: min(100%, 440px); text-align: left; }
+#app.wide:not(.short) #title .cta .act, #app.wide:not(.short) #title .cta .more { width: 100%; }
+#app.wide:not(.short) #title .cta .how, #app.wide:not(.short) #title .cta .fine { text-align: left; }
+#app.wide:not(.short) #title .lang-switch { top: calc(var(--gt) + 12px); right: clamp(34px, 8vw, 124px); }
+#app.ar.wide:not(.short) #title .mark, #app.ar.wide:not(.short) #title .cta,
+#app.ar.wide:not(.short) #title .cta .how, #app.ar.wide:not(.short) #title .cta .fine { text-align: right; }
+#app.ar.wide:not(.short) #title .cta { align-items: flex-start; }
+/* The menu keeps its useful two-pane structure, but gives the navigation stronger hierarchy and clearer active states. */
+#menu .scrim { background: radial-gradient(ellipse at 48% 42%, rgba(95, 63, 154, .22), transparent 56%), linear-gradient(105deg, rgba(7, 6, 14, .90), rgba(9, 7, 18, .72) 58%, rgba(10, 8, 20, .52)); }
+#menu nav { width: clamp(210px, 25vw, 330px); padding-left: clamp(24px, 4vw, 64px); border-right: 1px solid rgba(231, 220, 255, .2); box-shadow: 16px 0 48px rgba(0, 0, 0, .18); }
+#menu nav button:not(.back) { box-sizing: border-box; width: min(100%, 240px); padding: 10px 14px; border-radius: 11px; letter-spacing: .12em; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
+#menu nav .mrow button { width: auto; }
+#menu nav button::before { left: 0; right: auto; top: 20%; width: 3px; height: 60%; border-radius: 3px; transform: scaleY(0); transform-origin: 50% 100%; }
+#menu nav button.on::before { transform: scaleY(1); }
+#menu nav button.on:not(#m-go) { background: rgba(185, 154, 255, .10); box-shadow: inset 0 0 0 1px rgba(185, 154, 255, .18); }
+#menu nav #m-go { padding: 12px 16px; border-color: rgba(207, 183, 255, .7); background: linear-gradient(120deg, rgba(185, 154, 255, .18), rgba(185, 154, 255, .07)); }
+#menu nav .msep { width: calc(100% - 28px); }
+#menu .mpane { padding-left: clamp(24px, 5vw, 88px); }
+#menu section { border-color: rgba(231, 220, 255, .2); background: linear-gradient(145deg, rgba(24, 17, 41, .9), rgba(13, 10, 24, .78)); box-shadow: 0 22px 64px rgba(0, 0, 0, .3); }
+#menu .chips button, #menu .pill { border-radius: 12px; }
+#app.ar #menu nav { padding-left: 0; padding-right: clamp(24px, 4vw, 64px); border-right: 0; border-left: 1px solid rgba(231, 220, 255, .2); box-shadow: -16px 0 48px rgba(0, 0, 0, .18); }
+#app.ar #menu nav button:not(.back) { text-align: right; }
+#app.ar #menu nav button:not(.back), #app.ar #menu .chips button, #app.ar #menu .note { letter-spacing: 0; }
+#app.en #menu nav button:not(.back) { letter-spacing: .04em; }
+#app.ar #menu nav button::before { left: auto; right: 0; transform-origin: 50% 100%; }
+#app.ar #menu nav button.back { text-align: right; }
+#app.ar #menu .mpane { padding-left: clamp(22px, calc(var(--cw) * .05), 76px); }
+#app.ar .lang-switch { direction: ltr; }
+#app.ar #title #go { letter-spacing: 0; text-indent: 0; text-transform: none; font-family: var(--f-song); }
+#app.ar #title .cta .how, #app.ar #title .cta .fine { letter-spacing: 0; }
+@media (max-width: 560px) {
+  #menu nav { width: clamp(150px, 34vw, 190px); padding-left: 18px; }
+  #menu nav button:not(.back) { width: 100%; padding: 8px 10px; font-size: 15px; }
+  #app.ar #menu nav { padding-left: 0; padding-right: 18px; }
+  #app.wide:not(.short) #title { column-gap: 24px; padding-left: 30px; padding-right: 30px; }
+  #app.wide:not(.short) #title .lang-switch { right: 30px; }
+  #title .lang-switch { top: calc(var(--gt) + 2px); right: var(--gr); }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #title { gap: clamp(16px, 3.5vh, 32px); }
+  #title .lang-switch { top: calc(var(--gt) + 2px); }
+}
 @media (prefers-reduced-motion: reduce) { #go::after, #hint i::before, #hint i::after { animation: none; } }
 #fatal { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); font: 12px/1.4 ui-monospace, Menlo, monospace; color: #eee5ff; background: rgba(34, 15, 62, .94); white-space: pre-wrap; z-index: 99; max-height: 40%; overflow: auto; }
 
@@ -599,12 +708,13 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
   <div id="cut"></div>
   <div id="shade"></div>
   <section id="load" class="layer on" aria-live="polite">
-    <div class="mark"><div class="cn">BYTO</div><div class="rule"></div><div class="en">ADVENTURE</div></div>
+    <div class="mark"><img class="scc-logo" src="assets/scc-logo.png" alt="Start Coding Club logo"><div class="cn">BYTO</div><div class="rule"></div><div class="en">ADVENTURE</div></div>
     <div class="bar"><i id="load-fill"></i></div>
     <div class="stage" id="load-stage">Waking</div>
   </section>
   <section id="title" class="layer">
-    <header class="mark"><div class="cn">BYTO</div><div class="rule"></div><div class="en">ADVENTURE</div><p class="tag">One robot. One mountain. One adventure.</p></header>
+    <button id="title-lang" class="lang-switch" type="button" aria-label="Switch language">English</button>
+    <header class="mark"><img class="scc-logo" src="assets/scc-logo.png" alt="Start Coding Club logo"><div class="cn">BYTO</div><div class="rule"></div><div class="en">ADVENTURE</div><p class="tag">One robot. One mountain. One adventure.</p><div class="brand-credit"><img src="assets/scc-logo.png" alt=""><span>made by <strong>Start Coding Club</strong></span></div></header>
     <footer class="cta">
       <div class="act"><button id="go" type="button">START FREE SKI</button></div>
       <div class="more" id="more"></div>
@@ -681,7 +791,7 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
         <div class="keys hand-only"><b>左手 左右推</b><span>转弯。屏幕上任意处按住都行，推得越远转得越急</span><b class="fa-only">左手 往上推</b><span class="fa-only">前压：转弯时板尾甩出去搓雪，用来减速</span><b class="fa-only">左手 往下推</b><span class="fa-only">后压：转弯时压刃，弯拐得更急、咬得更稳</span><b class="fa-only">斜着推</b><span class="fa-only">转弯和前压 / 后压一起</span><b>倾斜手机</b><span>像方向盘一样左右倾也能转弯，可以和左手一起用</span><b>跳</b><span>按住蓄力，松开起跳</span><b>加速</b><span>按住压低，慢的时候自动撑杖</span><b>两指拖动</b><span>环顾四周</span></div>
         <p class="note desk-only">Shift + 字母 往回切换。</p>
         </section>
-      <section data-sec="opt"><h4>SETTINGS<kbd>M</kbd><kbd>F</kbd></h4><div class="chips opts"><button type="button" id="o-snd" aria-pressed="true">Sound on</button><button type="button" id="o-fs" aria-pressed="false">Full screen</button><button type="button" id="o-q">Quality: auto</button></div>
+      <section data-sec="opt"><h4>SETTINGS<kbd>M</kbd><kbd>F</kbd></h4><div class="chips opts"><button type="button" id="o-snd" aria-pressed="true">Sound on</button><button type="button" id="o-fs" aria-pressed="false">Full screen</button><button type="button" id="o-q">Quality: auto</button><button type="button" id="o-lang">English</button></div>
         <p class="note">The mountain and skiing sounds are generated live.</p></section>
       <section class="dev-only" data-sec="vers"><div class="vhead"><h4>VERSIONS · 版本对比<kbd>`</kbd></h4><span class="note">给验收用，不是游戏的一部分 · 小圆点是推荐的版本</span><button type="button" class="pill vreset" id="sw-vreset" data-vreset="1">恢复推荐</button></div>
         <div class="vgrid" id="sw-vrows"></div></section>

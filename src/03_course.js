@@ -17,7 +17,7 @@ const SEG_TYPES = {
   corridor: { slope: 0.2, hw: 13, dish: 0.9, shoulder: 0.5, gul: 0, gw: 14, gAmp: 0, rollA: 0.3, rollL: 32, mog: 0, forest: 1.0, glade: 0, powder: 0.5, ridge: 0, mean: 0.4, kick: 0, enc: 1, gU: 0 },
 };
 const SEG_KEYS = ['slope', 'hw', 'dish', 'shoulder', 'gul', 'gw', 'gAmp', 'rollA', 'rollL', 'mog', 'forest', 'glade', 'powder', 'ridge', 'mean', 'kick', 'enc', 'gU'];
-const SEG_NAMES = { bowl: '开阔大坡', steeps: '陡坡', glade: '树林', rollers: '起伏', gully: '雪槽', kickers: '跳台', powder: '深粉雪', ridge: '山脊', moguls: '蘑菇', corridor: '林道' };
+const SEG_NAMES = { bowl: 'Chréa Bowl', steeps: 'Tikjda Steeps', glade: 'Djurdjura Forest', rollers: 'Tala Guilef Rollers', gully: 'Theniet el Had Gully', kickers: 'Aurès Jump Line', powder: 'Kabylie Powder', ridge: 'Tikjda Ridge', moguls: 'Atlas Moguls', corridor: 'Chréa Forest Trail' };
 // how fast each kind of run is covered (metres of mountain per second, measured with the test pilot, who weaves): its length is set so
 // that it lasts about half a minute
 // (re-measured for the feel the owner chose, 2026-11-13 (Variants 'feel' b: deep powder drags, a hard turn at speed washes out): the
@@ -136,9 +136,9 @@ const Course = ((vn1, vn2, h2U) => {
   // Official mountains (id, seed, Chinese name, English name). Play opens on the first, 寒烟山. `released` ones are offered in 滑过的山;
   // a mountain the player has skied stays on their list too. A later mountain is another entry here.
   C.mountains = [
-    { id: 'hanyan', seed: HOME, zh: '寒烟山', en: 'Mount Cold Smoke', style: 'hanyan', alpine: false, released: true },
-    { id: 'tianji', seed: 261126, zh: '天脊峰', en: 'Grand Crest', style: 'alpine', alpine: true, released: true },
-    { id: 'danya', seed: 261127, zh: '丹崖谷', en: 'Red Rock Crest', style: 'redrock', alpine: true, released: true },
+    { id: 'hanyan', seed: HOME, zh: 'Chréa', en: 'Chréa', style: 'hanyan', alpine: false, released: true },
+    { id: 'tianji', seed: 261126, zh: 'Tikjda', en: 'Tikjda', style: 'alpine', alpine: true, released: true },
+    { id: 'danya', seed: 261127, zh: 'Tassili n’Ajjer', en: 'Tassili n’Ajjer', style: 'redrock', alpine: true, released: true },
   ];
   C.mountainBySeed = n => { const s = n == null ? C.seed : Math.floor(+n) || 0; return C.mountains.find(q => q.seed === s) || null; };
   C.mountainName = n => { const m = C.mountainBySeed(n); return m ? m.zh : ''; };

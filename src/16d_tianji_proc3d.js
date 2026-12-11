@@ -16,11 +16,6 @@ fn tjValleyX(z: f32) -> f32 {
   return 1.15 * sin(z * 0.16 + 0.35) + 0.45 * sin(z * 0.37 + 1.80);
 }
 
-// Winding glacial river inside the valley floor
-fn tjRiverX(z: f32) -> f32 {
-  return tjValleyX(z) + 0.32 * sin(z * 0.48 + 0.90) + 0.14 * sin(z * 1.15 - 0.60);
-}
-
 // Fast 3-octave domain-warped ridged alpine heightfield (in km, relative to summit eye y=0)
 // Used during raymarching & sun shadow marching.
 fn tjHeight(p: vec2f) -> f32 {
@@ -72,14 +67,12 @@ fn tjHeight(p: vec2f) -> f32 {
   let backEnv: f32 = 0.52 + 0.48 * exp(-dBack * dBack);
   let backRange: f32 = smoothstep(22.0, 36.0, r) * backEnv * pow(max(ridge, 0.001), 1.45) * 3.90;
 
-  // Gentle moraine hummocks on the valley floor + carved glacial lake basin (r = 8.5..13.5 km)
+  // Gentle moraine hummocks on the open valley floor
   let valleyMask: f32 = 1.0 - smoothstep(1.2, 4.8, au);
   let moraine: f32 = valleyMask * (texLod(tDetail, p * 0.09 + vec2f(0.31, 0.77), 1.0).z - 0.45) * 0.12;
-  let lakeDist: f32 = length(vec2f((u - 0.12) * 1.15, (r - 11.2) * 0.42));
-  let inLake: f32 = 1.0 - smoothstep(0.75, 1.35, lakeDist);
 
   // Combine + subtle Earth curvature (-r^2 / 2R)
-  let hRaw: f32 = floorY + sideWall + max(massif, backRange) + moraine * (1.0 - inLake) - inLake * 0.035 - r * r * 0.000078;
+  let hRaw: f32 = floorY + sideWall + max(massif, backRange) + moraine - r * r * 0.000078;
   // Soft elevation cap so razor-sharp spires stay framed cleanly inside the alpine sky
   let maxH: f32 = r * 0.168;
   return select(hRaw, maxH + (hRaw - maxH) * 0.14, hRaw > maxH);
@@ -271,42 +264,19 @@ fn tianjiProc3D(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
     let rockLit: vec3f = rockAlb * (M.fr.rgb * 1.08 * saturate(ndl) * sh + amb * 0.92);
     var surf: vec3f = mix(snowLit, rockLit, rockMask);
 
-    // Glacial turquoise alpine lake & winding river in the deep valley floor
-    let rHp: f32 = length(hp.xz);
-    let uVal: f32 = hp.x - tjValleyX(hp.z);
-    let lakeDist: f32 = length(vec2f((uVal - 0.12) * 1.15, (rHp - 11.2) * 0.42));
-    let lakeN: f32 = (texLod(tDetail, hp.xz * 0.55 + vec2f(0.14, 0.48), 1.0).z - 0.5) * 0.24;
-    let isLake: f32 = (1.0 - smoothstep(0.78, 1.12, lakeDist + lakeN)) * smoothstep(0.86, 0.96, N.y);
-    let rivDist: f32 = abs(hp.x - tjRiverX(hp.z));
-    let rivW: f32 = 0.045 + 0.025 * texLod(tDetail, hp.xz * 0.7, 1.0).z;
-    let isRiver: f32 = (1.0 - smoothstep(rivW * 0.5, rivW * 1.35, rivDist)) * (1.0 - smoothstep(10.5, 16.5, rHp)) * smoothstep(0.84, 0.95, N.y);
-    let waterMask: f32 = max(isLake, isRiver);
-
     // Dark subalpine conifer forest carpet along lower valley slopes & foothills (below timberline)
     let treeNoise: f32 = (texLod(tDetail, hp.xz * 0.24 + vec2f(0.51, 0.19), 1.0).z - 0.5) * 0.28;
     let belowTreeline: f32 = 1.0 - smoothstep(-0.78, -0.34, hC + treeNoise);
     let forestSlope: f32 = smoothstep(0.68, 0.86, N.y);
-    let bankClear: f32 = smoothstep(rivW * 1.8, rivW * 5.0, rivDist) * smoothstep(0.92, 1.42, lakeDist + lakeN * 0.7);
     let standN: f32 = texLod(tDetail, hp.xz * 0.42 + vec2f(0.31, 0.82), 0.5).z * 0.62
       + texLod(tDetail, hp.xz * 1.35 + vec2f(0.77, 0.22), 0.0).z * 0.38;
-    let forestCov: f32 = belowTreeline * forestSlope * bankClear * smoothstep(0.32, 0.64, standN) * (1.0 - waterMask);
+    let forestCov: f32 = belowTreeline * forestSlope * smoothstep(0.32, 0.64, standN);
 
     if (forestCov > 0.01) {
       let canopy: f32 = texLod(tDetail, hp.xz * 2.2 + vec2f(0.41, 0.13), 0.5).z;
       let pineAlb: vec3f = mix(vec3f(0.020, 0.052, 0.046), vec3f(0.052, 0.102, 0.076), canopy);
       let pineLit: vec3f = pineAlb * (M.fr.rgb * saturate(ndl * 0.75 + 0.18) * sh + amb * 0.74) * (0.68 + 0.32 * canopy);
       surf = mix(surf, pineLit, forestCov * 0.92);
-    }
-
-    if (waterMask > 0.01) {
-      let wave: f32 = texLod(tDetail, hp.xz * 2.4 + vec2f(U.camPos.w * 0.025, -U.camPos.w * 0.012), 0.5).z;
-      let skyRef: vec3f = skyLut(normalize(vec3f(d.x, max(-d.y * 0.65, 0.08), d.z)));
-      let halfV: vec3f = normalize(L - d);
-      let wN: vec3f = normalize(vec3f((wave - 0.5) * 0.11, 1.0, (wave - 0.5) * 0.11));
-      let glint: f32 = pow(saturate(dot(halfV, wN)), 52.0) * sh;
-      let turq: vec3f = vec3f(0.055, 0.30, 0.46) * (amb * 1.05 + M.fr.rgb * 0.52 * sh);
-      let waterCol: vec3f = mix(turq, skyRef * vec3f(0.76, 0.96, 1.15), 0.40 + 0.14 * wave) + M.fr.rgb * (glint * 2.4);
-      surf = mix(surf, waterCol, waterMask * 0.94);
     }
 
     // Crisp high-altitude cobalt aerial perspective (NO milky blanket fog!)

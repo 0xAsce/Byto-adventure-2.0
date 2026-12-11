@@ -1,9 +1,6 @@
-// ---------------------------------------------------------------- the words on screen in Chinese or in English
-// The interface is written in Chinese; English is a dictionary laid over it, looked up by the Chinese text itself. So every other module
-// keeps naming things in Chinese (runs, views, animals, the Variants rows) and nothing outside this file and the interface has to change:
-// the interface passes what it shows through I18N.t. A string missing here simply shows in Chinese.
-// Which language: ?lang=zh|en in the address, else the player's own pick in the menu (kept in the browser), else the browser's language:
-// any zh* is Chinese, everything else English.
+// ---------------------------------------------------------------- the words on screen in Arabic or in English
+// The interface strings are keyed by their original text and translated here; every other module passes visible text through I18N.t.
+// The selected language comes from ?lang=ar|en, then the player's saved pick, and otherwise defaults to Arabic.
 const I18N = (() => {
   const EN = {
     /*native{*/
@@ -68,7 +65,7 @@ const I18N = (() => {
     '正在画这条线…': 'Drawing your line…', '截图或保存，发给朋友': 'Take a screenshot or save it, and send it to a friend', '这张卡没画出来': 'This card could not be drawn',
     '这里存不了图，截图就好': 'Saving is not possible here: take a screenshot instead', '保存图片': 'Save image', '关闭': 'Close',
     // ---- the runs (Course: SEG_NAMES), the hours, the weather, the views, the animals
-    '开阔大坡': 'Open Bowl', '陡坡': 'The Steeps', '树林': 'Glade', '起伏': 'Rollers', '雪槽': 'Gully', '跳台': 'Kickers', '深粉雪': 'Deep Powder', '山脊': 'Ridge', '蘑菇': 'Moguls', '林道': 'Forest Lane',
+    'Chréa Bowl': 'Chréa Bowl', 'Tikjda Steeps': 'Tikjda Steeps', 'Djurdjura Forest': 'Djurdjura Forest', 'Tala Guilef Rollers': 'Tala Guilef Rollers', 'Theniet el Had Gully': 'Theniet el Had Gully', 'Aurès Jump Line': 'Aurès Jump Line', 'Kabylie Powder': 'Kabylie Powder', 'Tikjda Ridge': 'Tikjda Ridge', 'Atlas Moguls': 'Atlas Moguls', 'Chréa Forest Trail': 'Chréa Forest Trail',
     '自动': 'Auto', '白天': 'Day', '傍晚': 'Golden hour', '黄昏': 'Dusk', '夜晚': 'Night', '黎明': 'Dawn',
     '晴': 'Clear', '小雪': 'Light snow', '中雪': 'Snow', '大雪': 'Heavy snow', '雷暴雪': 'Thundersnow',
     '上午': 'Morning', '中午': 'Midday', '下午': 'Afternoon', '固定': 'Held',
@@ -105,7 +102,7 @@ const I18N = (() => {
     '选一种地形，会跳到前方最近的那一段；亮着的是你现在所在的路段。': 'Pick a kind of terrain to go to the nearest stretch of it ahead; the lit one is where you are now.',
     '选了就回到滑雪：动物会出现在前方不远处，航班从天上飞过。': 'A pick takes you back to skiing: the animal turns up a little way ahead, the airliner passes overhead.',
     '每座山由一个编号生成。地址栏里的 #seed-编号 发给别人，就是同一座山。「今日之山」每天一座，所有人同一座，北京时间零点换；从山顶一口气滑完前三段，会记下你的用时。': 'Every mountain grows from a number. Send someone the #seed-number in the address bar and they get the same mountain. Today\'s mountain is one a day, the same for everyone, and changes at midnight Beijing time; ski its first three stretches in one go from the top and your time is kept.',
-    '寒烟山': 'Mount Cold Smoke', '天脊峰': 'Grand Crest', '丹崖谷': 'Red Rock Crest', '雪山': 'Mountains', '天脊远景': 'Grand Crest vista', '3D程序化': '3D procedural', '2.5D深度视差': '2.5D depth parallax', '全景画': 'Panorama painting', '滑过的山': 'Mountains skied', 'SKIED · 滑过的山': 'SKIED',
+    'Chréa': 'Chréa', 'Tikjda': 'Tikjda', 'Tassili n’Ajjer': 'Tassili n’Ajjer', '雪山': 'Mountains', '天脊远景': 'Grand Crest vista', '3D程序化': '3D procedural', '2.5D深度视差': '2.5D depth parallax', '全景画': 'Panorama painting', '滑过的山': 'Mountains skied', 'SKIED · 滑过的山': 'SKIED',
     '点一座山就换过去。每座山记着你在那儿的最好成绩，存在这台设备上。': 'Pick a mountain to go there. Each one keeps your bests, on this device.',
     '还没滑过': 'Not yet', '今日之山': 'Today\'s mountain', 'say:今日之山': 'TODAY\'S MOUNTAIN', '最远': 'Farthest', '你今天在这座山上：': 'Your best here today: ', '今天还没在这座山上滑过': 'Not skied here yet today', '今日之山：从山顶一口气滑完前三段的平均速度，北京时间零点换山。每人只留最好的一次。': 'Today\'s mountain: average speed over its first three stretches, skied in one go from the top. The mountain changes at midnight Beijing time. Each skier keeps only their best.', '前三段': 'First three', '滑雪时长只算总榜，一直累计。': 'Time skied is all time only, and keeps adding up.', '飞行': 'Air', '今日之山 · 前三段': 'TODAY\'S MOUNTAIN · FIRST THREE', '今日之山 · 平均速度': 'Today\'s mountain · average speed',
     '转弯（按久了会切雪）': 'Turn (hold longer to carve)', '空格': 'Space', '跳，按住蓄力': 'Jump, hold to load up', '压低加速，慢的时候撑杖': 'Tuck for speed, pole when slow',
@@ -138,29 +135,128 @@ const I18N = (() => {
     '滑行手感': 'Ski feel',
     '换刃咬雪': 'Edge bite', '随雪况': 'By the snow', '两倍延迟': 'Twice the delay',
   };
+  const AR = {
+    '一个人，一座山，一直往下': 'متزلج واحد، جبل واحد، ومغامرة لا تنتهي',
+    'One robot. One mountain. One adventure.': 'روبوت واحد. جبل واحد. ومغامرة واحدة.',
+    'made by': 'من تصميم', 'Waking': 'جارٍ التشغيل', 'START FREE SKI': 'ابدأ التزلج الحر',
+    'SCORE': 'النقاط', 'CRYSTALS': 'البلورات', 'Hold and drag left or right to turn': 'اسحب يمينًا أو يسارًا للانعطاف',
+    'The mountain and skiing sounds are generated live.': 'تُنشأ أصوات الجبل والتزلج مباشرةً.',
+    'PAUSED': 'متوقف مؤقتًا', 'TODAY\'S MOUNTAIN · ': 'جبل اليوم · ',
+    'DAY ': 'اليوم ', 'TODAY\'S MOUNTAIN': 'جبل اليوم',
+    '沉浸模式': 'وضع الانغماس', '捏一下手指 出发': 'اضغط بأصابعك للانطلاق', '出发': 'انطلق',
+    '自由滑': 'تزلج حر', '挑战': 'التحدي', '场景': 'المشهد', '视角': 'زاوية الرؤية',
+    '一起滑': 'تزلج مع الآخرين', '操作': 'طريقة اللعب', '设置': 'الإعدادات',
+    '回车': 'إدخال', '静音': 'كتم الصوت', '全屏': 'ملء الشاشة', '退出全屏': 'إنهاء ملء الشاشة',
+    '画面和声音全部由代码实时生成，没有一张贴图、一段录音。戴上耳机更好。': 'تُنشأ الصور والأصوات مباشرةً بالبرمجة. استمتع أكثر باستخدام سماعات الرأس.',
+    '画面和声音全部由代码实时生成，戴上耳机更好。': 'تُنشأ الصور والأصوات مباشرةً بالبرمجة. استمتع أكثر باستخدام سماعات الرأس.',
+    '← → 或 A D 转弯 · 空格 跳 · ↓ 或 S 加速': '← → أو A D للانعطاف · المسافة للقفز · ↓ أو S للتسارع',
+    '按住屏幕左右拖动转弯': 'اسحب يمينًا أو يسارًا للانعطاف',
+    '倾斜手机或按住屏幕左右拖动转弯': 'أمِل الهاتف أو اسحب يمينًا ويسارًا للانعطاف',
+    '右下角 跳 / 加速': 'القفز والتسارع أسفل اليمين',
+    '倾斜手机转弯，或按住屏幕左右拖动': 'أمِل الهاتف أو اسحب يمينًا ويسارًا للانعطاف',
+    '醒来': 'بدء التشغيل', '磨雪': 'تهيئة الثلج', '远山与城市': 'الجبال البعيدة والمدينة',
+    '立起天空': 'تهيئة السماء', '林子里有鹿': 'حيوانات في الغابة', '种树': 'تهيئة الأشجار',
+    '点亮星云': 'إضاءة السديم', '调音': 'تهيئة الصوت', '调光': 'تهيئة الإضاءة',
+    '铺雪': 'تهيئة الثلج', '第一缕光': 'أول ضوء', '启动用时': 'وقت بدء التشغيل',
+    '声音': 'الصوت', '这台设备的浏览器不支持 WebGL2，画面无法启动。': 'هذا المتصفح لا يدعم WebGL2، لذلك تعذّر تشغيل اللعبة.',
+    '落差 M': 'الهبوط م', '落差': 'الهبوط', '距离 M': 'المسافة م', '距离 KM': 'المسافة كم',
+    '极速 KM/H': 'السرعة القصوى كم/س', '飞行 M': 'القفز م', '飞行 ': 'القفز ',
+    '日出': 'الشروق', '日落': 'الغروب', '加速': 'تسارع', '跳': 'قفز', '菜单': 'القائمة',
+    '声音开关': 'تشغيل أو كتم الصوت', '暂停': 'متوقف مؤقتًا',
+    '轻松': 'سهل', '标准': 'عادي', '难': 'صعب', '速降线': 'مسار انحدار',
+    '越野线': 'مسار جبلي', '回放': 'إعادة', '上一场回放': 'إعادة الجولة السابقة',
+    '路线卡': 'بطاقة المسار', '退出回放': 'إنهاء الإعادة', '播放/暂停': 'تشغيل/إيقاف',
+    '从头': 'من البداية', '隐藏': 'إخفاء', '更多': 'المزيد', '侧面': 'جانبي',
+    '环绕': 'مدار', '转播': 'بث', '终点': 'النهاية', '光圈': 'الحلقات',
+    '奖励': 'مكافأة', '罚时': 'عقوبة', ' 秒': ' ث', '用时': 'الوقت',
+    '光圈奖励': 'مكافأة الحلقات', '最快': 'الأسرع', '最快 km/h': 'أعلى سرعة كم/س',
+    '滑行 km': 'مسافة التزلج كم', '落差 m': 'الهبوط م', '腾空 s': 'الهواء ث',
+    '腾空': 'في الهواء', '线宽 = 速度 km/h': 'عرض المسار = السرعة كم/س',
+    '漏掉的圈': 'حلقات فائتة', '最快的一站': 'أسرع مرحلة', '一路的速度': 'السرعة على المسار',
+    '正在画这条线…': 'جارٍ رسم المسار…', '截图或保存，发给朋友': 'التقط صورة أو احفظها وشاركها مع أصدقائك',
+    '这张卡没画出来': 'تعذّر إنشاء البطاقة', '这里存不了图，截图就好': 'لا يمكن الحفظ هنا؛ التقط صورة للشاشة',
+    '保存图片': 'حفظ الصورة', '关闭': 'إغلاق', '自动': 'تلقائي', '白天': 'نهار',
+    '傍晚': 'ساعة ذهبية', '黄昏': 'غسق', '夜晚': 'ليل', '黎明': 'فجر',
+    '晴': 'صافٍ', '小雪': 'ثلج خفيف', '中雪': 'ثلج', '大雪': 'ثلج كثيف',
+    '雷暴雪': 'عاصفة ثلجية رعدية', '上午': 'الصباح', '中午': 'الظهيرة', '下午': 'بعد الظهر',
+    '固定': 'ثابت', '追尾': 'ملاحقة', '第一人称': 'منظور الشخص الأول',
+    '雪板尖': 'مقدمة الزلاجة', '贴雪': 'قريب من الثلج', '俯瞰': 'من الأعلى',
+    '左侧': 'الجانب الأيسر', '右侧': 'الجانب الأيمن', '正面': 'أمامي', '远摄': 'مقرّب',
+    '鹿': 'غزال', '雪兔': 'أرنب ثلجي', '狐狸': 'ثعلب', '北山羊': 'وعل',
+    '金雕': 'عقاب ذهبي', '动物': 'حيوان', '航班': 'طائرة',
+    '时间': 'الوقت', '天气': 'الطقس', '路段': 'المسار', '山': 'الجبل', '偶遇': 'لقاءات',
+    'PAUSED · 暂停': 'متوقف مؤقتًا', 'MENU · 菜单': 'القائمة', '继续滑': 'تابع التزلج',
+    '拍照': 'التصوير', 'PHOTO · 拍照': 'التصوير', '返回': 'رجوع', '复位': 'إعادة ضبط',
+    '隐藏文字': 'إخفاء النص', '升高': 'أعلى', '降低': 'أسفل',
+    '保存到相册': 'حفظ', '继续拍': 'تابع التصوير', '也可以长按图片保存': 'اضغط مطولًا على الصورة لحفظها',
+    '已保存': 'تم الحفظ', '没能拍下来': 'تعذّر التقاط الصورة',
+    '天色与天气': 'الوقت والطقس', '换一座山': 'جبل آخر', '操作说明': 'التعليمات',
+    '回到山顶': 'العودة إلى القمة', '版本对比': 'مقارنة الإصدارات',
+    '排行榜': 'لوحة المتصدرين', '极速': 'أعلى سرعة', '最远飞行': 'أطول قفزة',
+    '滑雪时长': 'مدة التزلج', '今日': 'اليوم', '本周': 'هذا الأسبوع', '总榜': 'كل الأوقات',
+    '我': 'أنا', '雪友': 'متزلج', '读取中…': 'جارٍ التحميل…',
+    '还没有成绩，滑一趟就会上榜': 'لا توجد نتائج بعد؛ تزلج لتظهر في القائمة',
+    '今天还没有人上榜': 'لا توجد نتائج اليوم بعد', '还没有人上榜': 'لا توجد نتائج بعد',
+    '榜单还在准备，稍后再看': 'القائمة قيد الإعداد، تحقق لاحقًا',
+    '暂时读不到榜单，稍后再看': 'تعذرت قراءة القائمة، حاول لاحقًا',
+    '语言': 'اللغة', '声音 开': 'الصوت: تشغيل', '声音 关': 'الصوت: إيقاف',
+    '画质 自动': 'الجودة: تلقائي', '画质 高': 'الجودة: عالية',
+    '画质 均衡': 'الجودة: متوازنة', '画质 流畅': 'الجودة: سلسة',
+    '恢复推荐': 'استعادة الإعدادات الموصى بها', '推荐': 'موصى به',
+    '镜头': 'الكاميرا', '人物与动作': 'المتزلج والحركة', '画面': 'الصورة',
+    '雪': 'الثلج', '场景与天气': 'المشهد والطقس', '手感': 'الإحساس',
+    '滑具': 'معدات التزلج', '双板': 'زلاجات', '单板': 'لوح تزلج',
+    '光圈挑战': 'تحدي الحلقات', '光圈难度': 'صعوبة الحلقات',
+    '追身镜头': 'كاميرا الملاحقة', '林间镜头': 'كاميرا الغابة', '穿林': 'عبر الغابة',
+    '树林闪烁': 'وميض الغابة', '人物模型': 'نموذج المتزلج', '衣服': 'الملابس',
+    '人物动作': 'حركة المتزلج', '随机': 'عشوائي',
+    '无': 'بلا', '轻': 'خفيف', '明显': 'واضح', '关': 'إيقاف', '开': 'تشغيل',
+    '新加的': 'جديد', '更强': 'أقوى', '自然': 'طبيعي', '深': 'عميق',
+    'Chréa': 'الشريعة', 'Tikjda': 'تيكجدة', 'Tassili n’Ajjer': 'طاسيلي ناجر',
+    'Chréa Bowl': 'منحدر الشريعة', 'Tikjda Steeps': 'منحدرات تيكجدة',
+    'Djurdjura Forest': 'غابة جرجرة', 'Tala Guilef Rollers': 'مرتفعات تالة غيلف',
+    'Theniet el Had Gully': 'وادي ثنية الحد', 'Aurès Jump Line': 'مسار القفز بالأوراس',
+    'Kabylie Powder': 'ثلوج القبائل', 'Tikjda Ridge': 'قمة تيكجدة',
+    'Atlas Moguls': 'حدبات الأطلس', 'Chréa Forest Trail': 'مسار غابة الشريعة',
+    'made by Start Coding Club': 'من تصميم نادي Start Coding Club',
+    'say:时间': 'الوقت', 'say:延时': 'التصوير السريع', 'say:天气': 'الطقس',
+    'say:路段': 'المسار', 'say:山': 'الجبل', 'say:偶遇': 'لقاء', 'say:视角': 'زاوية الرؤية',
+    'say:今日之山': 'جبل اليوم', 'DAY': 'اليوم', 'SUNRISE': 'الشروق', 'SUNSET': 'الغروب',
+    '今日之山 · 前三段': 'جبل اليوم · أول ثلاثة مقاطع', '今日之山 · 平均速度': 'جبل اليوم · متوسط السرعة',
+    '今日之山：从山顶一口气滑完前三段的平均速度，北京时间零点换山。每人只留最好的一次。': 'جبل اليوم: متوسط السرعة في أول ثلاثة مقاطع متتالية من القمة. يتغير الجبل عند منتصف الليل بتوقيت بكين، وتُحتسب أفضل نتيجة لكل متزلج.',
+    '你今天在这座山上：': 'أفضل نتيجة لك اليوم: ', '今天还没在这座山上滑过': 'لم تتزلج على هذا الجبل اليوم بعد',
+  };
   const KEY = 'coldsmoke.lang';
-  const L = { EN, lang: 'zh', subs: [] };
-  const norm = v => v === 'zh' || v === 'en' ? v : null;
-  function browser() {
-    try { const ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']; return /^zh\b/i.test(String(ls[0] || '')) ? 'zh' : 'en'; } catch (e) { return 'zh'; }
-  }
-  // This build is English-only. Do not let URL, saved language, or browser locale switch it.
-  L.lang = 'en';
+  const L = { EN, AR, lang: 'ar', subs: [] };
+  const norm = v => v === 'ar' || v === 'en' ? v : null;
+  const queryLang = new URLSearchParams(location.search).get('lang');
+  let savedLang = null;
+  try { savedLang = localStorage.getItem(KEY); } catch (e) { }
+  L.lang = norm(queryLang) || norm(savedLang) || 'ar';
   L.en = () => L.lang === 'en';
-  // a string as shown: the English for it in English, itself otherwise (and itself when there is no English for it yet)
-  L.t = s => { if (L.lang !== 'en' || s == null) return s; const k = String(s), e = EN[k]; if (e != null) return e; const tk = k.trim(); return EN[tk] != null ? k.replace(tk, EN[tk]) : k; };
+  L.ar = () => L.lang === 'ar';
+  L.t = s => {
+    if (s == null) return s;
+    const k = String(s), tk = k.trim();
+    if (L.lang === 'ar') {
+      const translated = AR[k] || AR[tk] || EN[k] || EN[tk];
+      return translated != null ? k.replace(tk, translated) : k;
+    }
+    return EN[k] || (EN[tk] != null ? k.replace(tk, EN[tk]) : k);
+  };
   // the page's own fixed words: every text node and label under root is noted once with its Chinese, then shown in the language of the moment
   let fixed = null;
   L.capture = function (root) {
     fixed = [];
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { const k = n.nodeValue.trim(); if (k && EN[k] != null) fixed.push({ n, zh: n.nodeValue }); }
-    for (const e of root.querySelectorAll('[aria-label],[title]')) for (const a of ['aria-label', 'title']) { const v = e.getAttribute(a); if (v && EN[v] != null) fixed.push({ e, a, zh: v }); }
+    while ((n = w.nextNode())) { const k = n.nodeValue.trim(); if (k && (EN[k] != null || AR[k] != null)) fixed.push({ n, zh: n.nodeValue }); }
+    for (const e of root.querySelectorAll('[aria-label],[title]')) for (const a of ['aria-label', 'title']) { const v = e.getAttribute(a); if (v && (EN[v] != null || AR[v] != null)) fixed.push({ e, a, zh: v }); }
     L.apply();
   };
   L.apply = function () {
-    const r = document.documentElement; r.lang = L.lang === 'en' ? 'en' : 'zh-CN';
-    const app = document.getElementById('app'); if (app) app.classList.toggle('en', L.lang === 'en');
+    const r = document.documentElement; r.lang = L.lang;
+    r.dir = L.lang === 'ar' ? 'rtl' : 'ltr';
+    const app = document.getElementById('app'); if (app) { app.classList.toggle('en', L.lang === 'en'); app.classList.toggle('ar', L.lang === 'ar'); }
     for (const f of fixed || []) { if (f.n) f.n.nodeValue = L.t(f.zh); else f.e.setAttribute(f.a, L.t(f.zh)); }
     for (const e of live) if (e.isConnected || e.parentNode) e.textContent = L.t(e.dataset.zh);
   };

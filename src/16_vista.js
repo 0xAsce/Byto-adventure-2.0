@@ -4,15 +4,15 @@
 const Vista = (() => {
   const V = {
     AZ: 1.25, EL0: -0.034, EL1: 0.090, farW: 2048, farH: 256,                 // far ranges: azimuth +-AZ about -z, elevation EL0..EL1 (rad)
-    cityAz: 0.14, cityHalf: 0.22, cEL0: -0.105, cEL1: 0.098, cityW: 1024, cityH: 496,
+    cityAz: 0.14, cityHalf: 0.30, cEL0: -0.105, cEL1: 0.30, cityW: 1280, cityH: 619,
     deck: 950,                                                                // the cloud deck lies this far below the eye (m), as in cloudSea()
-    cityDist: 11500, cityNear: 8600, citySpan: 6400, cityTop: 2060, cityRise: 1.35,   // m; cityRise: how much taller the towers stand than they were first drawn
+    cityDist: 10000, cityNear: 7000, citySpan: 6200, cityTop: 3800, cityRise: 2.2,   // m; cityRise: how much taller the towers stand than they were first drawn
     shU0: -3000, shU1: 4600, shW0: -7200, shW1: 2600, shRes: 512,             // the deck area that can hold the towers' shadows (city-local metres)
     glN: 256, glU0: -6000, glU1: 6000, glW0: -6000, glW1: 6000,               // the deck area the city's own light falls on (city-local metres), and the size of its map
     ready: false, stats: {},
     // the city's lights (see buildLights). Strengths are those of the sources after dark; `day*`: how many times brighter each kind runs in
     // daylight (screens, signs and warning lamps are turned up by day and down at night, as the real ones are)
-    lit: { on: 1, win: 0.72, screen: 0.95, strip: 2.2, flood: 1.0, sign: 1.7, spot: 1, glint: 16, beam: 1, deck: 1.25, dome: 1, town: 0.26, core: 0.20, road: 1, dayWin: 4.5, dayLed: 4.2, dayFlood: 3.6, dayGlow: 5 },
+    lit: { on: 1, win: 0.72, screen: 1.25, strip: 2.6, flood: 1.0, sign: 2.2, spot: 1, glint: 16, beam: 1, deck: 1.25, dome: 1, town: 0.26, core: 0.20, road: 1, dayWin: 4.5, dayLed: 5.5, dayFlood: 4.2, dayGlow: 6 },
     lampH: 780,                                                               // towers whose tip stands higher than this (m above the deck) carry a red warning lamp
   };
   let gfx;
@@ -44,18 +44,17 @@ const Vista = (() => {
     return V.farBase + smooth(20, 32, r) * envAz(Math.atan2(x, -z)) * rg * Math.pow(sum, 1.3) * V.farAmp - r * r * 0.0786;
   }
   V.farBase = -1400; V.farAmp = 2700;
-  // Grand Crest (alpine) full-depth 3D raymarched panorama: covers both the deep sunlit pine-and-river valley (down to -0.32 rad)
+  // Grand Crest (alpine) full-depth 3D raymarched panorama: covers the deep sunlit pine valley (down to -0.32 rad)
   // and the towering jagged Grand Teton granite spires (up to +0.14 rad) with real 3D normals and self-shadowing.
   V.alpAZ = 1.45; V.alpEL0 = -0.56; V.alpEL1 = 0.28; V.alpW = 1536; V.alpH = 640;
   const HS = [0.25, 0.8, 2.4, 6.0];
   const ALP_HS = [0.15, 0.5, 1.5, 4.5, 11.0];
 
-  // 3D heightfield (m relative to summit eye) for Grand Crest's epic super-Teton / Fitz Roy cathedral spires & glacial lake valley (x, z in km, -z is forward)
+  // 3D heightfield (m relative to summit eye) for Grand Crest's alpine peaks and forested valley (x, z in km, -z is forward)
   function alpValleyX(z) { return 1.3 * Math.sin(z * 0.14 + 0.4) + 0.55 * Math.sin(z * 0.31 + 1.9); }
-  function alpRiverX(z) { return alpValleyX(z) + 0.38 * Math.sin(z * 0.42 + 1.0) + 0.16 * Math.sin(z * 1.05 - 0.5); }
   function alpHeight(x, z, oct) {
     const r = Math.hypot(x, z);
-    const u = x - alpValleyX(z), au = Math.abs(u);
+    const au = Math.abs(x - alpValleyX(z));
     const wx = x + 3.8 * (vn(x * 0.075 + 2.7, z * 0.075 + 6.3) - 0.5), wz = z + 3.8 * (vn(x * 0.075 + 10.1, z * 0.075 + 1.4) - 0.5);
     let f = 1 / 11, amp = 1, sum = 0, w = 1;
     for (let o = 0; o < oct; o++) {
@@ -63,7 +62,7 @@ const Vista = (() => {
       n *= n * w; w = Math.min(1, n * 2.0 + 0.12); sum += n * amp; f *= 2.15; amp *= 0.50;
     }
     const az = Math.atan2(x, -z);
-    // Deep U-shaped glacial valley floor (-1180m) opening into a shimmering turquoise alpine lake basin at r = 10..17 km
+    // Deep U-shaped alpine valley floor (-1180m)
     const floorY = -1180 - 90 * smooth(2, 16, r);
     // Sculpted 3D forested foothills & dramatic side walls framing the valley (kept below el = 0.22 so summits never clip!)
     const sideWall = smooth(1.2, 8.2, au) * (420 + 1050 * Math.pow(sum, 1.35)) * smooth(1.5, 5.5, r);
@@ -77,12 +76,7 @@ const Vista = (() => {
     const backRange = smooth(32, 55, r) * (0.55 + 0.40 * Math.exp(-(((az) / 0.35) ** 2))) * Math.pow(sum, 1.5) * 3600;
     // Rolling glacial hills & moraine terraces on the valley floor
     const moraine = (1 - smooth(1.5, 5.5, au)) * (55 * (vn(x * 0.42 + 4.1, z * 0.42 + 8.2) - 0.42) + 22 * (vn(x * 1.2 + 1.9, z * 1.2 + 5.5) - 0.5));
-    // Natural glacial lake basin at r = 10..17.5 km + carved river channel
-    const lakeD = Math.hypot((u - 0.15) * 1.15, (r - 13.5) * 0.42);
-    const inLake = 1 - smooth(0.85, 1.45, lakeD);
-    const rd = Math.abs(x - alpRiverX(z));
-    const rCut = Math.max(inLake * 26, (1 - smooth(0.05, 0.18, rd)) * (1 - smooth(14, 19, r)) * 16);
-    const h = floorY + sideWall + Math.max(spire, backRange) + moraine * (1 - inLake) - rCut - r * r * 0.0786;
+    const h = floorY + sideWall + Math.max(spire, backRange) + moraine - r * r * 0.0786;
     // Softly cap elevation well below alpEL1 so every spire keeps a crisp pointed silhouette inside the frame
     const maxH = r * 1000 * 0.165;
     return h > maxH ? maxH + (h - maxH) * 0.12 : h;
@@ -129,21 +123,11 @@ const Vista = (() => {
         }
         // Steep granite spire faces vs sunlit snow ledges
         const rock = smooth(0.86, 0.62, il + (vn(x * 2.4 + 5.1, z * 2.4 + 1.3) - 0.5) * 0.24);
-        // Glacial lake + braided turquoise glacial river on the valley floor
-        const u = x - alpValleyX(z);
-        const lakeD = Math.hypot((u - 0.15) * 1.15, (rr - 13.5) * 0.42);
-        const lakeNoise = (vn(x * 1.6 + 3.1, z * 1.6 + 7.2) - 0.5) * 0.26;
-        const lake = smooth(1.18, 0.88, lakeD + lakeNoise) * smooth(0.88, 0.96, il);
-        const rd = Math.abs(x - alpRiverX(z));
-        const inValley = smooth(17, 11, rr);
-        const riverW = (0.036 + 0.022 * vn(z * 1.6, x * 1.6)) * (1 + 0.25 * smooth(9, 2, rr));
-        const river = Math.max(lake, smooth(riverW * 1.3, riverW * 0.5, rd) * inValley * smooth(0.85, 0.95, il));
-        // Cohesive evergreen pine forest belts along lower foothills and valley edges (clean snow meadows near river & lake)
+        // Cohesive evergreen pine forest belts along lower foothills and valley edges
         const treeLine = smooth(-420, -820, h0 + 160 * (vn(x * 0.6 + 3.2, z * 0.6 + 7.1) - 0.5));
-        const bankClear = smooth(riverW * 1.8, riverW * 5.2, rd) * smooth(0.95, 1.45, lakeD + lakeNoise * 0.7);
         const stand = smooth(0.34, 0.60, vn(x * 0.55 + 8.4, z * 0.55 + 2.1) * 0.62 + vn(x * 1.45 + 1.7, z * 1.45 + 9.3) * 0.38);
-        const forest = treeLine * smooth(0.72, 0.88, il) * bankClear * stand * (1 - river);
-        const matW = river > 0.05 ? 0.5 + 0.5 * river : 0.5 * forest;
+        const forest = treeLine * smooth(0.72, 0.88, il) * stand;
+        const matW = 0.5 * forest;
         const o = (k * W + c) * 4;
         A[o] = 127.5 + 127.5 * gx * il; A[o + 1] = 127.5 + 127.5 * il; A[o + 2] = 127.5 + 127.5 * gz * il; A[o + 3] = 255 * (k === ks ? cov : 1);
         B[o] = 255 * Math.log(rr / R0) / lnSpan; B[o + 1] = 255 * clamp((hzn + 0.15) / 1.25, 0, 1); B[o + 2] = 255 * rock; B[o + 3] = 255 * clamp(matW, 0, 1);
@@ -160,7 +144,6 @@ const Vista = (() => {
       V.alpA = mkT(V.alpW, V.alpH, f.A);
       V.alpB = mkT(V.alpW, V.alpH, f.B);
     }
-    V.loadAlpineBg();
     if (typeof Course !== 'undefined' && Course.style === 'alpine') {
       if (typeof TianjiDepth !== 'undefined' && TianjiDepth.init) TianjiDepth.init(gfx);
     }
@@ -437,7 +420,7 @@ const Vista = (() => {
   // screen high on a wall), and it is the colours signs are made in, the plain ones several times as likely as the fancy. Nothing here
   // takes its colour from the sky: the first version borrowed the nebula's cyan, violet and magenta for whole towers and for the glow in
   // the cloud, and the city read as the nebula's reflection
-  const NEON = [PAL.red, PAL.blue, PAL.green, PAL.amber, PAL.red, PAL.blue, PAL.gold, PAL.cyan, PAL.magenta, PAL.green];
+  const NEON = [PAL.cyan, PAL.blue, PAL.magenta, PAL.cyan, PAL.red, PAL.blue, PAL.gold, PAL.magenta, PAL.cyan, PAL.green];
   const SOD = [1.0, 0.52, 0.17];                                              // the sodium light of the streets
   // what each quarter's streets throw up into the cloud: sodium everywhere, paler where the lamps have been changed for white ones
   const FAMC = [[1.0, 0.60, 0.26], [1.0, 0.50, 0.16], [1.0, 0.64, 0.32], [1.0, 0.54, 0.20], [1.0, 0.47, 0.14]];
@@ -484,7 +467,7 @@ const Vista = (() => {
       const ck = 0.62 + 0.5 * Math.max(...CORES.map(c => (0.55 + 0.45 * c[3] / 1060) * Math.exp(-((t.u - c[0]) ** 2 + (t.w - c[1]) ** 2) / (c[2] * c[2] * 1.2))));
       // what the building is after dark: offices (most of them), a hotel with its sign, one asleep, a few with lines of light round their
       // tops, a very few with a screen high on a wall
-      const x = rnd(), sch = mkd || (x < 0.012 + 0.045 * tallK && t.h > 330 ? 'media' : x < 0.05 + 0.10 * tallK && t.h > 380 ? 'outline' : x > 0.80 ? 'hotel' : x > 0.70 ? 'dark' : 'office');
+      const x = rnd(), sch = mkd || (x < 0.035 + 0.075 * tallK && t.h > 330 ? 'media' : x < 0.13 + 0.20 * tallK && t.h > 380 ? 'outline' : x > 0.80 ? 'hotel' : x > 0.70 ? 'dark' : 'office');
       const c1 = neon(); let c2 = neon(); if (c2 === c1) c2 = neon();
       // its windows: [share of the blocks lit at night, colour of the lamps (0 warm .. 1 cold), strength]
       const r1 = rnd(), r2 = rnd();

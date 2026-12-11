@@ -3,7 +3,7 @@ const UI = (() => {
   const U = { state: 'load', segIdx: -1, hintT: 0, hintKind: null, acc: 0, shown: { spd: -1, drop: -1 }, tod: 'auto', lapse: 1, open: false };
   const $ = id => document.getElementById(id);
   const T = s => I18N.t(s), EN = () => I18N.en();          // (the words shown: see 00a_i18n.js)
-  const SEG_EN = { bowl: 'OPEN BOWL', steeps: 'THE STEEPS', glade: 'GLADE', rollers: 'ROLLERS', gully: 'GULLY', kickers: 'KICKERS', powder: 'DEEP POWDER', ridge: 'RIDGE', moguls: 'MOGULS', corridor: 'FOREST LANE' };
+  const SEG_EN = { bowl: 'CHREA BOWL', steeps: 'TIKJDA STEEPS', glade: 'DJURDJURA FOREST', rollers: 'TALA GUILEF ROLLERS', gully: 'THENIET EL HAD GULLY', kickers: 'AURES JUMP LINE', powder: 'KABYLIE POWDER', ridge: 'TIKJDA RIDGE', moguls: 'ATLAS MOGULS', corridor: 'CHREA FOREST TRAIL' };
   // the hours the day can be turned to, in the order the sun goes through them (keys of Sky.times)
   const TIMES = [['day', '白天'], ['golden', '傍晚'], ['sunset', '日落'], ['dusk', '黄昏'], ['night', '夜晚'], ['dawn', '黎明']];
   const mq = q => !!(window.matchMedia && matchMedia(q).matches);
@@ -81,7 +81,7 @@ const UI = (() => {
   U.init = function () {
     el = { app: $('app'), veil: $('veil'), shade: $('shade'), load: $('load'), fill: $('load-fill'), stage: $('load-stage'), title: $('title'), go: $('go'), how: $('how'), hud: $('hud'),
       seg: $('seg'), segEn: $('seg-en'), segCn: $('seg-cn'), hint: $('hint'), hintT: $('hint-t'), spd: $('spd'), tach: $('tach'), drop: $('drop'), crystals: $('crystals'), crystalCount: $('crystal-count'), crystalPoints: $('points-value'), snd: $('snd'), fs: $('fs'),
-      bar: $('bar'), mn: $('mn'), menu: $('menu'), nav: $('menu').querySelector('nav'), pane: $('mpane'), mk: $('m-k'), mGo: $('m-go'), mTop: $('m-top'), mBack: $('m-back'), oSnd: $('o-snd'), oFs: $('o-fs'), oLang: $('o-lang'), oQ: $('o-q'),
+      bar: $('bar'), mn: $('mn'), menu: $('menu'), nav: $('menu').querySelector('nav'), pane: $('mpane'), mk: $('m-k'), mGo: $('m-go'), mTop: $('m-top'), mBack: $('m-back'), oSnd: $('o-snd'), oFs: $('o-fs'), oLang: $('o-lang'), langTitle: $('title-lang'), oQ: $('o-q'),
       time: $('sw-time'), kinds: $('sw-seg'), ev: $('sw-ev'), seed: $('sw-seed'), skied: $('sw-skied'), more: $('more'), drop2: $('drop2'),
       say: $('say'), sayK: $('say-k'), sayV: $('say-v'), cut: $('cut'), jump: $('jump'), tuck: $('tuck'), cross: $('cross'),
       pause: $('pause'), pauseS: $('pause-s'), pauseT: $('pause-t'), steer: $('steer'), steerV: $('steer-v'), chg: $('chg'),
@@ -107,8 +107,10 @@ const UI = (() => {
     el.moreDaily = el.more.querySelector('[data-daily]'); el.daily = $('sw-daily'); el.mtDaily = el.menu.querySelector('section[data-sec="mt"] [data-daily]');
     layoutB();
     I18N.capture(el.app); I18N.on(relang);
+    paintLangButtons();
     U.layout();
     el.go.addEventListener('click', e => { e.stopPropagation(); U.go(); });
+    if (el.langTitle) el.langTitle.addEventListener('click', e => { e.stopPropagation(); I18N.set(EN() ? 'ar' : 'en'); });
     // immersive mode, only where the browser can open a headset (Safari on Apple Vision Pro): 21_xr.js
     el.xr = $('xr');          // (shown by U.ready once start-up has asked the browser: XR.probe runs in boot, after this)
     if (el.xr) el.xr.addEventListener('click', e => { e.stopPropagation(); XR.enter(); });
@@ -479,7 +481,7 @@ const UI = (() => {
   function dayShow(q) {
     const R = SP.run, F = [[Math.max(0, R.drop), 0, '落差 M'], R.dist < 1000 ? [Math.max(0, R.dist), 0, '距离 M'] : [R.dist / 1000, 1, '距离 KM'], [R.v * 3.6, 0, '极速 KM/H']];
     if (R.air > 0) F.push([R.air, 0, '飞行 M']);
-    el.dayK.textContent = (isDaily() ? (EN() ? 'TODAY\'S MOUNTAIN · ' : '今日之山 · ') : '') + 'DAY ' + q.day + (EN() ? '' : ' · ' + (q.rise ? 'SUNRISE' : 'SUNSET'));
+    el.dayK.textContent = (isDaily() ? (I18N.ar() ? T('TODAY\'S MOUNTAIN · ') : EN() ? 'TODAY\'S MOUNTAIN · ' : '今日之山 · ') : '') + T('DAY ') + q.day + (EN() ? '' : ' · ' + (I18N.ar() ? T(q.rise ? 'SUNRISE' : 'SUNSET') : q.rise ? 'SUNRISE' : 'SUNSET'));
     if (isDaily()) dbSave(true); el.dayT.textContent = T(q.rise ? '日出' : '日落');
     el.dayF.textContent = ''; const d = SP.day = { t: 0, f: [] };
     for (const [v, dp, lab] of F) { const w = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = fmt(v, dp); s.textContent = T(lab); w.appendChild(b); w.appendChild(s); el.dayF.appendChild(w); d.f.push({ el: b, v, dp, k: -1 }); }
@@ -544,7 +546,7 @@ const UI = (() => {
       if (d.sec && (b.parentNode === el.nav || (U.mb && el.nav.contains(b)))) { show(d.sec); return; }
       if (d.time) U.setTime(d.time); else if (d.seg) U.gotoKind(d.seg); else if (d.mtn) U.pickMountain(d.mtn); else if (d.new) U.newMountain(); else if (d.daily) U.daily();
       else if ('animal' in d) { U.animal(d.animal); U.menu(false); } else if (d.plane) { U.plane(); U.menu(false); }
-      else if (b === el.oSnd) U.sound(!Sound.on); else if (b === el.oFs) U.fullscreen(); else if (b === el.oLang) I18N.set(EN() ? 'zh' : 'en'); else if (b === el.oQ) { Quality.cycle(); paint(); }
+      else if (b === el.oSnd) U.sound(!Sound.on); else if (b === el.oFs) U.fullscreen(); else if (b === el.oLang) I18N.set(EN() ? 'ar' : 'en'); else if (b === el.oQ) { Quality.cycle(); paint(); }
       else if (d.vn) { const V = varMod(); if (V) try { V.set(d.vn, d.vid); } catch (err) { console.warn(err); } paint(); }
       else if (d.vreset) { const V = varMod(); if (V && V.reset) try { V.reset(); } catch (err) { console.warn(err); } paint(); }
       else if (d.wx) U.setWeather(d.wx); else if (d.lapse) U.setLapse(+d.lapse);
@@ -631,7 +633,7 @@ const UI = (() => {
   // (the old name of the open/close, kept for anything that still calls it)
   U.openSwitch = function (on) { if (on === false || (on == null && U.open)) U.menu(false); else U.menu(true); };
   // what a key changed, said once (the open menu shows it itself)
-  function say(k, v) { if (!el || U.open) return; el.sayK.textContent = EN() ? I18N.EN['say:' + k] || T(k) : k; el.sayV.textContent = T(v || ''); el.say.classList.add('on'); sayT = 2.4; }
+  function say(k, v) { if (!el || U.open) return; el.sayK.textContent = T('say:' + k); el.sayV.textContent = T(v || ''); el.say.classList.add('on'); sayT = 2.4; }
   U.setCrystalCount = function (count, points) {
     if (!el) return;
     if (el.crystalCount) el.crystalCount.textContent = String(count);
@@ -679,9 +681,15 @@ const UI = (() => {
     el.oSnd.textContent = T(Sound.on ? '声音 开' : '声音 关'); el.oSnd.classList.toggle('on', !!Sound.on); el.oSnd.setAttribute('aria-pressed', Sound.on ? 'true' : 'false');
     const fsOK = !U.hh && fsAvail(), full = !!document.fullscreenElement;
     el.oFs.hidden = !fsOK; el.oFs.classList.toggle('on', full); el.oFs.textContent = T(full ? '退出全屏' : '全屏');
-    if (el.oLang) el.oLang.textContent = EN() ? '中文' : 'English';
+    paintLangButtons();
     if (el.oQ) { const q = T(Quality.label()); if (el.oQ.textContent !== q) el.oQ.textContent = q; el.oQ.classList.toggle('on', Quality.pick !== 'auto'); }
     paintVariants();
+  }
+  function paintLangButtons() {
+    if (!el) return;
+    const text = EN() ? 'العربية' : 'English';
+    const label = EN() ? 'Switch language to Arabic' : 'Switch language to English';
+    for (const b of [el.oLang, el.langTitle]) if (b) { b.textContent = text; b.setAttribute('aria-label', label); }
   }
   // the language changed (the menu's own switch): the page's fixed words are I18N's; everything written from here is written again
   function relang() {
@@ -879,7 +887,7 @@ const UI = (() => {
     return true;
   }
   U.newMountain = seed => !!U.dev && newMountain(seed);
-  function mtnWord(m) { return m ? (EN() ? m.en : m.zh) : ''; }
+  function mtnWord(m) { return m ? (EN() || I18N.ar() ? T(m.en) : m.zh) : ''; }
   function sayMountain(n) {
     const m = typeof Course.mountainBySeed === 'function' && Course.mountainBySeed(n);
     if (m) say('山', mtnWord(m)); else if (isDaily()) say('今日之山', dayLabel()); else say('山', '#' + (n == null ? Course.seed : n));
@@ -927,7 +935,7 @@ const UI = (() => {
   function paintSkied() {
     if (!el || !el.skied) return;
     const list = mtnListed(), all = mtnAll();
-    const sig = (EN() ? 'en:' : 'zh:') + list.map(m => m.id + ':' + mtnWord(m) + ':' + mtnFigs(mtnRec(all, m.id))).join('|');
+    const sig = (EN() ? 'en:' : I18N.ar() ? 'ar:' : 'zh:') + list.map(m => m.id + ':' + mtnWord(m) + ':' + mtnFigs(mtnRec(all, m.id))).join('|');
     if (sig !== mtnSig) {
       mtnSig = sig; el.skied.textContent = '';
       for (const m of list) {

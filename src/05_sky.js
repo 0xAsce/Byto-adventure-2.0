@@ -158,7 +158,7 @@ const Sky = (() => {
     S.isMoon = e < -0.05; S.elev = S.isMoon ? S.moonElev : e;
     S.moonSky = S.moonK * smooth(0.05, -0.12, e);                 // its share of the sky's own light (in the LUT and the ambient)
     const mk = S.moonK * smooth(-0.05, -0.15, e), moon = S.moonT.map((c, i) => c * k * mk * MT[i]);
-    S.disc = tr.map(c => c * k);
+    S.disc = [tr[0] * k, tr[1] * k * 0.045, tr[2] * k * 0.012];
     S.sunCol = S.isMoon ? moon : tr.map(c => c * k * vis);
     // what stands higher keeps the sun longer: the far summits and the cumulus (alpenglow), and higher still the cirrus and the contrails
     const gone = smooth(-0.05, -0.022, e);
@@ -237,7 +237,7 @@ const Sky = (() => {
   // an aurora night, and the aurora only comes up with the stars, so the two never share the sky even for a moment.
   // a = they take turns night by night, b = by chance (nebula 45%, aurora 35%, stars alone 20%), c = no aurora (the nebula every night)
   Variants.def('aurora', '极光', [['a', '和星云轮流'], ['b', '随机'], ['c', '关']], 'b');
-  Variants.def('alpbg', '天脊远景', [['a', '3D程序化'], ['b', '2.5D深度视差']], 'b');
+  Variants.def('alpbg', '天脊远景', [['a', '3D程序化']], 'a');
   S.auroraK = 0.35;
   S.show = function () {
     const v = Variants.val.aurora; if (v === 'c') return 'nebula';
@@ -496,7 +496,7 @@ fn cloudSea(d: vec3f, mu: f32, haze: vec3f) -> vec3f {
 }
 `;
 
-// ---- Grand Crest (alpine wilderness) vista: soaring 3D cathedral spires & luminous glacial-lake valley (sampled from Vista.alpA / Vista.alpB)
+// ---- Grand Crest alpine vista: procedural snowy ridges and forested valley
 const ALPINE_VISTA_SSL = `
 fn alpineVista(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
   let az: f32 = atan2(d.x, -d.z);
@@ -522,7 +522,6 @@ fn alpineVista(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
   var c: vec3f = mix(snow, rock, B.z);
   // Cohesive alpine evergreen forest belts (smooth organic tree stands + subtle canopy texture, ZERO blocky TV static)
   let forestD: f32 = saturate(B.w * 2.0) * (1.0 - step(0.505, B.w));
-  let riverW: f32 = smoothstep(0.505, 0.70, B.w);
   if (forestD > 0.01) {
     let clump: f32 = fbm2(wp * 0.0042 + vec2f(3.7, 8.1));
     let canopy: f32 = fbm2(wp * 0.018 + vec2f(14.2, 5.9));
@@ -530,15 +529,6 @@ fn alpineVista(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
     let shade: f32 = 0.62 + 0.38 * canopy;
     let pineCol: vec3f = mix(vec3f(0.028, 0.068, 0.062), vec3f(0.065, 0.125, 0.098), canopy) * (M.fr.rgb * saturate(ndl * 0.72 + 0.20) * sh + amb * 0.78) * shade;
     c = mix(c, pineCol, cov * 0.92);
-  }
-  // Luminous glacial turquoise alpine lake & braided river with crisp sunlight shimmer
-  if (riverW > 0.01) {
-    let wave: f32 = fbm2(wp * 0.015 + vec2f(U.camPos.w * 0.04, 0.0));
-    let skyRef: vec3f = skyLut(normalize(vec3f(d.x, max(-d.y * 0.65, 0.08), d.z)));
-    let glint: f32 = pow(saturate(dot(normalize(L - d), normalize(vec3f((wave - 0.5) * 0.12, 1.0, (wave - 0.5) * 0.12)))), 48.0) * sh;
-    let turq: vec3f = vec3f(0.07, 0.34, 0.50) * (amb * 1.1 + M.fr.rgb * 0.55 * sh);
-    let waterCol: vec3f = mix(turq, skyRef * vec3f(0.75, 0.96, 1.15), 0.42 + 0.14 * wave) + M.fr.rgb * (glint * 2.2);
-    c = mix(c, waterCol, riverW * 0.94);
   }
   // Crisp cobalt-blue alpine aerial perspective
   let baseHaze: vec3f = vistaHaze(d);
@@ -607,7 +597,7 @@ fn alpinePhoto(d: vec3f, mu: f32, colIn: vec3f) -> vec3f {
   let midCloud: f32 = pMidPatch * midSlopeBand * 0.58;
   let midLit: vec3f = mix(cloudBase, cloudSun, smoothstep(0.54, 0.80, pMidA + (el + 0.04) * 1.6));
   c = mix(c, midLit, midCloud);
-  // Layer 3 (LOWER-MID, scattered delicate cloud wisps drifting over the upper valley shoulders — leaves the turquoise lake & valley crystal clear!)
+  // Layer 3: scattered cloud wisps drifting over the upper valley shoulders.
   let pLowA: f32 = fbm2(vec2f(az * 5.2 - tm * 0.018 + 5.4, el * 32.0 + 7.1));
   let pLowB: f32 = vnoise2(vec2f(az * 11.0 - tm * 0.024, el * 52.0 + 2.3));
   let lowBand: f32 = smoothstep(-0.19, -0.10, el) * smoothstep(-0.02, -0.09, el);

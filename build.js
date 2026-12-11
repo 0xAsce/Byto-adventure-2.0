@@ -22,9 +22,10 @@ js = js.replace("'__BUILD_HASH__'", () => "'" + require('crypto').createHash('sh
 {
   const assetDir = path.join(root, 'dist', 'assets');
   fs.mkdirSync(assetDir, { recursive: true });
-  for (const file of ['tianji_vista.jpg', 'tianji_depth.jpg', 'redrock_vista.jpg']) {
+  for (const file of ['tianji_vista.jpg', 'tianji_depth.jpg', 'redrock_vista.jpg', 'scc-logo.png']) {
     const src = path.join(root, 'data', file);
-    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(assetDir, file));
+    const source = file === 'scc-logo.png' ? path.join(root, file) : src;
+    if (fs.existsSync(source)) fs.copyFileSync(source, path.join(assetDir, file));
   }
 }
 let tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');

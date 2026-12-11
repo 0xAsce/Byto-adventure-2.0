@@ -6,14 +6,14 @@
 // written from them.) alb: the colour of the stuff itself, linear RGB; sheen: fuzz that lights up at grazing angles; cloth: 1 = woven (the light wraps
 // round it softly and the weave shows); specS, specP: strength and tightness of the sun's highlight; gloss: how much of the sky it mirrors
 const SKIER_LOOK = {
-  jacket:     { alb: [0.90, 0.91, 0.96], sheen: 0.42, cloth: 0.7, specS: 0.08, specP: 38, gloss: 0 },
-  sleeveFore: { alb: [0.72, 0.75, 0.84] },
-  sleeveBand: { alb: [0.42, 0.12, 0.92] },
-  glove:      { alb: [0.22, 0.23, 0.31], sheen: 0.2, cloth: 0, specS: 0.12, specP: 38, gloss: 0 },
-  gloveLeather: { alb: [0.28, 0.29, 0.38], sheen: 0.12, specS: 0.28, specP: 48 },
-  gloveBack:  { alb: [0.48, 0.50, 0.60], sheen: 0.38, specS: 0.06, specP: 30 },
-  gloveBand:  { alb: [0.34, 0.10, 0.72] },
-  gloveTab:   { alb: [0.90, 0.91, 0.96] },
+  jacket:     { alb: [0.12, 0.055, 0.29], sheen: 0.42, cloth: 0.7, specS: 0.08, specP: 38, gloss: 0 },
+  sleeveFore: { alb: [0.20, 0.09, 0.43] },
+  sleeveBand: { alb: [0.48, 0.19, 0.96] },
+  glove:      { alb: [0.64, 0.60, 0.82], sheen: 0.2, cloth: 0, specS: 0.12, specP: 38, gloss: 0 },
+  gloveLeather: { alb: [0.80, 0.76, 0.98], sheen: 0.12, specS: 0.28, specP: 48 },
+  gloveBack:  { alb: [0.70, 0.66, 0.88], sheen: 0.38, specS: 0.06, specP: 30 },
+  gloveBand:  { alb: [0.40, 0.12, 0.82] },
+  gloveTab:   { alb: [0.92, 0.90, 1.00] },
   pole:       { alb: [0.015, 0.015, 0.015], sheen: 0, cloth: 0, specS: 0.6, specP: 80, gloss: 0.08 },     // shaft: black, glossy
   poleGrip:   { alb: [0.42, 0.12, 0.92] },
   poleBasket: { alb: [0.12, 0.14, 0.22] },
@@ -663,6 +663,7 @@ const Skier = (() => {
   const SEATC = [0, -0.085, 0.052];
   // The robot helmet's white shell, rounded black face panel, side headphones, and purple arch are expressed in the head's local frame.
   const HEAD = K.HEAD = { shell: [0, 0.004, 0.014, 0.118, 0.116, 0.136], ear: [0.107, -0.050, 0.020, 0.032, 0.050, 0.054], brim: [0, 0.032, -0.100, 0.080, 0.006, 0.020],
+    beret: [-0.020, 0.133, 0.010, 0.145, 0.048, 0.130], button: [0.020, 0.178, 0.008, 0.012, 0.014, 0.012],
     cut: [0, -0.016, -0.124, 0.087, 0.072, 0.085, 0.024], gy: -0.016, gz: -0.124, gr: 0.084, gt: 0.016, gh: 0.068, ga: 1.2, sh: 0.0145, rim: -0.072,
     band: [[-0.116, -0.020, -0.020], [-0.103, 0.045, -0.018], [-0.075, 0.085, -0.040], [0, 0.106, -0.045], [0.075, 0.085, -0.040], [0.103, 0.045, -0.018], [0.116, -0.020, -0.020]],
     face: [0, -0.016, -0.040, 0.074, 0.064, 0.060], chin: [0, -0.075, -0.040], chinR: 0.064 };
@@ -670,6 +671,7 @@ const Skier = (() => {
   const sminS = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }, smaxS = (a, b, k) => -sminS(-a, -b, k);
   function headHelmet(a, b, d) {
     const H = HEAD; let h = Ee(a, b, d, H.shell); h = sminS(h, Ee(Math.abs(a), b, d, H.ear), 0.02); h = sminS(h, Ee(a, b, d, H.brim), 0.012); h = sminS(h, smaxS(smaxS(Ee(a, b, d, [H.shell[0], H.shell[1], H.shell[2], H.shell[3] + 0.005, H.shell[4] + 0.005, H.shell[5] + 0.005]), Math.abs(a) - 0.013, 0.006), 0.045 - b, 0.01), 0.006);    // (vent ridge along the top)
+    h = sminS(h, Ee(a, b, d, H.beret), 0.012); h = sminS(h, Ee(a, b, d, H.button), 0.006);
     const c = H.cut, qx = Math.abs(a - c[0]) - c[3] + c[6], qy = Math.abs(b - c[1]) - c[4] + c[6], qz = Math.abs(d - c[2]) - c[5] + c[6];
     h = smaxS(h, -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - c[6]), 0.008);       // (the face opening)
     h = smaxS(h, H.rim + 0.25 * Math.max(d, 0) - b, 0.014);      // (the lower edge: a rounded lip clear of the neck and the collar, so the shell does not run into them in a sawtooth crease)
@@ -1059,7 +1061,7 @@ const Skier = (() => {
       K.meshMs = performance.now() - t0;
     } else {
       const body = buildBody(bb, nb, !!rd, hb);
-      m = meshSDF(body.f, [-0.44, 0.0, -0.66], [0.44, 1.80, 0.38], 0.0135, { stride: 4, attr: body.attr });
+      m = meshSDF(body.f, [-0.44, 0.0, -0.66], [0.44, 1.90, 0.38], 0.0135, { stride: 4, attr: body.attr });
       K.meshMs = performance.now() - t0;
       const bw0 = boneWeights(m, bb, body, nb);
       const sp = splitMaterials(m, bw0); bw = sp.bw; m.verts = sp.verts; m.nv = sp.nv;
@@ -1153,6 +1155,8 @@ fn hdHelm(p: vec3f) -> f32 {
   var h: f32 = skEll(p, ${E3(H.shell, 0)}, ${E3(H.shell, 3)});
   h = skMin(h, skEll(vec3f(abs(p.x), p.y, p.z), ${E3(H.ear, 0)}, ${E3(H.ear, 3)}), 0.02);
   h = skMin(h, skEll(p, ${E3(H.brim, 0)}, ${E3(H.brim, 3)}), 0.012);
+  h = skMin(h, skEll(p, ${E3(H.beret, 0)}, ${E3(H.beret, 3)}), 0.012);
+  h = skMin(h, skEll(p, ${E3(H.button, 0)}, ${E3(H.button, 3)}), 0.006);
   let big: f32 = skEll(p, ${E3(H.shell, 0)}, ${E3(H.shell, 3)} + vec3f(0.005));
   h = skMin(h, skMax(skMax(big, abs(p.x) - 0.013, 0.006), 0.045 - p.y, 0.01), 0.006);
   h = skMax(h, -skBox(p, ${E3(H.cut, 0)}, ${E3(H.cut, 3)}, ${f1(H.cut[6])}), 0.008);
@@ -1607,10 +1611,11 @@ fn frag(v: VOut) -> FOut {
   if (legS > 0.25 && ((id > 0.5 && id < 1.5) || (id > 2.5 && id < 3.5))) { id = select(3.0, 1.0, legS < hemS); }
   // jacket or pack: by the pack's own outline
   if (id < 0.5 || (id > 7.5 && id < 8.5)) { id = select(0.0, 8.0, pkD < 0.006); }
-  if (id < 0.5) {            // jacket: orange shell, dark forearms, a pale band round the upper sleeves, pack straps over the shoulders
+  if (id < 0.5) {            // Byto's purple hoodie with its light hood and play emblem
     let onTorso: f32 = max(smoothstep(-0.004, 0.004, v.mat.w), colK);
     let fore: f32 = mix(smoothstep(0.035, 0.065, armF), smoothstep(0.140, 0.152, armF), nb) * (1.0 - onTorso) * (1.0 - hb);     // (new glove: the shell's own colour right down to the gauntlet, as on real jackets)     // (new body: only a navy storm cuff, under the gauntlet's edge)
     alb = mix(suit, navy, fore);
+    alb = mix(alb, vec3f(0.70, 0.66, 0.86), colK);
     let chev: f32 = smoothstep(0.016, 0.011, abs(armU - 0.150)) * (1.0 - onTorso) * (1.0 - fore);
     alb = mix(alb, ${V(L.sleeveBand.alb)}, chev);
     sheen = ${F(L.jacket.sheen)}; cloth = ${F(L.jacket.cloth)}; specS = ${F(L.jacket.specS)}; specP = ${F(L.jacket.specP)};
@@ -1691,13 +1696,13 @@ fn frag(v: VOut) -> FOut {
       alb = mix(alb, vec3f(0.80, 0.85, 0.92), snJ * 0.55); cloth = mix(cloth, 0.3, snJ);
     }
   } else if (id < 1.5) {     // trousers: slate shell (not black: the seat and the legs have to show their form), a dusting of snow at the hems
-    alb = vec3f(0.77, 0.79, 0.85);
+    alb = vec3f(0.075, 0.045, 0.17);
     let padD: f32 = max(abs(kq.x) - 0.070, abs(kq.y) - 0.044);
     let padFront: f32 = smoothstep(0.018, 0.055, dot(kq, legB));
     let kneePad: f32 = smoothstep(0.006, -0.003, padD) * padFront;
     let kneeRim: f32 = smoothstep(0.005, 0.001, abs(padD)) * padFront;
-    alb = mix(alb, vec3f(0.28, 0.055, 0.68), kneePad);
-    alb = mix(alb, vec3f(0.62, 0.36, 0.96), kneeRim * kneePad);
+    alb = mix(alb, vec3f(0.25, 0.06, 0.60), kneePad);
+    alb = mix(alb, vec3f(0.66, 0.34, 0.98), kneeRim * kneePad);
     // their cloth: creased behind the knee and across the lap (the more the leg is folded the deeper), stacked in rings above the boot, long soft folds between
     let kne: f32 = mix(M.p.z, M.p.w, sideR); let hpf: f32 = mix(M.q.x, M.q.y, sideR); let inL: f32 = smoothstep(0.0, 0.03, bm.x);
     let dk: f32 = length(kq - legB * 0.04); let dh: f32 = length(hq + legB * 0.05 - thD * 0.03);
@@ -1801,10 +1806,13 @@ fn frag(v: VOut) -> FOut {
     }
     let sole: f32 = step(bp.y, 0.060); alb = mix(alb, vec3f(0.02), sole);
     specS = 0.35; specP = 60.0; gloss = 0.06;
-  } else if (id < 4.5) {     // white robot shell with purple headphones
-    alb = vec3f(0.90, 0.92, 0.97);
+  } else if (id < 4.5) {     // Byto's dark-purple robot shell, headphones and beret
+    alb = vec3f(0.16, 0.07, 0.34);
     let headBand: f32 = smoothstep(0.006, -0.003, hdBand(hd3));
-    alb = mix(alb, orange, headBand);
+    alb = mix(alb, vec3f(0.34, 0.10, 0.76), headBand);
+    let beret: f32 = smoothstep(0.006, -0.002, skEll(hd3, vec3f(-0.020, 0.133, 0.010), vec3f(0.145, 0.048, 0.130)));
+    let button: f32 = smoothstep(0.004, -0.001, skEll(hd3, vec3f(0.020, 0.178, 0.008), vec3f(0.012, 0.014, 0.012)));
+    alb = mix(alb, vec3f(0.38, 0.10, 0.90), max(beret, button));
     screenGlow = max(screenGlow, headBand * 0.12);
     specS = 0.18; specP = 40.0; gloss = 0.03;
     let earR: f32 = length(vec2f((hd3.y + 0.050) / 0.050, (hd3.z - 0.020) / 0.054));
@@ -1843,19 +1851,15 @@ fn frag(v: VOut) -> FOut {
         specS = mix(0.42, 0.06, max(band, max(ear, vv))); specP = mix(90.0, 24.0, max(band, ear)); gloss = mix(0.08, 0.0, max(band, ear));
       }
     }
-  } else if (id < 5.5) {     // dark face display with cyan expression
+  } else if (id < 5.5) {     // dark face display with Byto's bright pixel eyes
     alb = vec3f(0.004, 0.006, 0.012); gloss = 0.18; specS = 0.35; specP = 160.0;
     let fr: f32 = 1.0 - saturate(dot(N, V));
     glossTint = mix(vec3f(0.62, 0.32, 1.0), vec3f(0.10, 0.14, 0.24), nb);
     let eyeXL: f32 = hd3.x + 0.034; let eyeXR: f32 = hd3.x - 0.034;
-    let eyeYL: f32 = -0.004 + 0.008 * (eyeXL / 0.014) * (eyeXL / 0.014);
-    let eyeYR: f32 = -0.004 + 0.008 * (eyeXR / 0.014) * (eyeXR / 0.014);
-    let eyeL: f32 = smoothstep(0.0035, 0.0015, abs(hd3.y - eyeYL)) * smoothstep(0.016, 0.013, abs(eyeXL));
-    let eyeR: f32 = smoothstep(0.0035, 0.0015, abs(hd3.y - eyeYR)) * smoothstep(0.016, 0.013, abs(eyeXR));
-    let smileY: f32 = -0.046 + 0.008 * (hd3.x / 0.024) * (hd3.x / 0.024);
-    let smile: f32 = smoothstep(0.0045, 0.0015, abs(hd3.y - smileY)) * smoothstep(0.027, 0.020, abs(hd3.x));
-    screenGlow = max(max(eyeL, eyeR), smile);
-    alb = mix(alb, vec3f(0.56, 0.30, 1.0), screenGlow);
+    let eyeL: f32 = smoothstep(0.014, 0.011, abs(eyeXL)) * smoothstep(0.025, 0.021, abs(hd3.y + 0.012));
+    let eyeR: f32 = smoothstep(0.014, 0.011, abs(eyeXR)) * smoothstep(0.025, 0.021, abs(hd3.y + 0.012));
+    screenGlow = max(eyeL, eyeR);
+    alb = mix(alb, vec3f(0.82, 0.78, 1.0), screenGlow);
     gloss = mix(gloss, 0.16, screenGlow);
     lensV = (hd3.y - ${Skier.HEAD.gy.toFixed(4)}) / ${Skier.HEAD.gh.toFixed(4)}; lensK = nb;
     glossTint = mix(glossTint, vec3f(0.10, 0.14, 0.24), nb);

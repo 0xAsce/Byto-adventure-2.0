@@ -466,7 +466,7 @@ fn frag(v: VOut) -> FOut {
     let trough: f32 = (1.0 - 0.45 * saturate(-fold) * (1.0 - smoothstep(0.8, 2.5, fwidth(fw)))) * (0.80 + 0.20 * smoothstep(0.05, 0.35, a));
     let field: vec3f = mix(vec3f(0.025, 0.34, 0.14), vec3f(0.91, 0.92, 0.90), split) * (1.0 - 0.16 * panelSeam);
     let fieldThr: vec3f = mix(vec3f(0.018, 0.22, 0.08), vec3f(0.56, 0.57, 0.55), split);
-    let alb: vec3f = mix(field, vec3f(0.68, 0.045, 0.075), emblemMask) * (1.0 - 0.22 * hem) * trough;
+    var alb: vec3f = mix(field, vec3f(0.68, 0.045, 0.075), emblemMask) * (1.0 - 0.22 * hem) * trough;
     var thr: vec3f = mix(fieldThr, vec3f(0.48, 0.025, 0.045), emblemMask) * (1.0 - 0.62 * hem) * (0.86 + 0.28 * wv.w);
     alb = mix(alb, vec3f(0.016, 0.018, 0.022), sleeve); thr *= 1.0 - sleeve;
     // snow blown onto the foot of the sail

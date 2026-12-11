@@ -134,7 +134,10 @@ const TreeModel = (() => {
     const top = Q.broken || 9.95;
     const axis = Q.flag ? y => { const q = clamp(y, 0, 10) / 10, b = smooth(6.2, 9.4, y); return [lx * q * q + 1.2 * b * b + 0.08 * Math.sin(y * 1.7), lz * q * q + 0.10 * Math.sin(y * 1.3 + 1)]; }
       : y => { const q = clamp(y, 0, 10) / 10, s = Math.sin(q * PI); return [lx * q * q + kx * s * q, lz * q * q + kz * s * q]; };
-    const crown = y => Q.R0 * Math.pow(Math.max(0.02, 1 - y / (Q.broken ? 9.6 : 10.15)), Q.pw) + 0.14;
+    const crown = y => {
+      const t = clamp(y / (Q.broken ? 9.6 : 10.15), 0, 1);
+      return Q.R0 * Math.sqrt(Math.max(0.02, 1 - t * t)) + 0.14;
+    };
     for (let k = 0; k < Q.K; k++) {
       const u = k / (Q.K - 1), y = Q.y0 + (Q.y1 - Q.y0) * Math.pow(u, 0.92) + (k > 0 && k < Q.K - 1 ? (rnd() - 0.5) * 0.16 : 0);
       const R = crown(y) * (0.92 + 0.16 * rnd()), Mn = Math.max(2, Math.round(lerp(Q.m0, Q.m1, u) + (rnd() - 0.5) * 0.9)), ph = k * 2.4 + rnd() * 0.8;
@@ -1090,39 +1093,39 @@ fn treeLight(s: TreeS, V: vec3f, sh: f32) -> vec3f {
   let ambS: vec3f = sky * (1.0 + 0.9 * N.y) + U.ambGnd.rgb * (0.34 - 0.28 * N.y) + twiLight(N) * (0.4 + 0.6 * s.open);
   var cs: vec3f = vec3f(0.93, 0.955, 0.985) * (U.sunCol.rgb * saturate((ndl + 0.30) / 1.30) * sh + ambS * s.ao);
   cs += U.sunCol.rgb * vec3f(1.0, 0.93, 0.85) * (back * back * rim * (0.25 + 0.75 * sh) * 0.9 + 0.10 * sh * saturate(-ndl + 0.2) * s.open);
-  // needles and bark carry the mountain's violet palette; snow stays clean white
-  var albN: vec3f = mix(vec3f(0.035, 0.018, 0.075), vec3f(0.105, 0.064, 0.19), s.tone) * s.tn;
-  albN = mix(albN, vec3f(0.075, 0.052, 0.13) * s.tb, s.bark);
+  // needles are deep evergreen; snow stays clean white
+  var albN: vec3f = mix(vec3f(0.018, 0.060, 0.026), vec3f(0.075, 0.17, 0.075), s.tone) * s.tn;
+  albN = mix(albN, vec3f(0.12, 0.075, 0.040) * s.tb, s.bark);
   let ambN: vec3f = sky * (0.9 + 0.7 * N.y) + U.ambGnd.rgb * (0.42 - 0.34 * N.y) + twiLight(N) * (0.4 + 0.6 * s.open);
   var cn: vec3f = albN * (U.sunCol.rgb * saturate((ndl + 0.45) / 1.45) * sh + ambN * s.ao);
   cn += albN * U.sunCol.rgb * back * back * rim * 2.5 * sh * (1.0 - s.bark);
-  // a spray of needles lets the sun through: its fringe catches a cool violet edge-light
-  cn += vec3f(0.085, 0.052, 0.17) * s.tn * U.sunCol.rgb * (s.thin * sh * saturate(-ndl) * (0.35 + 0.65 * back));
+  // a spray of needles lets the sun through: its fringe catches a warm green edge-light
+  cn += vec3f(0.045, 0.12, 0.045) * s.tn * U.sunCol.rgb * (s.thin * sh * saturate(-ndl) * (0.35 + 0.65 * back));
   return mix(cn, cs, s.snow);
 }
 // (the owner's choice 'tvar' b and c) no two trees the same colour. seed: the tree's own number, which in b and c follows the stand it grows
-// in (trees of a stand are kin, and the soil and the light are the same for them): each stand shifts between lavender and blue-violet.
+// in (trees of a stand are kin, and the soil and the light are the same for them): each stand shifts between forest greens.
 // Each tree is then darker or lighter on its own. kind: the species (fir bluer, stone pine bluer and lighter; a larch's twigs ochre, a dead
 // snag weathered silver). Returns the needles' colour in xyz; barkTint, the stem's (and a larch's twigs').
 fn needleTint(seed: f32, kind: f32) -> vec3f {
   let h: f32 = seed * 2.0 - 1.0; let k: f32 = mix(0.62, 1.6, fract(seed * 37.13 + 0.21));
-  var t: vec3f = mix(vec3f(1.0), select(vec3f(1.28, 0.90, 1.55), vec3f(0.78, 0.76, 1.55), h < 0.0), min(abs(h) * 1.3, 1.0)) * k;
-  if (abs(kind - 2.0) < 0.5) { t = t * vec3f(0.96, 0.88, 1.12); }
-  if (abs(kind - 9.0) < 0.5) { t = t * vec3f(0.92, 0.88, 1.24) * 1.10; }
+  var t: vec3f = mix(vec3f(1.0), select(vec3f(1.15, 1.20, 0.78), vec3f(0.76, 0.95, 0.72), h < 0.0), min(abs(h) * 1.3, 1.0)) * k;
+  if (abs(kind - 2.0) < 0.5) { t = t * vec3f(0.90, 1.04, 0.78); }
+  if (abs(kind - 9.0) < 0.5) { t = t * vec3f(0.98, 1.04, 0.88) * 1.05; }
   return t;
 }
 fn barkTint(seed: f32, kind: f32) -> vec3f {
   let k: f32 = mix(0.85, 1.2, fract(seed * 53.7 + 0.4));
-  if (abs(kind - 8.0) < 0.5) { return vec3f(1.7, 1.45, 2.35) * k; }
-  if (abs(kind - 6.0) < 0.5) { return vec3f(1.55, 1.55, 1.62) * k; }
-  return vec3f(0.86, 0.72, 1.24) * k;
+  if (abs(kind - 8.0) < 0.5) { return vec3f(1.55, 1.22, 0.78) * k; }
+  if (abs(kind - 6.0) < 0.5) { return vec3f(1.35, 1.35, 1.28) * k; }
+  return vec3f(1.0, 0.86, 0.68) * k;
 }
 // what the skier's headlamp adds when a tree stands in its beam
 fn treeLamp(s: TreeS, wp: vec3f) -> vec3f {
   let ll: vec3f = lampLight(wp);
   if (ll.x <= 0.00002) { return vec3f(0.0); }
   let Ld: vec3f = normalize(U.lamp.xyz - wp);
-  let albN: vec3f = mix(vec3f(0.038, 0.02, 0.08), vec3f(0.075, 0.052, 0.13), s.bark);
+  let albN: vec3f = mix(vec3f(0.025, 0.075, 0.032), vec3f(0.12, 0.075, 0.040), s.bark);
   return ll * mix(albN, vec3f(0.93, 0.955, 0.985), s.snow) * (saturate(dot(s.N, Ld) * 0.6 + 0.4) * s.ao);
 }
 `;

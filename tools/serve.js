@@ -2,7 +2,7 @@
 //   node build.js && node tools/serve.js [port]
 // The game is at /  (dist/dev.html: dist/index.html wrapped in a full html document).
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.resolve(__dirname, '..'), port = +process.argv[2] || 8080;
+const root = path.resolve(__dirname, '..'), port = +process.argv[2] || 8081;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif' };
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
