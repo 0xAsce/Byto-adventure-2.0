@@ -643,6 +643,17 @@ const UI = (() => {
     el.sayK.textContent = 'CRYSTAL'; el.sayV.textContent = '+' + award + ' POINTS';
     el.say.classList.add('on'); sayT = 2.4;
   };
+  U.bonusPoints = function (count, points, award, kind) {
+    U.setCrystalCount(count, points);
+    if (!el || U.open) return;
+    el.sayK.textContent = kind || 'SKILL BONUS'; el.sayV.textContent = '+' + award + ' POINTS';
+    el.say.classList.add('on'); sayT = 2.4;
+  };
+  U.icePatch = function () {
+    if (!el || U.open) return;
+    el.sayK.textContent = 'ICE PATCH'; el.sayV.textContent = 'LOW GRIP';
+    el.say.classList.add('on'); sayT = 2.4;
+  };
   function flash(b) { if (!b) return; b.classList.add('hit'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('hit'), 1500); }
   // which of the named hours the clock is nearest to
   function hour() { const C = Sky.cycle, c = ((Sky.clock % C) + C) % C; let best = TIMES[0][0], bd = 1e9; for (const [id] of TIMES) { let d = Math.abs(c - Sky.times[id]); d = Math.min(d, C - d); if (d < bd) { bd = d; best = id; } } return best; }

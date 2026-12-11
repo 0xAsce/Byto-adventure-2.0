@@ -227,13 +227,13 @@ const Game = (() => {
   const V_HOLD = 50 / 3.6;
   const S = G.s = {
     p: [0, 0, 0], v: [0, 0, 0], n: [0, 1, 0], t: [0, 0, -1], r: [1, 0, 0], h: 0, e: 0, air: false, airT: 0, speed: 0, lean: 0, leanV: 0, beta: 0, load: GRAV,
-    aReac: 0, aSkid: 0, aCarve: 0, tuck: 0, tuckT: 0, powder: 0.25, landV: 0, crash: 0, brush: 0, u: 0, contact: true, hdot: 0,
+    aReac: 0, aSkid: 0, aCarve: 0, tuck: 0, tuckT: 0, powder: 0.25, ice: 0, landV: 0, crash: 0, brush: 0, u: 0, contact: true, hdot: 0,
     // for the others to read: the jump's wind-up 0..1, the player's own tuck 0..1, how airborne 0..1 (smooth), the phase of the double-pole
     // stroke (0 = none), and how far the legs are folded or reached out from the stance (m, E_MIN..E_MAX, never jumps: the skis are at p.y - leg)
     charge: 0, tuckIn: 0, airK: 0, dp: 0, leg: 0,
   };
   // (the physics' own book-keeping for the moves; set whenever the skier is put somewhere)
-  const still = () => { S.charge = S.tuckIn = S.airK = S.dp = S.leg = 0; S.betaV = 0; S.bite = GRAV; S.jOn = false; S.jT = 0; S.jLock = true; S.edge = 0; S.popT = -1; S.popV = 0; S.lift = false; S.dpGo = 0; S.bPush = 0; S.owe = 0; S.load = GRAV; S.airT = 0; S.landV = 0; S.off = 0; S.hdOff = 0; S.pdep = 0; S.aDrag = 0; S.wash = 0; S.mogR = 0; S.mogT = 9; S.mogF = 9; S.mogG = 0; S.mogA = 0; S.mogS = 0; S.aMog = 0; };
+  const still = () => { S.charge = S.tuckIn = S.airK = S.dp = S.leg = 0; S.betaV = 0; S.bite = GRAV; S.jOn = false; S.jT = 0; S.jLock = true; S.edge = 0; S.popT = -1; S.popV = 0; S.lift = false; S.dpGo = 0; S.bPush = 0; S.owe = 0; S.load = GRAV; S.airT = 0; S.landV = 0; S.ice = 0; S.off = 0; S.hdOff = 0; S.pdep = 0; S.aDrag = 0; S.wash = 0; S.mogR = 0; S.mogT = 9; S.mogF = 9; S.mogG = 0; S.mogA = 0; S.mogS = 0; S.aMog = 0; };
   still();
   // the chase camera when the picture is wide (the way the game is meant to be held): how low the skier sits in the frame, lens, distance, height
   // (wd, wh, wf: among trees it comes that much nearer (m), lower (m) and wider (rad): see cam.wood)
@@ -340,7 +340,7 @@ const Game = (() => {
     if (Variants.val.mog === 'c') { const M = Course.mogShape(), sR = 1.5 * M.H * (M.B0 + 0.5 * M.B1) / (M.Q * M.L), spd = Math.hypot(v[0], v[1], v[2]); kT = clamp(Math.max(kT, 1 - MOG_WMAX / Math.max(1e-3, spd * sR)), 0, 1); }
     S.mogKe = damp(S.mogKe || MOG_K, kT, Variants.val.mog === 'c' ? 4 : 2, dt);
     Course.mogK = S.mogKe; const h = Course.height(p[0], p[2], 0.5), nn = Course.normal(p[0], p[2], 0.35); n[0] = nn[0]; n[1] = nn[1]; n[2] = nn[2]; Course.mogK = 1;
-    const c = Course.at(-p[2], pc); S.powder = c.powder; S.h = h; S.u = u;
+    const c = Course.at(-p[2], pc), oldIce = S.ice || 0; S.powder = c.powder; S.ice = typeof TrailFX !== 'undefined' && TrailFX.iceAt ? TrailFX.iceAt(p[0], p[2]) : 0; S.h = h; S.u = u;
     if (S.sbStand) { boardStand(dt, u, h, n); return; }
     let e = p[1] - h, vn = v[0] * n[0] + v[1] * n[1] + v[2] * n[2];
     // out of leg. What is left of the speed INTO the snow is lost in the blow: it is taken along the snow's own normal, so the speed along
@@ -362,6 +362,7 @@ const Game = (() => {
     else if (!S.air && !contact) { S.air = true; S.airT = 0; G.events.push({ type: 'takeoff' }); }
     if (S.air) S.airT += dt;
     S.contact = contact;
+    if (contact && S.ice > 0.48 && oldIce <= 0.48 && G.mode === 'run') G.events.push({ type: 'ice' });
     // how airborne, for whoever blends a pose or a lens on it (S.air is the switch, for logic): it comes in over the first fifth of a
     // second off the snow, is whole once the skis are well clear, eases as the snow comes back up and runs out over a tenth of a second after touchdown
     S.airK = damp(S.airK, S.air ? lerp(0.55, 1, smooth(0, 0.4, e - S.leg)) * smooth(0.02, 0.2, S.airT) : 0, S.air ? 14 : 16, dt);
@@ -522,7 +523,7 @@ const Game = (() => {
     // powder). Asked for more, the skis wash out: the line turns only as fast as the grip allows and what is left over swings the tails out
     // into a skid, 0.6 rad of skid for each whole grip asked for beyond it, which brakes and throws snow. So the same full turn is a tight
     // carve at 30 km/h and, at 80, a wide arc that scrubs speed: nothing is on rails)
-    const gripB = (FB ? lerp(GRIP_B[0], GRIP_B[1], S.powder) * (GRIP_K[Variants.val.grip] || 1) : 1) * gripFA * (1 + 0.35 * deep);   // (deep: the edges driven in hold more)
+    const gripB = (FB ? lerp(GRIP_B[0], GRIP_B[1], S.powder) * (GRIP_K[Variants.val.grip] || 1) * (1 - 0.28 * S.ice) : 1) * gripFA * (1 + 0.35 * deep);   // (deep: the edges driven in hold more)
     // (turning brake b: and no tighter than the ski's own arc. Edged over at the lean, a ski bent into the snow carves a circle of its sidecut
     // radius times the cosine of the edge angle; to turn tighter than that, slow and short, it has to be pivoted and scraped round. So what
     // the edges can hold across the line is the smaller of the grip and v^2 / that radius, and a turn asked beyond it is a skid)
@@ -571,7 +572,7 @@ const Game = (() => {
     S.aMog = mogA;
     let aLat = 0, aTan = aPole; S.aReac = 0; S.aSkid = 0; S.aCarve = 0;
     if (contact) {
-      const grip = lerp(1.0, 0.8, S.powder), sb = Math.sin(S.beta), cb = Math.cos(S.beta);
+      const grip = lerp(1.0, 0.8, S.powder) * (FB ? 1 : 1 - 0.28 * S.ice), sb = Math.sin(S.beta), cb = Math.cos(S.beta);
       const aC = S.bite * Math.tan(eL) * grip * turnFA;
       const aSk = (0.95 + 0.25 * S.powder) * S.bite * sat(Math.abs(sb) / 0.34) * smooth(0.5, 3, sp);
       // (the part of a skid that turns the skier fades as the carve's does: nothing swings the line on round up the hill)
@@ -586,9 +587,9 @@ const Game = (() => {
       // much with the skis thrown across it
       const mog = c.mog > 0.01 ? MOG_MU * Course.bumps(p[0], p[2]) : 0, lowV = sat(sp / 0.6);       // (a field of bumps is slow going; the smooth line through it is not)
       const MB = Variants.val.mog !== 'a', aMog = MB ? mogA : 0;
-      let mu = lerp(0.028, 0.06, S.powder) + (MB ? 0 : mog), plow = 0, Nf = N;
+      let mu = (lerp(0.028, 0.06, S.powder) + (MB ? 0 : mog)) * lerp(1, 0.55, S.ice), plow = 0, Nf = N;
       if (FB) {
-        mu = lerp(MU_B[0], MU_B[1], S.powder) * (1 + 1.5 * Math.exp(-sp / 1.5)) + (MB ? 0 : mog); Nf = Math.hypot(N, aReac);
+        mu = (lerp(MU_B[0], MU_B[1], S.powder) * (1 + 1.5 * Math.exp(-sp / 1.5)) + (MB ? 0 : mog)) * lerp(1, 0.55, S.ice); Nf = Math.hypot(N, aReac);
         // (only where the skis ride IN the snow, as the tracks have it (Tracks.deep): over the soft few centimetres on a packed run or among the
         // trees they ride on top and plough nothing to speak of)
         const pdv = { a: 0.10, b: 0.18, c: 0.50 }[Variants.val.pdepth] || 0.18, soft = pdv * S.powder * S.powder, dT = soft * smooth(0.05, 0.14, soft) * clamp(0.55 + 0.45 * S.load / GRAV, 0.7, 1.4) * lerp(1, 0.45, smooth(6, 18, sp));
@@ -606,6 +607,12 @@ const Game = (() => {
     // the air drags on the whole of the speed, wherever it points (in flight too); a tuck halves it, and the player's own tuck counts for more than the one the body falls into at speed
     const sp3 = Math.hypot(v[0], v[1], v[2]), kd = lerp(0.0036, 0.0021, Math.max(0.55 * S.tuck, S.tuckIn)) * sp3;
     let ax = n[0] * N + rx * aLat + tx * aTan - kd * v[0], ay = -GRAV + n[1] * N + ry * aLat + ty * aTan - kd * v[1], az = n[2] * N + rz * aLat + tz * aTan - kd * v[2];
+    const wind = typeof App !== 'undefined' && App.state && App.state.wind;
+    if (wind) {
+      const storm = typeof Weather !== 'undefined' ? Weather.ks || 0 : 0, gust = typeof Weather !== 'undefined' ? 0.35 + 0.65 * (Weather.gust || 0) : 0.35;
+      const exposed = clamp(0.25 + 0.45 * (1 - (c.forest || 0)) + 0.35 * (c.ridge || 0), 0.2, 1), push = 0.06 * (0.25 + 0.75 * storm) * gust * exposed;
+      ax += wind[0] * push; ay += (wind[1] || 0) * push; az += wind[2] * push;
+    }
     if (contact && sp < 2.5 && !(TB && Math.abs(u) > 0.3)) { const k = 1.6 * (1 - sp / 2.5); ax += fx * k; ay += fy * k; az += fz * k; }     // never stall: a gentle push down the fall line
     v[0] += ax * dt; v[1] += ay * dt; v[2] += az * dt;
     p[0] += v[0] * dt; p[1] += v[1] * dt; p[2] += v[2] * dt;

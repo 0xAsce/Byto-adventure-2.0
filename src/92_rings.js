@@ -319,7 +319,14 @@ const Rings = (() => {
       if (cur.fin) { cur.hit = true; cur.pass = T; ringNote(0, true, 0); lineFinish(); return; }
       cur.pass = T; if (cur.hit) RG.passed++; else RG.missed++;
       // (用户 2026-11-18 22:58 UTC: 过圈音乐蹦一个音) the score answers each ring passed, climbing while the run of rings goes on (18b_music.js S.ring)
-      RG.streak = cur.hit ? (RG.streak || 0) + 1 : 0; if (cur.hit) ringNote(RG.streak - 1, false, dA / Math.max(1, cur.r));
+      RG.streak = cur.hit ? (RG.streak || 0) + 1 : 0;
+      if (cur.hit) {
+        ringNote(RG.streak - 1, false, dA / Math.max(1, cur.r));
+        if (L.id && typeof TrailFX !== 'undefined' && TrailFX.awardPoints) {
+          const streakBonus = Math.min(6, Math.max(0, RG.streak - 1)) * 25;
+          TrailFX.awardPoints((cur.air ? 200 : 100) + streakBonus, cur.air ? 'JUMP' : 'GATE');
+        }
+      }
       if (ahead[1] && ahead[1].grow < 0 && ahead[1].s - s < OPEN) ahead[1].grow = T;
     }
   }
@@ -845,6 +852,9 @@ const Rings = (() => {
     const seg = L.split.map((t, i) => t - (i ? L.split[i - 1] : 0));
     const old = L.rec, best = old && old.best, segBest = old && old.seg || [];
     const isNew = !best || score < best.score - 1e-6;
+    const fastSplits = miss === 0 ? seg.reduce((n, d, i) => n + (segBest[i] != null && d < segBest[i] - 0.05 ? 1 : 0), 0) : 0;
+    const skillBonus = miss === 0 ? 500 + fastSplits * 100 + (isNew ? 300 : 0) : 0;
+    if (skillBonus && typeof TrailFX !== 'undefined' && TrailFX.awardPoints) TrailFX.awardPoints(skillBonus, isNew ? 'NEW RECORD' : fastSplits ? 'FAST SPLITS' : 'CLEAN RUN');
     const rec = { best: isNew ? { score, t: L.tEnd, miss, tot, date: Date.now() } : best, seg: seg.map((d, i) => segBest[i] != null ? Math.min(segBest[i], d) : d), runs: ((old && old.runs) || 0) + 1 };
     recSave(rec);
     try { if (typeof Cards !== 'undefined' && Cards.emit) Cards.emit('ring.line', { line: L.id === 'x' ? 'cross' : 'speed', full: miss === 0, t: L.tEnd, missed: miss }); } catch (e) { }          // (集卡: the card system picks it up when it is there)

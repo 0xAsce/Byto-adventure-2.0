@@ -11,7 +11,7 @@ function stripNative(src) {
   if (out.includes('/*native{*/') || out.includes('/*}native*/')) throw new Error('unbalanced /*native{*/ markers');
   return { out, n: open };
 }
-const excluded = new Set(['18b_music.js', '19d_photo.js', '92_rings.js', '99b_net.js', '19b_rank.js']);
+const excluded = new Set(['18b_music.js', '19d_photo.js', '99b_net.js', '19b_rank.js']);
 const files = fs.readdirSync(srcDir).filter(f => f.endsWith('.js') && !excluded.has(f)).sort();
 let js = '';
 for (const f of files) js += '\n// ===== ' + f + ' =====\n' + fs.readFileSync(path.join(srcDir, f), 'utf8');

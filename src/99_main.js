@@ -208,7 +208,8 @@ function tick(dt, draw) {
   Render.computeGlobals(App.t, dt, st);
   for (const ev of Game.events) {
     Sound.event(ev);
-    if (ev.type === 'land') Spray.slap(App.t, Game.root.pos, S.v, S.n, clamp(ev.v / 5, 0.3, 2.2));
+    if (ev.type === 'ice' && UI.icePatch) UI.icePatch();
+    else if (ev.type === 'land') Spray.slap(App.t, Game.root.pos, S.v, S.n, clamp(ev.v / 5, 0.3, 2.2));
     else if (ev.type === 'pole') Spray.poles(App.t, Game.root, Game.pose.stance);
     // snow knocked off the boughs
     else if (ev.type === 'brush' || ev.type === 'crash') {

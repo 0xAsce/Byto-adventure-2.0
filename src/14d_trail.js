@@ -1,9 +1,10 @@
 // ---------------------------------------------------------------- trail beacons, crystals and a snow arch
 const TrailFX = (() => {
   const T = { count: 0, points: 0, pipes: [], stats: { beacons: 0, crystals: 0, ice: 0, arch: 0 } };
-  const BEACON_STEP = 64, CRYSTAL_STEP = 48, CRYSTAL_POINTS = 100, ARCH_S = 650, VERT_CAP = 16384, INDEX_CAP = 16384;
+  const BEACON_STEP = 64, CRYSTAL_STEP = 48, CRYSTAL_POINTS = 100, ARCH_S = 650, ICE_FIRST = 120, ICE_STEP = 188, ICE_LENGTH = 8.5, ICE_WIDTH = 4.2, ICE_SLICES = 20, VERT_CAP = 16384, INDEX_CAP = 16384;
   const collected = new Set();
-  let gfx, pipe, vb, ib, indexCount = 0, courseRef = null;
+  const iceCenters = new Map();
+  let gfx, pipe, vb, ib, indexCount = 0, courseRef = null, iceSeed = null, iceCourse = null;
 
   const boxFaces = [0, 1, 2, 0, 2, 3, 4, 7, 6, 4, 6, 5, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2, 3, 2, 6, 3, 6, 7, 0, 4, 5, 0, 5, 1];
   function addTriangle(a, b, c, color, origin, vertices, indices) {
@@ -72,10 +73,54 @@ const TrailFX = (() => {
     const x = c.cx + nx * offset, z = -s + nz * offset;
     return { x, z, y: Course.height(x, z, 0.5), yaw, hw: c.hw || 12 };
   }
+  function icePatch(i) {
+    if (iceSeed !== Course.seed || iceCourse !== Course.segs) { iceCenters.clear(); iceSeed = Course.seed; iceCourse = Course.segs; }
+    if (iceCenters.has(i)) return iceCenters.get(i);
+    const seed = (Course.seed || 1) + i * 8191, s = ICE_FIRST + i * ICE_STEP + (hash1(seed) - 0.5) * 42, road = Course.at(s, {}), yaw = Course.yawAt(s);
+    const lane = (hash1(seed + 101) - 0.5) * (road.hw || 12) * 0.62, nx = Math.cos(yaw), nz = Math.sin(yaw);
+    const x = road.cx + nx * lane, z = -s + nz * lane, y = Course.height(x, z, 0.5) + 0.055;
+    const center = [x, y, z], edge = [], mid = [];
+    for (let k = 0; k < ICE_SLICES; k++) {
+      const a = k / ICE_SLICES * Math.PI * 2, along = Math.cos(a) * ICE_LENGTH, across = Math.sin(a) * ICE_WIDTH;
+      const ex = x + along * Math.sin(yaw) + across * nx, ez = z - along * Math.cos(yaw) + across * nz, ey = Course.height(ex, ez, 0.5) + 0.055;
+      edge.push([ex, ey, ez]); mid.push([x + (ex - x) * 0.66, y + (ey - y) * 0.66, z + (ez - z) * 0.66]);
+    }
+    const patch = { s, x, z, yaw, center, edge, mid, seed };
+    iceCenters.set(i, patch);
+    return patch;
+  }
+  function addIcePatch(p, origin, vertices, indices, snowfall) {
+    const core = [0.56 + 0.23 * snowfall, 0.78 + 0.12 * snowfall, 1.04 + 0.02 * snowfall];
+    const rim = [0.34 + 0.28 * snowfall, 0.58 + 0.19 * snowfall, 0.91 + 0.05 * snowfall];
+    for (let i = 0; i < ICE_SLICES; i++) {
+      const j = (i + 1) % ICE_SLICES, shade = 0.92 + 0.08 * hash1(p.seed + i * 37);
+      const col = [core[0] * shade, core[1] * shade, core[2] * shade], edgeCol = [rim[0] * shade, rim[1] * shade, rim[2] * shade];
+      addTriangle(p.center, p.mid[i], p.mid[j], col, origin, vertices, indices);
+      addTriangle(p.mid[i], p.edge[i], p.edge[j], edgeCol, origin, vertices, indices);
+      addTriangle(p.mid[i], p.edge[j], p.mid[j], edgeCol, origin, vertices, indices);
+    }
+  }
+  T.iceAt = function (x, z) {
+    const s = -z, near = Math.floor((s - ICE_FIRST) / ICE_STEP), snowfall = Math.max(0, Math.min(1, typeof Weather !== 'undefined' ? Weather.ks || 0 : 0));
+    let amount = 0;
+    for (let i = Math.max(0, near - 1); i <= near + 1; i++) {
+      const p = icePatch(i), dx = x - p.x, dz = z - p.z, along = dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw), across = dx * Math.cos(p.yaw) + dz * Math.sin(p.yaw);
+      amount = Math.max(amount, 1 - smooth(0.72, 1, Math.hypot(along / ICE_LENGTH, across / ICE_WIDTH)));
+    }
+    return amount * (1 - 0.45 * snowfall);
+  };
   function reset() {
     collected.clear(); T.count = T.points = 0;
+    iceCenters.clear(); iceSeed = Course.seed; iceCourse = Course.segs;
     if (typeof UI !== 'undefined' && UI.setCrystalCount) UI.setCrystalCount(0, 0);
   }
+  T.awardPoints = function (award, kind) {
+    const points = Math.max(0, Math.floor(+award || 0));
+    if (!points) return 0;
+    T.points += points;
+    if (typeof UI !== 'undefined' && UI.bonusPoints) UI.bonusPoints(T.count, T.points, points, kind || 'BONUS');
+    return points;
+  };
 
   T.init = function (g) {
     gfx = g;
@@ -139,6 +184,12 @@ const TrailFX = (() => {
         addCrystalCluster(p.x, p.y + 0.05, p.z, 2.15, side * 0.18, true, origin, vertices, indices);
         stats.ice++;
       }
+    }
+    const snowfall = Math.max(0, Math.min(1, typeof Weather !== 'undefined' ? Weather.ks || 0 : 0));
+    const patchStart = Math.max(0, Math.floor((low - ICE_FIRST) / ICE_STEP) - 1), patchEnd = Math.floor((high - ICE_FIRST) / ICE_STEP) + 1;
+    for (let i = patchStart; i <= patchEnd; i++) {
+      const p = icePatch(i);
+      if (p.s >= low - ICE_LENGTH && p.s <= high + ICE_LENGTH) addIcePatch(p, origin, vertices, indices, snowfall);
     }
     if (ARCH_S >= low && ARCH_S <= high) {
       const p = at(ARCH_S, 0), radius = 4.8, color = [0.82, 0.82, 1.1], trim = [0.61, 0.39, 1.25];
