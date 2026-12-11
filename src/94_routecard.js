@@ -79,7 +79,7 @@ const RouteCard = self.RouteCard = (() => {
     g.fillStyle = rgb(SUN); g.fillRect(L, 128 * u, 30 * u, 1.5 * u);
     // the time, large and light, the numbers under it
     g.fillStyle = rgb(ink); g.font = '300 ' + 112 * u + 'px ' + LAT; g.fillText(fmt(d.score), L - 4 * u, B - 64 * u);
-    const items = [[st.passed + ' / ' + st.tot, 'i18n_rings'], [(st.vmax * 3.6).toFixed(0) + ' km/h', 'i18n_top'], [(st.dist / 1000).toFixed(2) + ' km', '滑行'], [Math.round(st.drop).toLocaleString('en-US') + ' m', 'i18n_drop']];
+    const items = [[st.passed + ' / ' + st.tot, 'i18n_rings'], [(st.vmax * 3.6).toFixed(0) + ' km/h', 'i18n_top'], [(st.dist / 1000).toFixed(2) + ' km', 'Distance'], [Math.round(st.drop).toLocaleString('en-US') + ' m', 'i18n_drop']];
     if (st.air > 0.5) items.push([st.air.toFixed(1) + ' s', 'i18n_air_2']);
     let x = L;
     for (const [v, k] of items) { g.fillStyle = rgb(ink, 0.92); g.font = '300 ' + 30 * u + 'px ' + LAT; g.fillText(v, x, B); const vw = g.measureText(v).width;
@@ -219,7 +219,7 @@ const RouteCard = self.RouteCard = (() => {
     ends(g, X(0), Y(T[0][2]), X(L), Y(T[n - 1][2]), u);
     // heights at the two ends
     g.save(); g.fillStyle = 'rgba(244,247,251,.55)'; g.font = '500 ' + 12 * u + 'px ' + LAT; g.font = '400 ' + 14 * u + 'px ' + SONG; g.fillText('i18n_start', X(0) + 14 * u, Y(yTop) - 14 * u);
-    g.textAlign = 'right'; g.fillText('终点  ↓ ' + Math.round(yTop - yBot).toLocaleString('en-US') + ' M', X(L) - 16 * u, Y(yBot) - 16 * u); g.restore();
+    g.textAlign = 'right'; g.fillText('FINISH  ↓ ' + Math.round(yTop - yBot).toLocaleString('en-US') + ' M', X(L) - 16 * u, Y(yBot) - 16 * u); g.restore();
     words(g, W, H, d, st, { shade: 'rgba(5,8,13,.6)' });
     frame(g, W, H, 'rgba(255,208,138,.35)');
   }
@@ -406,7 +406,7 @@ const RouteCard = self.RouteCard = (() => {
     g.fillStyle = INK; g.font = '300 ' + at2('time', 2) + 'px ' + LAT; g.fillText(fmt(d.score), at2('time', 0), at2('time', 1));
     const bon = d.t - d.score; if (bon > 0.01) { g.fillStyle = GREY; g.font = '400 ' + 13 * u * (PT ? 1.25 : 1) + 'px ' + SONG; spaced(g, RC_W('i18n_time') + ' ' + fmt(d.t) + '  ' + RC_W('i18n_ring_bonus') + ' −' + (+bon.toFixed(1)) + (RC_EN() ? ' s' : 'i18n_s'), at2('pen', 0), at2('pen', 1), 0.1 * 13 * u); }   // (rings 2026-11-19: score = time − ring bonus, no more penalty)
      
-    { const who = d.player || RC_W('i18n_a_skier'), rk = d.rank != null ? (typeof d.rank === 'number' ? (RC_EN() ? '#' + d.rank : '第 ' + d.rank + ' 名') : String(d.rank)) : '', fs = at2('who', 2);
+    { const who = d.player || RC_W('i18n_a_skier'), rk = d.rank != null ? (typeof d.rank === 'number' ? '#' + d.rank : String(d.rank)) : '', fs = at2('who', 2);
       g.fillStyle = INK; g.font = '400 ' + fs + 'px ' + SONG; const ex = spaced(g, who, at2('who', 0), at2('who', 1), 0.12 * fs);
       if (rk) { g.fillStyle = RED; spaced(g, rk, ex + 14 * u, at2('who', 1), 0.12 * fs); } }
     const items = [[st.passed + '/' + st.tot, RC_W('i18n_rings')], [(st.vmax * 3.6).toFixed(0), RC_W('i18n_top_km_h_2')], [(st.dist / 1000).toFixed(2), RC_W('i18n_distance_km_2')], [Math.round(st.drop).toLocaleString('en-US'), RC_W('i18n_drop_m_2')], [st.air.toFixed(1), RC_W('i18n_air_s')]];
@@ -453,7 +453,7 @@ const RouteCard = self.RouteCard = (() => {
         g.fillStyle = 'rgba(5,8,13,.52)'; g.fill(); g.strokeStyle = 'rgba(244,247,251,.22)'; g.lineWidth = 1 * u; g.stroke(); g.restore(); } },
   };
 
-  RC.styles = { a: '等高线', b: '剖面', c: '山脊线', d: '平面线稿', e: '平面线稿·游戏配色' };
+  RC.styles = { a: 'Contours', b: 'Profile', c: 'Ridge', d: 'Flat route', e: 'Flat route · game colors' };
   RC.stats = stats;
   RC.draw = function (cv, d, style) {
     const g = cv.getContext('2d'), W = cv.width, H = cv.height, st = stats(d);
@@ -570,7 +570,7 @@ const RouteCard = self.RouteCard = (() => {
     g.fillStyle = 'rgba(244,247,251,.62)'; g.font = '400 ' + Math.round(cv.width / 37) + 'px "Cormorant Garamond",Georgia,serif'; g.textAlign = 'center'; g.fillText(RC_W(text), cv.width / 2, cv.height / 2);
   }
   function drawEntry(cv, e, done) {
-    if (!e) { placeholder(cv, '还没有路线卡'); done && done(false); return; }
+    if (!e) { placeholder(cv, 'No route cards yet'); done && done(false); return; }
     const g = cv.getContext('2d');
     if (e.full && e.ok) { g.drawImage(e.full, 0, 0, cv.width, cv.height); done && done(true); return; }
     if (e.data) { placeholder(cv, e.data.ready ? 'i18n_this_card_could_not_be_drawn' : 'i18n_drawing_your_line'); done && done(false); return; }
@@ -632,8 +632,8 @@ const RouteCard = self.RouteCard = (() => {
     const el = RCg.el, cv = el.querySelector('canvas'), e = RCg.hist[RCg.view], msg = el.querySelector('.msg');
     const name = 'BYTO_' + (e && e.line ? e.line : 'route') + '_' + new Date(e ? e.date : Date.now()).toISOString().slice(0, 10) + '.png';
     if (typeof XHS !== 'undefined' && XHS.on && XHS.saveShot) {           
-      msg.textContent = RC_W('正在存…');
-      XHS.saveShot(cv.toDataURL('image/jpeg', 0.92)).then(ok => { msg.textContent = RC_W(ok ? 'i18n_saved_to_photos' : '没能存到相册，截图就好'); }, () => { msg.textContent = RC_W('没能存到相册，截图就好'); });
+      msg.textContent = RC_W('i18n_saving');
+      XHS.saveShot(cv.toDataURL('image/jpeg', 0.92)).then(ok => { msg.textContent = RC_W(ok ? 'i18n_saved_to_photos' : 'i18n_could_not_save_to_photos'); }, () => { msg.textContent = RC_W('i18n_could_not_save_to_photos'); });
       return;
     }
     try { cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }

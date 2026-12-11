@@ -212,7 +212,7 @@ const UI = (() => {
   const faOn = () => typeof Variants !== 'undefined' && Variants.val.fa === 'b';
   function howText() {
     const hh = U.hh, framed = U.framed, fa = faOn(); el.app.classList.toggle('fa', fa);
-    /*native{*/if (self.BYTO_ADVENTURE?.spatial) { el.how.textContent = T('i18n_choose_immersive_or_press_y_a_start_jump_r') + ' · ' + T('X 拍照'); return; }
+    /*native{*/if (self.BYTO_ADVENTURE?.spatial) { el.how.textContent = T('i18n_choose_immersive_or_press_y_a_start_jump_r') + ' · X: take photo'; return; }
     /*}native*/if (!hh) {
       el.how.textContent = T(fa ? 'i18n_to_turn_in_a_turn_to_carve_tighter_to_skid' : 'i18n_or_a_d_to_turn_space_to_jump_or_s_to_tuck');
       return;
@@ -233,8 +233,8 @@ const UI = (() => {
   Input.onTiltOn = () => { if (el) howText(); };
   // the gold of the interface: a, the start button and the picked chip filled amber (as delivered); b, a hairline of gold round dark glass, the
   // way the rest of the interface wears it (the clock's rule, the view cards). The owner: the identity is the thin gold line, filled gold looked bad
-  if (typeof Variants !== 'undefined') Variants.def('gold', '金色按钮', [['a', '实心'], ['b', '细描边']], 'b');
-  if (typeof Variants !== 'undefined') Variants.def('tbtn', '标题按钮', [['a', '横排胶囊'], ['b', '竖排方块']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('gold', 'Gold button', [['a', 'Solid'], ['b', 'Outline']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('tbtn', 'Title buttons', [['a', 'Horizontal pills'], ['b', 'Vertical blocks']], 'b');
   function goldLine() { if (el && typeof Variants !== 'undefined') { el.app.classList.toggle('line', Variants.val.gold !== 'a'); el.app.classList.toggle('vbtn', Variants.val.tbtn === 'b'); } }
   if (typeof Variants !== 'undefined') Variants.on(n => { if (n === 'gold' || n === 'tbtn') goldLine(); });
   U.stage = function (f, name) { if (!el) return; el.fill.style.transform = 'scaleX(' + f.toFixed(3) + ')'; if (name) el.stage.textContent = T(name); };
@@ -282,7 +282,7 @@ const UI = (() => {
   };
   function showHint(kind) {
     U.hintKind = kind; el.hint.className = kind + ' on';
-    el.hintT.textContent = T(kind === 'tilt' ? 'i18n_tilt_the_phone_like_a_steering_wheel' : kind === 'drag' ? '按住屏幕，左右拖动' : kind === 'pace' ? 'i18n_link_your_turns_throw_up_the_snow'
+    el.hintT.textContent = T(kind === 'tilt' ? 'i18n_tilt_the_phone_like_a_steering_wheel' : kind === 'drag' ? 'Hold and drag left or right' : kind === 'pace' ? 'i18n_link_your_turns_throw_up_the_snow'
       : kind === 'fa2' ? 'i18n_left_thumb_up_fore_skid_and_slow_in_a_turn'
       : kind === 'moves' ? (U.hh ? 'i18n_hold_jump_to_load_up_let_go_to_fly' : faOn() ? 'i18n_hold_in_a_turn_to_carve_tighter_to_skid_an' : 'i18n_space_to_jump_hold_to_load_up_to_tuck') : 'i18n_or_a_d_to_turn');
   }
@@ -481,7 +481,7 @@ const UI = (() => {
   function dayShow(q) {
     const R = SP.run, F = [[Math.max(0, R.drop), 0, 'i18n_drop_m'], R.dist < 1000 ? [Math.max(0, R.dist), 0, 'i18n_distance_m'] : [R.dist / 1000, 1, 'i18n_distance_km'], [R.v * 3.6, 0, 'i18n_top_km_h']];
     if (R.air > 0) F.push([R.air, 0, 'i18n_air_m']);
-    el.dayK.textContent = (isDaily() ? (I18N.ar() ? T('TODAY\'S MOUNTAIN · ') : EN() ? 'TODAY\'S MOUNTAIN · ' : '今日之山 · ') : '') + T('DAY ') + q.day + (EN() ? '' : ' · ' + (I18N.ar() ? T(q.rise ? 'SUNRISE' : 'SUNSET') : q.rise ? 'SUNRISE' : 'SUNSET'));
+    el.dayK.textContent = (isDaily() ? (I18N.ar() ? 'جبل اليوم · ' : 'TODAY\'S MOUNTAIN · ') : '') + T('DAY ') + q.day + (EN() ? '' : ' · ' + (I18N.ar() ? T(q.rise ? 'SUNRISE' : 'SUNSET') : q.rise ? 'SUNRISE' : 'SUNSET'));
     if (isDaily()) dbSave(true); el.dayT.textContent = T(q.rise ? 'i18n_sunrise' : 'i18n_sunset');
     el.dayF.textContent = ''; const d = SP.day = { t: 0, f: [] };
     for (const [v, dp, lab] of F) { const w = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = fmt(v, dp); s.textContent = T(lab); w.appendChild(b); w.appendChild(s); el.dayF.appendChild(w); d.f.push({ el: b, v, dp, k: -1 }); }
@@ -725,7 +725,7 @@ const UI = (() => {
     x = LAPSES.includes(+x) ? +x : 1; const from = U.lapse; U.lapse = x;
     if (x > 1 && from === 1) { const W = wxMod(); if (W && W.setAuto && !W.auto) W.setAuto(true); }
     U.tod = 'auto'; ease = null; Sky.rate = x;
-    paint(); say('延时', x === 1 ? 'i18n_normal' : x + '×');
+    paint(); say('Time-lapse', x === 1 ? 'i18n_normal' : x + '×');
   };
   U.nextLapse = function (dir) { const i = Math.max(0, LAPSES.indexOf(U.lapse)); U.setLapse(LAPSES[(i + (dir || 1) + LAPSES.length) % LAPSES.length]); };
   U.nextTime = function (dir) { const i = TIMES.findIndex(q => q[0] === (U.tod === 'auto' ? hour() : U.tod)); U.setTime(TIMES[(i + (dir || 1) + TIMES.length) % TIMES.length][0]); };
@@ -744,7 +744,7 @@ const UI = (() => {
   // ---- the versions the owner picks between: their own page of the menu, not part of the game. One row for each choice in Variants, in
    
    
-  const VGROUP = [['实验室人物（11 月 17 日）', ['rider', 'ride', 'rski', 'rboard', 'rtski', 'rtboard']], ['画面与音乐（11 月 16 日评审）', ['glint', 'gold', 'tbtn', 'nebday', 'nebnight', 'mlevel', 'tmusic', 'lsnow', 'plume', 'wbal', 'vary']], ['性能（11 月 17 日）', ['pslice', 'govjs', 'mbtap', 'patchd', 'bootq', 'tcull']], ['性能（11 月 19 日）', ['qtier']], ['i18n_skier_motion_16_nov_review', ['mo1', 'medge', 'mo2', 'mo3', 'mo4', 'land', 'kring']], ['i18n_camera_2', ['cam', 'wood', 'shots', 'tips', 'fptuck', 'edge', 'chatter', 'buffet']], ['i18n_skier_motion', ['body', 'cloth', 'poles', 'motion']],
+  const VGROUP = [['Rider lab', ['rider', 'ride', 'rski', 'rboard', 'rtski', 'rtboard']], ['Picture and music', ['glint', 'gold', 'tbtn', 'nebday', 'nebnight', 'mlevel', 'tmusic', 'lsnow', 'plume', 'wbal', 'vary']], ['Performance · Nov 17', ['pslice', 'govjs', 'mbtap', 'patchd', 'bootq', 'tcull']], ['Performance · Nov 19', ['qtier']], ['i18n_skier_motion_16_nov_review', ['mo1', 'medge', 'mo2', 'mo3', 'mo4', 'land', 'kring']], ['i18n_camera_2', ['cam', 'wood', 'shots', 'tips', 'fptuck', 'edge', 'chatter', 'buffet']], ['i18n_skier_motion', ['body', 'cloth', 'poles', 'motion']],
     ['i18n_picture', ['ghost', 'hi', 'nspray', 'nsky', 'cu']], ['i18n_snow_2', ['spray', 'curtain', 'sparkle', 'clumps', 'lens', 'pdepth', 'drift']], ['i18n_scene_weather', ['tpass', 'tgrain', 'tvar', 'rock', 'moon', 'aurora', 'snow', 'rtree', 'flag', 'sink', 'wind']], ['i18n_feel', ['keys']]];
   let vSig = null, wxSig = null;
   const varMod = () => { try { return typeof Variants !== 'undefined' && Variants && Array.isArray(Variants.defs) ? Variants : null; } catch (e) { return null; } };
@@ -780,7 +780,7 @@ const UI = (() => {
       if (!el.vboot && el.vrows.parentNode) { el.vboot = document.createElement('p'); el.vboot.className = 'note'; el.vboot.style.cssText = 'opacity:.7;font-size:11px;line-height:1.5'; el.vrows.parentNode.insertBefore(el.vboot, el.vrows); }
       if (el.vboot && typeof App !== 'undefined' && App.bootT && App.bootT.length) {
         const B = App.bootT, r = B.find(x => x[0] === 'ready'), f = ms => (ms / 1000).toFixed(2) + 's';
-        el.vboot.textContent = T('i18n_start_up') + ' ' + (r ? f(r[1]) : '…') + ' · ' + B.map((x, i) => x[0] === 'ready' ? null : T(x[0].replace(/^后补:/, '')) + ' ' + (x[0].startsWith('后补:') ? '+' + f(x[1] - (r ? r[1] : 0)) : f((B[i + 1] ? B[i + 1][1] : x[1]) - x[1]))).filter(Boolean).join(' · ') + ' · ' + (App.gfx ? App.gfx.caps.backend : '');
+        el.vboot.textContent = T('i18n_start_up') + ' ' + (r ? f(r[1]) : '…') + ' · ' + B.map((x, i) => x[0] === 'ready' ? null : T(x[0].replace(/^Deferred: /, '')) + ' ' + (x[0].startsWith('Deferred: ') ? '+' + f(x[1] - (r ? r[1] : 0)) : f((B[i + 1] ? B[i + 1][1] : x[1]) - x[1]))).filter(Boolean).join(' · ') + ' · ' + (App.gfx ? App.gfx.caps.backend : '');
       }
       let all = true;
       for (const b of el.vrows.querySelectorAll('button')) { const on = !!V && V.val[b.dataset.vn] === b.dataset.vid; b.classList.toggle('on', on); if (on && !b.classList.contains('rec')) all = false; }
@@ -999,7 +999,7 @@ const UI = (() => {
   U.plane = function () {
     if (!live()) return; const P = Sky.plane; if (!P) return;
     let v = 'i18n_airliner_still_up_there';
-    if (!P.on && Sky.planes !== false) { v = '航班 · 看' + (P.n % 2 ? '右' : '左') + '上方'; P.next = 0; }
+    if (!P.on && Sky.planes !== false) { v = 'Airliner · look up to the ' + (P.n % 2 ? 'right' : 'left'); P.next = 0; }
     flash(el.ev.querySelector('[data-plane]')); say('i18n_encounters', v);
   };
 

@@ -87,7 +87,7 @@
       auto.type = 'checkbox';
       auto.dataset.autoTime = '';
       auto.setAttribute('role', 'switch');
-      autoLabel.textContent = I18N.en() ? 'Automatic daylight' : '自动昼夜变化';
+      autoLabel.textContent = 'Automatic daylight';
       autoRow.append(autoLabel, auto);
       const times = Array.from(byID('sw-time').querySelectorAll('button:not([data-time="auto"])'), b => b.cloneNode(true));
       const weather = [['auto', 'i18n_auto'], ...Weather.levels].map(([id, label]) => {
@@ -97,8 +97,8 @@
         b.textContent = I18N.t(label);
         return b;
       });
-      panelBody.replaceChildren(sceneSection(I18N.en() ? 'Time of day' : '天色', times, 'times', autoRow),
-        sceneSection(I18N.en() ? 'Snowfall' : '降雪', weather, 'weather'));
+      panelBody.replaceChildren(sceneSection('Time of day', times, 'times', autoRow),
+        sceneSection('Snowfall', weather, 'weather'));
       refreshSceneSelection();
     } else {
       const list = document.createElement('dl');
@@ -240,10 +240,9 @@
   for (const el of [app, cta, bar, nav, pane]) resize.observe(el);
   const photoHelp = pane.querySelector('section[data-sec="keys"] .note:last-child');
   function controlHelp() {
-    shoot.setAttribute('aria-label', I18N.en() ? 'Photo' : '拍摄');
-    byID('ph-again').setAttribute('aria-label', I18N.en() ? 'Back to camera' : '返回取景');
-    if (photoHelp) photoHelp.textContent = I18N.en() ? 'Tap the camera icon to frame a shot. Tap the shutter to take it, or Back to keep skiing.'
-                                                    : '点相机图标取景，按快门拍照，点「返回」继续滑行。';
+    shoot.setAttribute('aria-label', 'Photo');
+    byID('ph-again').setAttribute('aria-label', 'Back to camera');
+    if (photoHelp) photoHelp.textContent = 'Tap the camera icon to frame a shot. Tap the shutter to take it, or Back to keep skiing.';
   }
   controlHelp();
   I18N.on(controlHelp);

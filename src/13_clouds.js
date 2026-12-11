@@ -68,7 +68,7 @@ const Clouds = (() => {
   // (Variants 'vary' b: every mountain but the first has its own arrangement of the sky: the clouds turned round together by up to half a
   // radian, the nebula moved along the sky (12_nebula.js). The sun, the moon and the city keep their bearings: everything the key light
    
-  if (typeof Variants !== 'undefined') Variants.def('vary', '远景随山变', [['a', 'i18n_fixed'], ['b', '每座山不同']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('vary', 'Distant scenery', [['a', 'i18n_fixed'], ['b', 'Varies by mountain']], 'a');
   C.skyOf = function () {
     if (typeof Course !== 'undefined' && Course.alpine) return [0.85, 0.48, 0.04];
     if (typeof Variants === 'undefined' || Variants.val.vary !== 'b' || typeof Course === 'undefined' || !Course.seed || Course.seed === 261111) return [0, 0, 0];

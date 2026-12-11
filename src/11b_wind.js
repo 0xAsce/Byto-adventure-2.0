@@ -19,7 +19,7 @@ const Wind = (() => {
   // the smoke off the crests: a, as delivered (lit by the sun's own colour, so at the golden hour and at sunset a thin wisp over a deep blue
   // sky came out tan, a brown feather or a stalk of dry grass, and a few wisps were thrown far up off the ridge); b, as the photographs show
   // spindrift: a white veil lying close along the crest, its wisps half as high again at most and wider, so they run together
-  if (typeof Variants !== 'undefined') Variants.def('plume', '└ 山脊雪烟', [['a', 'i18n_original'], ['b', '白纱']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('plume', '└ Ridge spindrift', [['a', 'i18n_original'], ['b', 'White veil']], 'b');
   const KV = { a: 0, b: 1, c: 1.8 };
   let gfx, pipeSmoke, pipeGlint, pipeGround, dataTex, data, rnd = RNG(4517), kv = 1, nAct = 32, dirty = false;
   const slots = [], off = [0, 0];

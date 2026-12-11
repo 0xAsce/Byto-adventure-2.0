@@ -101,7 +101,7 @@ const XHS = self.XHS = (() => {
     gyro();
     const menu = document.getElementById('menu'); if (!menu) return;
     { const b = self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.build, o = menu.querySelector('section[data-sec="opt"]');
-      if (b && o) { const p = node('p', 'note', ''); p.style.opacity = '.6'; const f = () => { p.textContent = (EN() ? 'Build ' : '版本 ') + b; }; f(); I18N.on(f); o.appendChild(p); } }
+      if (b && o) { const p = node('p', 'note', ''); p.style.opacity = '.6'; const f = () => { p.textContent = 'Build ' + b; }; f(); I18N.on(f); o.appendChild(p); } }
     navB = menu.querySelector('nav [data-sec="share"]'); sec = menu.querySelector('section[data-sec="share"]');
     if (navB && sec && (has('postNote') || has('saveImageToPhotosAlbum') || has('followAuthor'))) {
       navB.hidden = false;
@@ -160,22 +160,22 @@ const XHS = self.XHS = (() => {
   function words() {
     const sp = typeof UI !== 'undefined' && UI.sp, run = sp && sp.run, seed = typeof Course !== 'undefined' ? Course.seed : 0;
     const en = EN(), out = [];
-    out.push(en ? 'A run down a mountain in 雪迹 (BYTO Adventure), a little game on 小红书.' : '在小红书小工具「雪迹」里滑了一趟。');
+    out.push(en ? 'A run down a mountain in BYTO Adventure, a little skiing game.' : 'A run down a mountain in BYTO Adventure, a little skiing game.');
     if (run && run.t > 10) {
       const f = [];
-      if (run.v > 1) f.push(en ? 'top speed ' + (run.v * 3.6).toFixed(0) + ' km/h' : '最快 ' + (run.v * 3.6).toFixed(0) + ' km/h');
-      if (run.drop > 1) f.push(en ? 'drop ' + Math.round(run.drop) + ' m' : '落差 ' + Math.round(run.drop) + ' 米');
-      if (run.air > 1) f.push(en ? 'longest flight ' + run.air.toFixed(1) + ' m' : '最远飞行 ' + run.air.toFixed(1) + ' 米');
+      if (run.v > 1) f.push('top speed ' + (run.v * 3.6).toFixed(0) + ' km/h');
+      if (run.drop > 1) f.push('drop ' + Math.round(run.drop) + ' m');
+      if (run.air > 1) f.push('longest flight ' + run.air.toFixed(1) + ' m');
       if (f.length) out.push(f.join(' · '));
     }
     const mtn = seed && typeof Course !== 'undefined' && typeof Course.mountainBySeed === 'function' && Course.mountainBySeed(seed);
     const named = mtn ? (en ? mtn.en : mtn.zh) : '';
     const daily = !named && seed && typeof UI !== 'undefined' && UI.dev && typeof App !== 'undefined' && App.isDaily && App.isDaily();
     if (named) out.push(named);
-    else if (daily) out.push(en ? 'Today\'s mountain, ' + App.dayLabel(App.today(), true) + ' (no. ' + seed + '): the same one for everyone today' : '今日之山 · ' + App.dayLabel() + '（第 ' + seed + ' 号山），今天大家滑的都是这一座');
-    else if (seed) out.push(en ? 'Mountain no. ' + seed : '第 ' + seed + ' 号山');
-    out.push(daily ? '#雪迹 #滑雪 #今日之山' : '#雪迹 #滑雪');
-    return { title: en ? '雪迹 · BYTO Adventure' : '雪迹 · 一个人，一座山', content: out.join('\n') };
+    else if (daily) out.push('Today\'s mountain, ' + App.dayLabel(App.today(), true) + ' (no. ' + seed + '): the same one for everyone today');
+    else if (seed) out.push('Mountain no. ' + seed);
+    out.push('#BYTOAdventure #Skiing #TodaysMountain');
+    return { title: 'BYTO Adventure', content: out.join('\n') };
   }
   let busy = false;
   async function note(b) {

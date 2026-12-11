@@ -23,7 +23,7 @@ const LabMo = (() => {
   for (const c of CL) smoothTurn(D.clips[c], 1.6);
   if (D.clips.sbturn) { smoothTurn(D.clips.sbturn.toe, 1.6); smoothTurn(D.clips.sbturn.heel, 1.6); }
   const on = () => typeof Variants === 'undefined' || Variants.val.labmo === 'b';
-  if (typeof Variants !== 'undefined') Variants.def('labmo', 'i18n_skier_motion_2', [['a', 'i18n_original'], ['b', '实验室']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('labmo', 'i18n_skier_motion_2', [['a', 'i18n_original'], ['b', 'Lab']], 'b');
   // the lab body's legs (hip to ankle 0.82 m) to the game skier's (0.86 m, in boots)
   const M = { LEG: 1.05 };
   const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };

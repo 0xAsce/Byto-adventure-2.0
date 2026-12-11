@@ -19,14 +19,14 @@
 const Rank = self.Rank = (() => {
   const R = { on: false };
   const T = s => I18N.t(s), EN = () => I18N.en();
-  const mins = v => { v = Math.round(v); if (v < 60) return v + (EN() ? ' min' : ' 分钟'); const h = Math.floor(v / 60), m = v % 60; return EN() ? h + ' h ' + m + ' min' : h + ' 小时 ' + m + ' 分'; };
+  const mins = v => { v = Math.round(v); if (v < 60) return v + ' min'; const h = Math.floor(v / 60), m = v % 60; return h + ' h ' + m + ' min'; };
   // what is shown: a chip each; which board holds it for each period
    
    
   // shown or sent. Their old figures stay on the server for good (km/h, metres; board 4's old minutes): a challenge time goes up as
   // 6000 − seconds, so anything outside 4200..6000 (a time over 30 min) is an old figure and is left out of the lists.
    
-  const CHAL = [{ map: 'hanyan', line: 'a', board: 4, name: '寒烟山 · 速降线' }, { map: 'hanyan', line: 'x', board: 3, name: '寒烟山 · 越野线' }];
+  const CHAL = [{ map: 'hanyan', line: 'a', board: 4, name: 'Hanyan · Downhill line' }, { map: 'hanyan', line: 'x', board: 3, name: 'Hanyan · Backcountry line' }];
   const tfmt = v => { const t = Math.max(0, Math.round((6000 - v) * 100) / 100), m = Math.floor(t / 60), r = t - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
   const tok = v => v > 4200 && v < 6000;
   const VIEWS = [
@@ -37,10 +37,8 @@ const Rank = self.Rank = (() => {
   // this line's own numbers (the ring bonus and each level's added time, from 92_rings.js RG.rules, so the note never drifts from the code)
   const chalNote = bd => {
     const c = CHAL.find(q => 'c-' + q.map + '-' + q.line === bd.id), ru = self.__rings && self.__rings.rules, hc = (ru && c && ru.hcOf) ? { a: ru.hcOf(c.line, 'a'), b: ru.hcOf(c.line, 'b'), c: 0 } : {}, bon = (ru && ru.BON.b) || 1.5;
-    const add = d => hc[d] ? ' +' + hc[d] + (EN() ? ' s' : 'i18n_s') : (EN() ? ' nothing' : '不加'), none = !hc.a && !hc.b;
-    return EN()
-      ? 'How it is scored: your time, less ' + bon + ' s for every ring you go through. Easy, Standard and Hard share one board' + (none ? ', no level adds time' : ': Easy' + add('a') + ', Standard' + add('b') + ', Hard' + add('c')) + '. Lowest wins. Today and This week restart at Beijing midnight; All time stays. Only your best run counts.'
-      : '怎么算：用时，每穿过一个圈减 ' + bon + ' 秒。轻松、标准、难一起排' + (none ? '，三档都不加时' : '：轻松' + add('a') + '，标准' + add('b') + '，难' + add('c')) + '。越少越靠前。今日和本周按北京时间零点重新开始，总榜一直保留。每人只留最好的一次。';
+    const add = d => hc[d] ? ' +' + hc[d] + ' s' : ' nothing', none = !hc.a && !hc.b;
+    return 'How it is scored: your time, less ' + bon + ' s for every ring you go through. Easy, Standard and Hard share one board' + (none ? ', no level adds time' : ': Easy' + add('a') + ', Standard' + add('b') + ', Hard' + add('c')) + '. Lowest wins. Today and This week restart at Beijing midnight; All time stays. Only your best run counts.';
   };
   const views = () => VIEWS;           
   R.chalBoard = (map, line) => { const c = CHAL.find(q => q.map === map && q.line === line); return c ? c.board : 0; };
@@ -161,7 +159,7 @@ const Rank = self.Rank = (() => {
   const who = n => (n == null || n === '') ? T('i18n_a_skier') : String(n);
   function myLine(bd, me) {
     if (me.status === 'EXACT' && bd.ok && !bd.ok(+me.score)) return T('i18n_no_score_yet_ski_a_run_and_you_are_on_it');
-    if (me.status === 'EXACT' && me.rank != null) return T('i18n_me') + ' · ' + (EN() ? '#' + me.rank : '第 ' + me.rank + ' 名') + ' · ' + bd.fmt(+me.score);
+    if (me.status === 'EXACT' && me.rank != null) return T('i18n_me') + ' · #' + me.rank + ' · ' + bd.fmt(+me.score);
     if (me.status === 'OVER_LIMIT') return T('i18n_me') + ' · 500+';
     return T('i18n_no_score_yet_ski_a_run_and_you_are_on_it');
   }
@@ -247,7 +245,7 @@ const Rank = self.Rank = (() => {
       for (const v of views()) {
         const b = v.boards.day; if (!b) continue; const st = sent[b]; if (!st || st.per !== P.d) continue;
         const me = await call(mt.getMyRank, { board: b, period: 'day' });
-        if (me && me.status === 'EXACT' && me.rank != null) out.push(T(v.name) + ' ' + (EN() ? '#' + me.rank : '第 ' + me.rank));
+        if (me && me.status === 'EXACT' && me.rank != null) out.push(T(v.name) + ' #' + me.rank);
         else if (me && me.status === 'OVER_LIMIT') out.push(T(v.name) + ' 500+');
       }
       if (R.dayAsk !== my || Date.now() - my > 4000 || !out.length) return;

@@ -719,92 +719,92 @@ body { background: var(--ink); color: var(--snow); overflow: hidden; overscroll-
     <div id="seg"><small id="seg-en"></small><b id="seg-cn"></b><div class="split"><p id="split"></p></div></div>
     <div id="hint"><i></i><span id="hint-t"></span></div>
     <div class="spd"><b id="spd">0</b><span class="unit">KM/H<em id="drop2"></em></span><span class="tach"><i id="tach"></i></span></div>
-    <div class="drop"><b id="drop">0</b><span class="unit">落差 M</span></div>
-    <div id="clock"><div class="t"><svg id="clk-g" viewBox="0 0 16 16" aria-hidden="true"></svg><b id="clk-t">10:19</b></div><small class="sub" id="clk-s">小雪 · 上午</small></div>
+    <div class="drop"><b id="drop">0</b><span class="unit">i18n_drop_m</span></div>
+    <div id="clock"><div class="t"><svg id="clk-g" viewBox="0 0 16 16" aria-hidden="true"></svg><b id="clk-t">10:19</b></div><small class="sub" id="clk-s">i18n_light_snow · i18n_morning</small></div>
     <div id="day"><small class="k" id="day-k"></small><b class="t" id="day-t"></b><i class="rule"></i><div class="fs" id="day-f"></div><small class="rk" id="day-r"></small></div>
     <div id="chg" aria-hidden="true"></div>
-    <div id="cross" aria-hidden="true"><i class="h"></i><i class="v"></i><i class="arm"></i><b class="up">前压</b><b class="dn">后压</b><i class="dot"></i></div>
+    <div id="cross" aria-hidden="true"><i class="h"></i><i class="v"></i><i class="arm"></i><b class="up">i18n_fore</b><b class="dn">i18n_aft</b><i class="dot"></i></div>
     <div id="steer"><i class="l"></i><i class="v" id="steer-v"></i><i class="a"></i><i class="b"></i><i class="o"></i></div>
-    <div id="pad"><button id="tuck" type="button" aria-label="加速">加速</button><button id="jump" type="button" aria-label="跳">跳</button></div>
+    <div id="pad"><button id="tuck" type="button" aria-label="i18n_tuck">i18n_tuck</button><button id="jump" type="button" aria-label="i18n_jump">i18n_jump</button></div>
   </section>
   <div id="bar">
-    <button id="mn" type="button" aria-label="菜单" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button>
-    <button id="snd" type="button" aria-label="声音开关" aria-pressed="true">
+    <button id="mn" type="button" aria-label="i18n_menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button>
+    <button id="snd" type="button" aria-label="i18n_sound_on_or_off" aria-pressed="true">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.6h2.6L9.4 4.4v11.2L5.6 12.4H3z"/><path class="wave" d="M12.4 7.4a3.6 3.6 0 0 1 0 5.2M14.6 5.2a6.6 6.6 0 0 1 0 9.6"/><path class="off" d="M12.6 7.6l4.4 4.8M17 7.6l-4.4 4.8"/></svg>
     </button>
-    <button id="fs" type="button" aria-label="全屏" aria-pressed="false">
+    <button id="fs" type="button" aria-label="i18n_full_screen" aria-pressed="false">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="out" d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/><path class="in" d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4"/></svg>
     </button>
   </div>
-  <div id="menu" role="dialog" aria-label="菜单" aria-hidden="true">
+  <div id="menu" role="dialog" aria-label="i18n_menu" aria-hidden="true">
     <div class="scrim"></div>
     <nav>
-      <button type="button" id="m-back" class="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>返回</span></button>
-      <small class="mk" id="m-k">PAUSED · 暂停</small>
-      <button type="button" id="m-go">继续滑</button>
+      <button type="button" id="m-back" class="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>i18n_back</span></button>
+      <small class="mk" id="m-k">i18n_paused_2</small>
+      <button type="button" id="m-go">i18n_ski_on</button>
       <i class="msep"></i>
-      <button type="button" class="dev-only" data-sec="sky">天色与天气</button>
-      <button type="button" class="dev-only" data-sec="seg">路段</button>
-      <button type="button" class="dev-only" data-sec="ev">偶遇</button>
-      <button type="button" data-sec="mt">滑过的山</button>
-      <button type="button" data-sec="rank" hidden>排行榜</button>
-      <button type="button" data-sec="share" hidden>分享</button>
+      <button type="button" class="dev-only" data-sec="sky">i18n_time_weather</button>
+      <button type="button" class="dev-only" data-sec="seg">i18n_run_2</button>
+      <button type="button" class="dev-only" data-sec="ev">i18n_encounter_2</button>
+      <button type="button" data-sec="mt">i18n_mountains_skied</button>
+      <button type="button" data-sec="rank" hidden>i18n_leaderboard</button>
+      <button type="button" data-sec="share" hidden>i18n_share</button>
       <i class="msep"></i>
-      <button type="button" class="sm" data-sec="keys">操作说明</button>
-      <button type="button" class="sm" data-sec="opt">设置</button>
-      <button type="button" class="sm" id="m-top">回到山顶</button>
-      <button type="button" class="xs dev-only" data-sec="vers">版本对比</button>
+      <button type="button" class="sm" data-sec="keys">i18n_controls</button>
+      <button type="button" class="sm" data-sec="opt">i18n_settings</button>
+      <button type="button" class="sm" id="m-top">i18n_back_to_the_top</button>
+      <button type="button" class="xs dev-only" data-sec="vers">i18n_versions</button>
     </nav>
     <div class="mpane" id="mpane">
-      <section class="dev-only" data-sec="sky"><h4>TIME · 天色<kbd>T</kbd></h4><div class="cards" id="sw-time"></div>
-        <div class="gap"></div><div id="sw-wx" hidden><h4>WEATHER · 天气<kbd>X</kbd></h4><div class="cards wxc" id="sw-wxc"></div></div>
-        <div class="gap"></div><h4>TIME-LAPSE · 延时<kbd>Y</kbd></h4><div class="chips" id="sw-lapse"></div>
-        <p class="note">选中立刻生效，后面的画面会跟着变。「自动」让一天自己走下去，琥珀色小点是现在走到的时刻。延时让一天快着走（60× 一秒一小时），天气也跟着一天自己变。</p>
+      <section class="dev-only" data-sec="sky"><h4>i18n_time_3 · i18n_weather_2<kbd>T</kbd></h4><div class="cards" id="sw-time"></div>
+        <div class="gap"></div><div id="sw-wx" hidden><h4>i18n_weather_3<kbd>X</kbd></h4><div class="cards wxc" id="sw-wxc"></div></div>
+        <div class="gap"></div><h4>i18n_time_lapse_2<kbd>Y</kbd></h4><div class="chips" id="sw-lapse"></div>
+        <p class="note">i18n_a_pick_shows_at_once_in_the_picture_behind</p>
         <div class="tune" id="sw-tune"></div></section>
-      <section class="dev-only" data-sec="seg"><h4>RUN · 路段<kbd>N</kbd></h4><div class="chips" id="sw-seg"></div>
-        <p class="note">选一种地形，会跳到前方最近的那一段；亮着的是你现在所在的路段。</p></section>
-      <section class="dev-only" data-sec="ev"><h4>ENCOUNTER · 偶遇<kbd>G</kbd><kbd>P</kbd></h4><div class="chips" id="sw-ev"></div>
-        <p class="note">选了就回到滑雪：动物会出现在前方不远处，航班从天上飞过。</p></section>
-      <section data-sec="mt"><h4>SKIED · 滑过的山</h4><div id="sw-skied"></div>
-        <p class="note">点一座山就换过去。每座山记着你在那儿的最好成绩，存在这台设备上。</p>
-        <div class="dev-only"><div class="gap"></div><h4>MOUNTAIN · 山<kbd>R</kbd></h4><div class="seedrow"><b id="sw-seed"></b><button type="button" class="pill" data-daily="1">今日之山</button><button type="button" class="pill" data-new="1">换一座山</button></div>
+      <section class="dev-only" data-sec="seg"><h4>i18n_run_2<kbd>N</kbd></h4><div class="chips" id="sw-seg"></div>
+        <p class="note">i18n_pick_a_kind_of_terrain_to_go_to_the_neares</p></section>
+      <section class="dev-only" data-sec="ev"><h4>i18n_encounter_2<kbd>G</kbd><kbd>P</kbd></h4><div class="chips" id="sw-ev"></div>
+        <p class="note">i18n_a_pick_takes_you_back_to_skiing_the_animal</p></section>
+      <section data-sec="mt"><h4>i18n_mountains_skied</h4><div id="sw-skied"></div>
+        <p class="note">i18n_pick_a_mountain_to_go_there_each_one_keeps</p>
+        <div class="dev-only"><div class="gap"></div><h4>i18n_mountain_3<kbd>R</kbd></h4><div class="seedrow"><b id="sw-seed"></b><button type="button" class="pill" data-daily="1">i18n_today_s_mountain</button><button type="button" class="pill" data-new="1">i18n_new_mountain</button></div>
         <p class="daily" id="sw-daily" hidden></p>
-        <p class="note">每座山由一个编号生成。地址栏里的 #seed-编号 发给别人，就是同一座山。「今日之山」每天一座，所有人同一座，北京时间零点换；从山顶一口气滑完前三段，会记下你的用时。</p></div></section>
+        <p class="note">i18n_every_mountain_grows_from_a_number_send_so</p></div></section>
       <section data-sec="rank"></section>
       <section data-sec="share"></section>
-      <section data-sec="keys"><h4>CONTROLS · 操作说明</h4>
+      <section data-sec="keys"><h4>i18n_controls_3</h4>
         <div class="keys2 desk-only">
-          <div class="keys"><b>← →　A D</b><span>转弯（按久了会切雪）</span><b>空格</b><span>跳，按住蓄力</span><b class="nofa">↓　S</b><span class="nofa">压低加速，慢的时候撑杖</span><b class="fa-only">↓　S</b><span class="fa-only">压刃：转弯时按住，人蹲得更低、板子立得更陡，弯拐得更急也咬得更稳；直滑时按住，重心坐到板尾</span><b class="fa-only">↑　W</b><span class="fa-only">压板头：板头吃雪、板尾甩出去搓雪，用来减速</span><b class="fa-only">Shift</b><span class="fa-only">压低加速，慢的时候撑杖</span><b>右键拖　I J K L</b><span>环顾四周</span></div>
-          <div class="keys"><b>M　F</b><span>静音 · 全屏</span><b>Esc　H</b><span>菜单 · 这一页</span></div>
-          <div class="keys dev-only"><b>T　X</b><span>换时间 · 换天气</span><b>Y</b><span>延时（一天快着走）</span><b>N</b><span>下一种路段</span><b>G　P</b><span>叫出动物 · 航班</span><b>R</b><span>换一座山</span><b>`</b><span>版本对比</span></div>
+          <div class="keys"><b>i18n_turn_hold_longer_to_carve</b><span>i18n_or_a_d_to_turn</span><b>i18n_space</b><span>i18n_jump_hold_to_load_up</span><b class="nofa">↓　S</b><span class="nofa">i18n_tuck_for_speed_pole_when_slow</span><b class="fa-only">↓　S</b><span class="fa-only">i18n_drive_the_edges_held_in_a_turn_you_go_lowe</span><b class="fa-only">↑　W</b><span class="fa-only">i18n_weight_on_the_tips_the_tips_dig_in_and_the</span><b class="fa-only">Shift</b><span class="fa-only">i18n_tuck_for_speed_pole_when_slow</span><b>i18n_right_drag_i_j_k_l</b><span>i18n_look_around</span></div>
+          <div class="keys"><b>M　F</b><span>i18n_mute_full_screen</span><b>Esc　H</b><span>i18n_menu_this_page</span></div>
+          <div class="keys dev-only"><b>T　X</b><span>i18n_time_weather_2</span><b>Y</b><span>i18n_time_lapse_2</span><b>N</b><span>i18n_next_run</span><b>G　P</b><span>i18n_animal_airliner</span><b>R</b><span>i18n_new_mountain</span><b>`</b><span>i18n_versions_2</span></div>
         </div>
-        <div class="keys hand-only"><b>左手 左右推</b><span>转弯。屏幕上任意处按住都行，推得越远转得越急</span><b class="fa-only">左手 往上推</b><span class="fa-only">前压：转弯时板尾甩出去搓雪，用来减速</span><b class="fa-only">左手 往下推</b><span class="fa-only">后压：转弯时压刃，弯拐得更急、咬得更稳</span><b class="fa-only">斜着推</b><span class="fa-only">转弯和前压 / 后压一起</span><b>倾斜手机</b><span>像方向盘一样左右倾也能转弯，可以和左手一起用</span><b>跳</b><span>按住蓄力，松开起跳</span><b>加速</b><span>按住压低，慢的时候自动撑杖</span><b>两指拖动</b><span>环顾四周</span></div>
-        <p class="note desk-only">Shift + 字母 往回切换。</p>
+        <div class="keys hand-only"><b>i18n_left_thumb_across</b><span>i18n_turn_hold_anywhere_on_the_screen_the_furth</span><b class="fa-only">i18n_left_thumb_up</b><span class="fa-only">i18n_fore_in_a_turn_the_tails_swing_out_and_ski</span><b class="fa-only">i18n_left_thumb_down</b><span class="fa-only">i18n_aft_in_a_turn_the_edges_bite_a_tighter_fir</span><b class="fa-only">i18n_diagonally</b><span class="fa-only">i18n_turn_and_fore_aft_together</span><b>i18n_tilt_the_phone</b><span>i18n_tip_it_like_a_steering_wheel_to_turn_too_t</span><b>i18n_jump</b><span>i18n_hold_jump_to_load_up_let_go_to_fly</span><b>i18n_tuck</b><span>i18n_hold_to_tuck_poles_by_itself_when_slow</span><b>i18n_two_finger_drag</b><span>i18n_look_around</span></div>
+        <p class="note desk-only">i18n_shift_the_letter_steps_back</p>
         </section>
       <section data-sec="opt"><h4>SETTINGS<kbd>M</kbd><kbd>F</kbd></h4><div class="chips opts"><button type="button" id="o-snd" aria-pressed="true">Sound on</button><button type="button" id="o-fs" aria-pressed="false">Full screen</button><button type="button" id="o-q">Quality: auto</button><button type="button" id="o-lang">English</button></div>
         <p class="note">The mountain and skiing sounds are generated live.</p></section>
-      <section class="dev-only" data-sec="vers"><div class="vhead"><h4>VERSIONS · 版本对比<kbd>`</kbd></h4><span class="note">给验收用，不是游戏的一部分 · 小圆点是推荐的版本</span><button type="button" class="pill vreset" id="sw-vreset" data-vreset="1">恢复推荐</button></div>
+      <section class="dev-only" data-sec="vers"><div class="vhead"><h4>i18n_versions_2<kbd>`</kbd></h4><span class="note">i18n_for_review_not_part_of_the_game_the_dot_ma</span><button type="button" class="pill vreset" id="sw-vreset" data-vreset="1">i18n_reset_to_recommended</button></div>
         <div class="vgrid" id="sw-vrows"></div></section>
     </div>
   </div>
   <!--__PHOTO_MARKUP_START__-->
-  <div id="photo" aria-hidden="true" aria-label="拍照">
+  <div id="photo" aria-hidden="true" aria-label="i18n_photo">
     <div id="ph-surf"></div>
     <div id="ph-stick"><i></i></div>
-    <div class="ph-top"><button type="button" id="ph-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg><span>返回</span></button><small class="ph-k">PHOTO · 拍照</small>
-      <div class="ph-r"><button type="button" id="ph-reset"><span>复位</span></button><button type="button" id="ph-hide"><span>隐藏文字</span></button></div></div>
-    <div class="ph-side"><button type="button" id="ph-up" aria-label="升高"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
-      <button type="button" id="ph-shut" aria-label="拍照"><i></i></button>
-      <button type="button" id="ph-dn" aria-label="降低"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>
+    <div class="ph-top"><button type="button" id="ph-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg><span>i18n_back</span></button><small class="ph-k">i18n_photo_2</small>
+      <div class="ph-r"><button type="button" id="ph-reset"><span>i18n_reset</span></button><button type="button" id="ph-hide"><span>i18n_hide_text</span></button></div></div>
+    <div class="ph-side"><button type="button" id="ph-up" aria-label="i18n_up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+      <button type="button" id="ph-shut" aria-label="i18n_photo"><i></i></button>
+      <button type="button" id="ph-dn" aria-label="i18n_down"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>
     <div class="ph-foot"><span id="ph-hint"></span><b id="ph-mm"></b></div>
     <div id="ph-flash"></div>
     <div id="ph-toast"><small id="ph-tk"></small><b id="ph-tv"></b></div>
-    <div id="ph-card" aria-hidden="true"><img id="ph-img" alt=""><div class="ph-act"><button type="button" id="ph-save">保存到相册</button><button type="button" id="ph-again">继续拍</button></div><p>也可以长按图片保存</p></div>
+    <div id="ph-card" aria-hidden="true"><img id="ph-img" alt=""><div class="ph-act"><button type="button" id="ph-save">i18n_save_to_photos</button><button type="button" id="ph-again">i18n_keep_shooting</button></div><p>i18n_or_press_and_hold_the_picture_to_save_it</p></div>
   </div>
   <!--__PHOTO_MARKUP_END__-->
   <div id="say" aria-live="polite"><small id="say-k"></small><b id="say-v"></b></div>
-  <div id="pause" role="dialog" aria-label="暂停" aria-hidden="true"><div class="card">
-    <small id="pause-s">PAUSED</small><b id="pause-t">暂停</b><i class="rule"></i>
+  <div id="pause" role="dialog" aria-label="i18n_paused" aria-hidden="true"><div class="card">
+    <small id="pause-s">i18n_paused_2</small><b id="pause-t">i18n_paused</b><i class="rule"></i>
   </div></div>
   <div id="fatal" hidden></div>
 </div>

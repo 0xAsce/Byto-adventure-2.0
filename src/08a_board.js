@@ -146,8 +146,8 @@ const Board = (() => {
   //     up and back. Kept clear of the thighs.
   // Measured on real riders (Commons photos, Wikimedia; MediaPipe): lean 46-68 deg in the deepest part, hands 2.3-3.4 shoulder widths apart, often
   // one wrist over the shoulder. The game's old board rider: lean stopped at 49.6, hands 1.7 shoulder widths apart, knelt on the toe edge.
-  if (VS) VS.def('sbsol', '单板求解器', [['a', '旧'], ['b', '新（酷）'], ['c', '真人表']], 'c');       
-  if (VS) VS.def('sbcool', '单板夸张', [['a', '真人'], ['b', '稍夸张'], ['c', '很夸张']], 'b');
+  if (VS) VS.def('sbsol', 'Snowboard solver', [['a', 'Old'], ['b', 'New'], ['c', 'Reference']], 'c');
+  if (VS) VS.def('sbcool', 'Snowboard exaggeration', [['a', 'Realistic'], ['b', 'Slight'], ['c', 'Strong']], 'b');
   const COOL = () => ({ a: 0, b: 1, c: 2 })[VS ? VS.val.sbcool : 'b'] || 0;
   // nearest points of two segments a0-a1 and b0-b1: their distance, and the unit direction from b's point to a's (to push a out along)
   function segSeg(a0, a1, b0, b1) {
@@ -265,7 +265,7 @@ const Board = (() => {
   sbxRows(SBS);
   let SBT = SBT0;
   const ALP = () => !!(VS && VS.val.sbsol === 'c' && VS.val.sbsty === 'b');
-  if (VS) VS.def('sbsty', '单板风格', [['a', '自由式（主人视频）'], ['b', '硬鞋刻滑 alpine'], ['c', 'Steep 参考']], 'c');       
+  if (VS) VS.def('sbsty', 'Snowboard style', [['a', 'Freestyle'], ['b', 'Alpine'], ['c', 'Steep reference']], 'c');
   const STP = () => !!(VS && VS.val.sbsol === 'c' && VS.val.sbsty === 'c');
    
    

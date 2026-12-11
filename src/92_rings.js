@@ -24,7 +24,7 @@ const Rings = (() => {
    
   // the share of the ring in front so he can say which one is right
    
-  const SIZES = [[2.5, '5 米'], [1.5, '3 米'], [1.0, '2 米']];           
+  const SIZES = [[2.5, '5 m'], [1.5, '3 m'], [1.0, '2 m']];
   const COLK = [1, 0.4, 0.13];           
   const AHEAD = 4;                 // the ring in front + three flames
   const TONGUES = 56;
@@ -176,7 +176,7 @@ const Rings = (() => {
     // kickers (tools/kicker-air.js, 15-18 m/s at the lip): 14 m past the lip, skiing flat over it the body is 2.6-4.9 m below the lip,
     // with the jump held it is 0.1-2.2 m below. So the ring hangs there, its centre 1 m below the lip, and is small (1.9 / 1.6 / 1.35 m
      
-    if (f) { kUsed.add(f); const lip = lipOf(f), sr = lip.s + (f.sz === 'S' ? 9 : 14), c = Course.at(sr, pc), z = SIZES[lvAir], ez = easyL(dk), ra = ez ? 2.5 : [1.9, 1.6, 1.35][lvAir]; RG.rings.push({ id: serial++, s: sr, u: f.u, x: c.cx + f.u, y: floatY(c.cx + f.u, sr, ra, lip.y - (ez ? 1.3 : 1.0)), r: ra, tag: (ra * 2).toFixed(1) + ' 米', air: true, born: lastT, grow: -1, pass: -1, hit: 0, splash: -1 }); cursor = { s: sr, u: f.u }; return; }
+    if (f) { kUsed.add(f); const lip = lipOf(f), sr = lip.s + (f.sz === 'S' ? 9 : 14), c = Course.at(sr, pc), z = SIZES[lvAir], ez = easyL(dk), ra = ez ? 2.5 : [1.9, 1.6, 1.35][lvAir]; RG.rings.push({ id: serial++, s: sr, u: f.u, x: c.cx + f.u, y: floatY(c.cx + f.u, sr, ra, lip.y - (ez ? 1.3 : 1.0)), r: ra, tag: (ra * 2).toFixed(1) + ' m', air: true, born: lastT, grow: -1, pass: -1, hit: 0, splash: -1 }); cursor = { s: sr, u: f.u }; return; }
     if (pl.how === 'none') { cursor = { s, u: u0 }; RG.rings.push({ id: serial++, s, skip: true }); return; }
     const c0 = Course.at(s, pc), hw = c0.hw || 14;
     let u, tech = false;
@@ -207,7 +207,7 @@ const Rings = (() => {
     }
     let uu = tech ? clear(s, u, hw2, 40) : clear(s, u, hw2); if (uu === null) { cursor = { s, u: u0 }; RG.rings.push({ id: serial++, s, skip: true }); return; }
      
-    const lv = cl(Math.round(pl.lv + D.off + (pl.how === 'zip' ? 0.4 : (rand() - 0.5) * 1.3)), 0, 2), pick = easyL(dk) ? [EASY_R, (EASY_R * 2) + ' 米'] : SIZES[lv], r = pick[0];
+    const lv = cl(Math.round(pl.lv + D.off + (pl.how === 'zip' ? 0.4 : (rand() - 0.5) * 1.3)), 0, 2), pick = easyL(dk) ? [EASY_R, (EASY_R * 2) + ' m'] : SIZES[lv], r = pick[0];
     // (seen from the chase camera coming up on the ring before: else the nearest place it is, sideways a little or pulled in. Technique
     // rings (gully walls, mogul troughs) move at most 3 m sideways, the rest within the run)
     let x = c.cx + uu;
@@ -398,7 +398,7 @@ const Rings = (() => {
     /*native{*/if (self.BYTO_ADVENTURE?.nativeSpatialUI) return;/*}native*/
     if (!RG.hud) { RG.hud = document.createElement('div'); RG.hud.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);font:500 13px/1 system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;z-index:3'; document.body.appendChild(RG.hud); }
     RG.hud.style.display = RG.on && !L.id ? '' : 'none'; if (L.id) return;
-    const cur = RG.rings.find(r => r.pass < 0 && !r.skip), dn = T({ a: 'i18n_easy', b: 'i18n_standard', c: 'i18n_hard' }[(typeof Variants !== 'undefined' && Variants.val.ringdiff) || 'b'] || 'i18n_standard'), t = tx('光圈（' + dn + '） ', 'Rings (' + dn + ') ') + RG.passed + ' / ' + (RG.passed + RG.missed) + (cur && cur.tag ? tx('　·　这个圈直径 ' + cur.tag, '　·　this ring ' + cur.tag.replace(' 米', ' m').replace('i18n_finish', 'finish')) : ''); if (RG.hud.textContent !== t) RG.hud.textContent = t;
+    const cur = RG.rings.find(r => r.pass < 0 && !r.skip), dn = T({ a: 'i18n_easy', b: 'i18n_standard', c: 'i18n_hard' }[(typeof Variants !== 'undefined' && Variants.val.ringdiff) || 'b'] || 'i18n_standard'), t = 'Rings (' + dn + ') ' + RG.passed + ' / ' + (RG.passed + RG.missed) + (cur && cur.tag ? ' · this ring ' + cur.tag : ''); if (RG.hud.textContent !== t) RG.hud.textContent = t;
   }
 
   // ---- the GPU side
@@ -462,8 +462,8 @@ const Rings = (() => {
    
   // Like a sequence photo of a skier: from a few metres before a ring until just after it, every 0.5 m the skier leaves a see-through copy of
   // himself (his pose at that moment), which fades in about half a second. Only the body, never the camera or the time: the game runs on as is.
-  if (typeof Variants !== 'undefined') Variants.def('rflow', '下一个圈提示', [['off', 'i18n_off'], ['a', '一群光游过去'], ['b', '一缕光线'], ['c', '细流引路'], ['d', '亮边指方向'], ['e', '远处光柱'], ['f', '溪流（连成一条）'], ['g', '细高光柱'], ['h', '螺旋光柱']], 'g');
-  if (typeof Variants !== 'undefined') Variants.def('rtrail', '穿圈拖影', [['off', 'i18n_off'], ['a', '残影·白'], ['b', '残影·光圈色']], 'off');
+  if (typeof Variants !== 'undefined') Variants.def('rflow', 'Ring guidance', [['off', 'i18n_off'], ['a', 'Light cluster'], ['b', 'Light thread'], ['c', 'Guiding stream'], ['d', 'Directional rim'], ['e', 'Distant light column'], ['f', 'Continuous stream'], ['g', 'Thin light column'], ['h', 'Spiral column']], 'g');
+  if (typeof Variants !== 'undefined') Variants.def('rtrail', 'Ring trail', [['off', 'i18n_off'], ['a', 'White afterimage'], ['b', 'Ring-colored afterimage']], 'off');
   const TR = { list: [], last: null, now: 0, done: 0, passT: null, STEP: 0.5, LIFE: 0.8, REACH: 3.2, BEFORE: 7, AFTER: 0.4 };
   function trail() {
     const mode = typeof Variants !== 'undefined' ? Variants.val.rtrail : 'off', T = Game.runT || 0;          // (game time: a pause or a test stepping frame by frame keeps them as they were)
@@ -506,7 +506,7 @@ const Rings = (() => {
   // time comes up in the middle, and a card slides in from the right while the skier rides on (no rings after it: free skiing again).
    
    
-  if (typeof Variants !== 'undefined') Variants.def('rline', '光圈路线', [['off', 'i18n_off'], ['a', 'i18n_downhill_line'], ['x', 'i18n_backcountry_line']], 'off');
+  if (typeof Variants !== 'undefined') Variants.def('rline', 'Ring line', [['off', 'i18n_off'], ['a', 'i18n_downhill_line'], ['x', 'i18n_backcountry_line']], 'off');
   const LINES = { a: { n: 12, name: 'i18n_downhill_line' }, x: { n: 12, name: 'i18n_backcountry_line' } };
    
    
@@ -531,7 +531,7 @@ const Rings = (() => {
   const L = { id: null, diff: null, st: 'idle', seed: 1, fin: false, sEnd: 0, segs: null, cut: [], names: [], split: [], ci: 0, pen: 0, missSeen: 0, cT: 0, lastF: 0, el: null, rec: null };
   const diffKey = () => (typeof Variants !== 'undefined' && Variants.val.ringdiff) || 'b';
   const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), r = t - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };           
-  const sgn = d => Math.abs(d) < 0.005 ? tx('持平', 'even') : (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2);
+  const sgn = d => Math.abs(d) < 0.005 ? tx( 'even', 'even') : (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2);
   function lineEnd() {
     if (L.sEnd && L.segs === Course.segs && L.seg0 === Course.segs[0]) return L.sEnd;
     const n = LINES[L.id].n, segs = Course.segs;
@@ -806,11 +806,11 @@ const Rings = (() => {
     L.q('tm').classList.remove('fin');
     setTxt('tm', fmt(Math.max(0, t - passed * p)));
     const bo = +(passed * p).toFixed(1);
-    setTxt('sub', tx('穿过 ', 'Rings ') + passed + (passed ? tx(' · 奖励 −' + bo + 'i18n_s', ' · bonus −' + bo + ' s') : '') + (missed ? tx(' · 漏 ', ' · missed ') + missed : '') + (finAhead ? tx(' · 前方终点', ' · finish ahead') : ''));
+    setTxt('sub', tx( 'Rings ', 'Rings ') + passed + (passed ? tx( ' · bonus −' + bo + ' s', ' · bonus −' + bo + ' s') : '') + (missed ? tx( ' · missed ', ' · missed ') + missed : '') + (finAhead ? tx( ' · finish ahead', ' · finish ahead') : ''));
   }
   function hudFin(score, passed, tot, bonus, miss) {
     setTxt('tm', fmt(score)); L.q('tm').classList.add('fin');
-    setTxt('sub', tx('光圈 ', 'Rings ') + passed + ' / ' + tot + tx(' · 奖励 −' + bonus + 'i18n_s', ' · bonus −' + bonus + ' s') + (miss ? '' : tx(' · 全部穿过', ' · all rings')));
+    setTxt('sub', tx( 'Rings ', 'Rings ') + passed + ' / ' + tot + tx( ' · bonus −' + bonus + ' s', ' · bonus −' + bonus + ' s') + (miss ? '' : tx( ' · all rings', ' · all rings')));
   }
   function finBanner(score, txt) {
     const ban = L.q('ban'); ban.querySelector('b').textContent = fmt(score); ban.querySelector('i').textContent = txt || '';
@@ -858,7 +858,7 @@ const Rings = (() => {
     const rec = { best: isNew ? { score, t: L.tEnd, miss, tot, date: Date.now() } : best, seg: seg.map((d, i) => segBest[i] != null ? Math.min(segBest[i], d) : d), runs: ((old && old.runs) || 0) + 1 };
     recSave(rec);
     try { if (typeof Cards !== 'undefined' && Cards.emit) Cards.emit('ring.line', { line: L.id === 'x' ? 'cross' : 'speed', full: miss === 0, t: L.tEnd, missed: miss }); } catch (e) { }           
-    const banTxt = isNew ? (best ? tx('新纪录！快了 ' + (best.score - score).toFixed(2) + 'i18n_s', 'New record! ' + (best.score - score).toFixed(2) + ' s faster') : tx('第一次完成', 'First finish')) : tx('比最好慢 ' + (score - best.score).toFixed(2) + 'i18n_s', (score - best.score).toFixed(2) + ' s off your best');
+    const banTxt = isNew ? (best ? tx( 'New record! ' + (best.score - score).toFixed(2) + ' s faster', 'New record! ' + (best.score - score).toFixed(2) + ' s faster') : tx( 'First finish', 'First finish')) : tx( (score - best.score).toFixed(2) + ' s off your best', (score - best.score).toFixed(2) + ' s off your best');
     hudFin(score, RG.passed, tot, bonus, miss); finBanner(score, banTxt);
     L.finHud = { score, passed: RG.passed, tot, bonus, miss };          // (what the top of the screen says once the run is over: put back after a replay)
     // the card: what this run was, against the best before it
@@ -867,13 +867,13 @@ const Rings = (() => {
     const td = r => '<td>' + (r.b != null ? fmt(r.b) : '—') + '</td><td class="' + (r.df == null || Math.abs(r.df) < 0.005 ? '' : r.df < 0 ? 'g' : 'r') + '">' + (r.df == null ? '' : sgn(r.df)) + '</td>';
     const fs = items => '<div class="fs">' + items.map(([v, k, c]) => '<div><b' + (c ? ' class="' + c + '"' : '') + '>' + v + '</b><span>' + k + '</span></div>').join('') + '</div>';
     L.q('card').innerHTML = '<div class="sc"><h3><em>' + T(LINES[L.id].name) + '</em>' + T(DNAME[L.diff]) + '</h3><div class="big">' + fmt(score) + '</div><div class="rule"></div>'
-      + '<div class="dl ' + (isNew ? 'g' : 'r') + '">' + (isNew ? (best ? tx('新纪录，快了 ' + (best.score - score).toFixed(2) + 'i18n_s', 'New record, ' + (best.score - score).toFixed(2) + ' s faster') : tx('第一次完成，这就是你的纪录', 'First finish: this is your record')) : tx('比最好慢 ' + (score - best.score).toFixed(2) + 'i18n_s', (score - best.score).toFixed(2) + ' s off your best')) + '</div>'
-      + fs([[fmt(L.tEnd), tx('i18n_time', 'Time')], [RG.passed + ' / ' + tot, tx('i18n_rings', 'Rings')], [(+bonus > 0 ? '−' : '') + bonus, tx('光圈奖励（秒）', 'Ring bonus (s)'), 'g']])
-      + '<table><tr><th>' + tx('分站', 'Stage') + '</th><th>' + tx('本局', 'This run') + '</th><th>' + tx('之前最好', 'Best before') + '</th><th></th></tr>' + rows.map((r, i) => '<tr' + (i === worst ? ' class="worst"' : '') + '><td>' + TN(r.n) + '</td><td>' + fmt(r.d) + '</td>' + td(r) + '</tr>').join('') + '</table>'
-      + '<div class="tip">' + [miss ? tx('漏了 ' + miss + ' 个圈，少减 ' + +(miss * p).toFixed(1) + 'i18n_s', miss + ' rings missed: ' + +(miss * p).toFixed(1) + ' s of bonus lost') : '', worst >= 0 ? tx('最慢的一站：' + rows[worst].n + '，比最好慢 ' + wd.toFixed(2) + 'i18n_s', 'Slowest stage: ' + TN(rows[worst].n) + ', ' + wd.toFixed(2) + ' s off its best') : ''].filter(Boolean).join(tx('；', '; ')) + '</div>'
-      + (rankOn() && boardOf(L.id, L.diff) ? fs([[fmt(rec.best.score), tx('个人最好', 'Your best')], ['…', tx('全部最好', 'Best of all'), 'gtop'], ['…', tx('排名', 'Place'), 'grank']])
-      + '<div class="tip">' + (hcOf(L.id, L.diff) ? tx('排行榜成绩 ' + fmt(score + hcOf(L.id, L.diff)) + '（' + DNAME[L.diff] + '加时 +' + hcOf(L.id, L.diff) + ' 秒，三档一起排）', 'Board time ' + fmt(score + hcOf(L.id, L.diff)) + ' (' + T(DNAME[L.diff]) + ' +' + hcOf(L.id, L.diff) + ' s; all three levels on one board)') : tx('排行榜成绩 ' + fmt(score) + '（难不加时，三档一起排）', 'Board time ' + fmt(score) + ' (Hard: nothing added; all three levels on one board)')) + '</div>' : fs([[fmt(rec.best.score), tx('个人最好', 'Your best')]]))
-      + '</div><div class="bt"><button class="p" data-a="again">' + tx('再来一局', 'Again') + '<kbd>⏎</kbd></button>' + (DNEXT[L.diff] ? '<button data-a="harder">' + tx('增加难度', 'Harder') + '</button>' : '') + '' + RG.cardButtons.map((b, i) => '<button data-cb="' + i + '">' + T(b.label) + (b.key ? '<kbd>' + b.key + '</kbd>' : '') + '</button>').join('') + (MB() && rankOn() && boardOf(L.id, L.diff) ? '<button data-a="board">' + tx('看排行榜', 'Board') + '</button>' : '') + '<button data-a="free">' + tx('i18n_ski_on', 'Ski on') + '<kbd>Esc</kbd></button></div>';
+      + '<div class="dl ' + (isNew ? 'g' : 'r') + '">' + (isNew ? (best ? tx( 'New record, ' + (best.score - score).toFixed(2) + ' s faster', 'New record, ' + (best.score - score).toFixed(2) + ' s faster') : tx( 'First finish: this is your record', 'First finish: this is your record')) : tx( (score - best.score).toFixed(2) + ' s off your best', (score - best.score).toFixed(2) + ' s off your best')) + '</div>'
+      + fs([[fmt(L.tEnd), tx('i18n_time', 'Time')], [RG.passed + ' / ' + tot, tx('i18n_rings', 'Rings')], [(+bonus > 0 ? '−' : '') + bonus, tx( 'Ring bonus (s)', 'Ring bonus (s)'), 'g']])
+      + '<table><tr><th>' + tx( 'Stage', 'Stage') + '</th><th>' + tx( 'This run', 'This run') + '</th><th>' + tx( 'Best before', 'Best before') + '</th><th></th></tr>' + rows.map((r, i) => '<tr' + (i === worst ? ' class="worst"' : '') + '><td>' + TN(r.n) + '</td><td>' + fmt(r.d) + '</td>' + td(r) + '</tr>').join('') + '</table>'
+      + '<div class="tip">' + [miss ? tx( miss + ' rings missed: ' + +(miss * p).toFixed(1) + ' s of bonus lost', miss + ' rings missed: ' + +(miss * p).toFixed(1) + ' s of bonus lost') : '', worst >= 0 ? tx( 'Slowest stage: ' + TN(rows[worst].n) + ', ' + wd.toFixed(2) + ' s off its best', 'Slowest stage: ' + TN(rows[worst].n) + ', ' + wd.toFixed(2) + ' s off its best') : ''].filter(Boolean).join(tx('；', '; ')) + '</div>'
+      + (rankOn() && boardOf(L.id, L.diff) ? fs([[fmt(rec.best.score), tx( 'Your best', 'Your best')], ['…', tx( 'Best of all', 'Best of all'), 'gtop'], ['…', tx( 'Place', 'Place'), 'grank']])
+      + '<div class="tip">' + (hcOf(L.id, L.diff) ? tx( 'Board time ' + fmt(score + hcOf(L.id, L.diff)) + ' (' + T(DNAME[L.diff]) + ' +' + hcOf(L.id, L.diff) + ' s; all three levels on one board)', 'Board time ' + fmt(score + hcOf(L.id, L.diff)) + ' (' + T(DNAME[L.diff]) + ' +' + hcOf(L.id, L.diff) + ' s; all three levels on one board)') : tx( 'Board time ' + fmt(score) + ' (Hard: nothing added; all three levels on one board)', 'Board time ' + fmt(score) + ' (Hard: nothing added; all three levels on one board)')) + '</div>' : fs([[fmt(rec.best.score), tx( 'Your best', 'Your best')]]))
+      + '</div><div class="bt"><button class="p" data-a="again">' + tx( 'Again', 'Again') + '<kbd>⏎</kbd></button>' + (DNEXT[L.diff] ? '<button data-a="harder">' + tx( 'Harder', 'Harder') + '</button>' : '') + '' + RG.cardButtons.map((b, i) => '<button data-cb="' + i + '">' + T(b.label) + (b.key ? '<kbd>' + b.key + '</kbd>' : '') + '</button>').join('') + (MB() && rankOn() && boardOf(L.id, L.diff) ? '<button data-a="board">' + tx( 'Board', 'Board') + '</button>' : '') + '<button data-a="free">' + tx('i18n_ski_on', 'Ski on') + '<kbd>Esc</kbd></button></div>';
     emit('finish', { line: L.id, name: LINES[L.id].name, diff: L.diff, score, t: L.tEnd, bonus: p, missed: miss, passed: RG.passed, splits: L.split.slice(), names: L.names.slice(), isNew, segBest: segBest.slice(), ban: banTxt });
     board(score + hcOf(L.id, L.diff));
      
@@ -885,7 +885,7 @@ const Rings = (() => {
     const set = (a, b) => { const c = L.q('card'), x = c.querySelector('.gtop'), y = c.querySelector('.grank'); if (x) x.textContent = a; if (y) y.textContent = b; };
     const bd = boardOf(L.id, L.diff);
     if (typeof Rank === 'undefined' || !Rank.line || !Rank.on || !bd) { set('—', '—'); return; }
-    Rank.line(score, bd).then(r => { if (L.st !== 'done') return; if (!r) { set('—', '—'); return; } set(r.top != null ? fmt(r.top) : '—', r.rank != null ? (typeof r.rank === 'number' ? tx('第 ' + r.rank + ' 名', '#' + r.rank) : r.rank) : '—'); });
+    Rank.line(score, bd).then(r => { if (L.st !== 'done') return; if (!r) { set('—', '—'); return; } set(r.top != null ? fmt(r.top) : '—', r.rank != null ? (typeof r.rank === 'number' ? tx( '#' + r.rank, '#' + r.rank) : r.rank) : '—'); });
   }
    
    
@@ -975,12 +975,12 @@ const Rings = (() => {
    
   // every mountain has them; only the boards stay with the official ones (Rank.chalBoard), and a best is kept per mountain
   const mapSuf = () => { const m = mapNow(); return m && m.id === 'hanyan' ? '' : '.s' + (typeof Course !== 'undefined' ? Course.seed : 0); };
-  const mapLabel = () => { const m = mapNow(); if (m) return isEN() ? m.en || m.zh : m.zh; return typeof App !== 'undefined' && App.isDaily && App.isDaily() ? T('i18n_today_s_mountain') : tx('这座山', 'this mountain'); };
+  const mapLabel = () => { const m = mapNow(); if (m) return isEN() ? m.en || m.zh : m.zh; return typeof App !== 'undefined' && App.isDaily && App.isDaily() ? T('i18n_today_s_mountain') : tx( 'this mountain', 'this mountain'); };
    
   const boardOf = (id, df) => { const m = mapNow(); return m && typeof Rank !== 'undefined' && Rank.chalBoard ? Rank.chalBoard(m.id, id) : 0; };
    
   // the dictionary (00a_i18n.js), tx(zh, en) for sentences built round numbers
-  const T = s => typeof I18N !== 'undefined' ? I18N.t(s) : s, isEN = () => typeof I18N !== 'undefined' && I18N.en(), tx = (zh, en) => isEN() ? en : zh;
+  const T = s => typeof I18N !== 'undefined' ? I18N.t(s) : s, isEN = () => typeof I18N !== 'undefined' && I18N.en(), tx = (zh, en) => isEN() ? en : en;
   const TN = s => { const m = /^(\d+ )(.+)$/.exec(s || ''); return m ? m[1] + T(m[2]) : T(s); };           
   const lab = (e, zh) => { if (typeof I18N !== 'undefined' && I18N.live) I18N.live(e, zh); else e.textContent = zh; };          // (words that follow a language change)
   const RING_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.6"/><path d="M10 1.8v1.6M10 16.6v1.6M1.8 10h1.6M16.6 10h1.6"/></svg>';
@@ -1034,7 +1034,7 @@ const Rings = (() => {
       + '#rpick kbd{margin-left:.4em;font-family:var(--f-lat);font-size:.75em;letter-spacing:.04em;opacity:.6;text-indent:0}'
       + '#rpick .bk{align-self:flex-start;flex:none;margin:-6px 0 4px -10px;background:none;box-shadow:none;border-radius:10px;text-align:left}'           
       + '#pkscrim{position:absolute;inset:0;background:rgba(5,8,13,.5);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}#app.pkopen #pkscrim{opacity:1;visibility:visible;transition:opacity .25s ease}</style>'
-      + '<button class="bk" data-x="1" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>返回</span></button>'
+      + '<button class="bk" data-x="1" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>Back</span></button>'
        
       + '<style>#rpick .cols{display:flex;gap:18px;flex:1 1 auto;min-height:0}#rpick .lc{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}#rpick .rc{display:none}'
       + '#rpick.brd{--pbw:min(820px,calc(var(--cw) - var(--gl) - var(--gr) - 16px));left:calc(var(--gl) + (var(--cw) - var(--gl) - var(--gr) - var(--pbw)) / 2);width:var(--pbw);height:calc(var(--ch) - var(--gt) - var(--gb))}'
@@ -1044,7 +1044,7 @@ const Rings = (() => {
       + '#rpick .rc li{display:flex;align-items:baseline;gap:10px;padding:5px 8px;border-radius:8px;font-size:13px;letter-spacing:.06em}#rpick .rc li b{width:2.2em;flex:none;text-align:right;font-family:var(--f-lat);font-weight:500;color:var(--dim)}#rpick .rc li.top b{color:var(--sun)}'
       + '#rpick .rc li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rpick .rc li em{font-style:normal;font-family:var(--f-lat);font-variant-numeric:tabular-nums}#rpick .rc li.mine{background:rgba(255,208,138,.1);box-shadow:inset 0 0 0 1px rgba(255,208,138,.45)}#rpick .rc li.mine b,#rpick .rc li.mine span{color:var(--sun)}'
       + '#rpick .rc li.none{color:var(--dim)}#rpick .rc .nt{flex:none;margin:8px 0 0;font-size:10.5px;line-height:1.6;letter-spacing:.06em;color:var(--faint)}#app.short #rpick .rc .nt{margin-top:4px;font-size:10px;line-height:1.45}#app.short #rpick .rc li{padding:3px 8px}</style>'
-      + '<div class="cols"><div class="lc"><div class="sc"><h4></h4><div class="l"></div><div class="r d"></div><div class="t"></div></div><div class="bt"><button class="go" data-go="1">开始挑战</button></div></div><div class="rc"></div></div>';
+      + '<div class="cols"><div class="lc"><div class="sc"><h4></h4><div class="l"></div><div class="r d"></div><div class="t"></div></div><div class="bt"><button class="go" data-go="1">Start challenge</button></div></div><div class="rc"></div></div>';
      
     const sc = document.createElement('div'); sc.id = 'pkscrim';
     sc.addEventListener('click', e => { e.stopPropagation(); pickOpen(false); });
@@ -1065,27 +1065,26 @@ const Rings = (() => {
     const d = pickUI(), df = diffKey(), ids = mapLines(), m = mapNow();
     if (!ids.includes(RG.pkSel)) RG.pkSel = ids.includes(Variants.val.rline) ? Variants.val.rline : ids[0];
     const cur = RG.pkSel;
-    d.querySelector('h4').textContent = (isEN() ? 'Challenge · ' : '挑战 · ') + mapLabel();
-    d.querySelector('.go').textContent = tx('开始挑战', 'Start'); d.querySelector('.bk span').textContent = tx('i18n_back', 'Back');
+    d.querySelector('h4').textContent = 'Challenge · ' + mapLabel();
+    d.querySelector('.go').textContent = 'Start challenge'; d.querySelector('.bk span').textContent = 'Back';
     d.classList.toggle('none', !ids.length);
-    d.querySelector('.l').innerHTML = !ids.length ? tx('<div class="no">这张地图还没有挑战。<br>回到 Chréa 就有。</div>', '<div class="no">No challenge on this mountain yet.<br>Chréa has them.</div>') : PICK.filter(p => ids.includes(p[0])).map(([id, n, t]) => {
+    d.querySelector('.l').innerHTML = !ids.length ? tx( '<div class="no">No challenge on this mountain yet.<br>Chréa has them.</div>', '<div class="no">No challenge on this mountain yet.<br>Chréa has them.</div>') : PICK.filter(p => ids.includes(p[0])).map(([id, n, t]) => {
       const b = bestOf(id, df), bd = boardOf(id, df);
-      return '<button data-l="' + id + '" class="' + (cur === id ? 'on' : '') + '"><b>' + T(n) + (b != null ? '<em>' + tx('最好 ', 'Best ') + fmt(b) + '</em>' : '') + '</b><i>' + T(t) + (bd ? '<span class="rk" data-rk="' + id + '">' + tx('排行榜 · 读取中…', 'Board · loading…') + '</span>' : '') + '</i></button>';
+      return '<button data-l="' + id + '" class="' + (cur === id ? 'on' : '') + '"><b>' + T(n) + (b != null ? '<em>' + tx( 'Best ', 'Best ') + fmt(b) + '</em>' : '') + '</b><i>' + T(t) + (bd ? '<span class="rk" data-rk="' + id + '">' + tx( 'Board · loading…', 'Board · loading…') + '</span>' : '') + '</i></button>';
     }).join('');
      
     const sig = RG.pkSig = (RG.pkSig || 0) + 1;
     for (const sp of d.querySelectorAll('[data-rk]')) {
       const id = sp.dataset.rk, bd = boardOf(id, df);
       if (!rankOn() || MB()) { sp.remove(); continue; }           
-      Rank.line(null, bd).then(r => { if (RG.pkSig !== sig || !sp.isConnected) return; sp.textContent = !r ? tx('排行榜暂时读不到', 'Board unavailable for now') : (r.top != null ? tx('第一 ', 'Top ') + fmt(r.top) : tx('i18n_nobody_on_the_board_yet', 'No one on the board yet')) + (r.rank != null ? tx(' · 我 ', ' · me ') + (typeof r.rank === 'number' ? tx('第 ' + r.rank + ' 名', '#' + r.rank) : r.rank) : ''); });
+      Rank.line(null, bd).then(r => { if (RG.pkSig !== sig || !sp.isConnected) return; sp.textContent = !r ? tx( 'Board unavailable for now', 'Board unavailable for now') : (r.top != null ? tx( 'Top ', 'Top ') + fmt(r.top) : tx('i18n_nobody_on_the_board_yet', 'No one on the board yet')) + (r.rank != null ? tx( ' · me ', ' · me ') + (typeof r.rank === 'number' ? tx( '#' + r.rank, '#' + r.rank) : r.rank) : ''); });
     }
     d.querySelector('.d').innerHTML = ['a', 'b', 'c'].map(k => '<button data-d="' + k + '" class="' + (df === k ? 'on' : '') + '">' + T(DNAME[k]) + '</button>').join('');
     const hint = d.querySelector('.t');
-    hint.textContent = isEN() ? 'Each ring passed takes ' + BON[df] + ' s off' + (rankOn() && ids.some(k => boardOf(k, df)) ? ' · all three levels share one board, ' + (df === 'c' ? 'Hard adds nothing' : T(DNAME[df]) + ' adds ' + ['a', 'x'].filter(k => ids.includes(k)).map(k => T(LINES[k].name) + (hcOf(k, df) ? ' +' + hcOf(k, df) + ' s' : ' nothing')).join(', ')) : '') + ' · counts down 3, 2, 1'
-      : '每穿过一个圈减 ' + BON[df] + 'i18n_s' + (rankOn() && ids.some(k => boardOf(k, df)) ? ' · 排行榜三档一起排，' + (df === 'c' ? '难不加时' : DNAME[df] + '加时 ' + ['a', 'x'].filter(k => ids.includes(k)).map(k => LINES[k].name + (hcOf(k, df) ? ' +' + hcOf(k, df) + 'i18n_s' : '不加')).join('、')) : '') + ' · 开始后倒数 3、2、1';
+    hint.textContent = 'Each ring passed takes ' + BON[df] + ' s off' + (rankOn() && ids.some(k => boardOf(k, df)) ? ' · all three levels share one board, ' + (df === 'c' ? 'Hard adds nothing' : T(DNAME[df]) + ' adds ' + ['a', 'x'].filter(k => ids.includes(k)).map(k => T(LINES[k].name) + (hcOf(k, df) ? ' +' + hcOf(k, df) + ' s' : ' nothing')).join(', ')) : '') + ' · counts down 3, 2, 1';
     const restart = document.createElement('span');
     restart.className = 'restart-key';
-    restart.textContent = tx(' · 途中 Backspace 重来', ' · Backspace to restart');
+    restart.textContent = tx( ' · Backspace to restart', ' · Backspace to restart');
     hint.appendChild(restart);
     pickBoard();
   }
@@ -1098,20 +1097,20 @@ const Rings = (() => {
     const PER = [['day', 'i18n_today'], ['week', 'i18n_this_week'], ['all', 'i18n_all_time']];
     rc.innerHTML = '<h4></h4><div class="p">' + PER.map(([k, n]) => '<button data-per="' + k + '" class="' + (k === per ? 'on' : '') + '">' + T(n) + '</button>').join('') + '</div><p class="me"></p><ol></ol><p class="nt"></p>';
     const ln = (PICK.find(p => p[0] === id) || [, ''])[1];
-    rc.querySelector('h4').textContent = (own ? '' : tx('Chréa · ', 'Chréa · ')) + T(ln) + tx(' · 排行榜', ' · Board');
+    rc.querySelector('h4').textContent = (own ? '' : tx('Chréa · ', 'Chréa · ')) + T(ln) + tx( ' · Board', ' · Board');
     const hk = diffKey(), hv = hcOf(id, hk), hAll = !hcOf(id, 'a') && !hcOf(id, 'b');           
-    rc.querySelector('.nt').textContent = own ? tx('每穿过一个圈减 ' + BON[hk] + ' 秒。轻松、标准、难一起排，' + (hAll ? '三档都不加时' : DNAME[hk] + (hv ? '加 ' + hv + 'i18n_s' : '不加时')) + '，越少越靠前。今日和本周按北京时间零点重新开始。每人只留最好的一次。', 'Each ring passed takes ' + BON[hk] + ' s off. All three levels on one board, ' + (hAll ? 'no level adds time' : T(DNAME[hk]) + (hv ? ' adds ' + hv + ' s' : ' adds nothing')) + '; lowest wins. Today and This week restart at Beijing midnight. Only your best run counts.')
-      : tx('这座山的成绩不上榜，排行榜只算 Chréa。', 'Times on this mountain do not go on the board: only Chréa counts.');
+    rc.querySelector('.nt').textContent = own ? tx( 'Each ring passed takes ' + BON[hk] + ' s off. All three levels on one board, ' + (hAll ? 'no level adds time' : T(DNAME[hk]) + (hv ? ' adds ' + hv + ' s' : ' adds nothing')) + '; lowest wins. Today and This week restart at Beijing midnight. Only your best run counts.', 'Each ring passed takes ' + BON[hk] + ' s off. All three levels on one board, ' + (hAll ? 'no level adds time' : T(DNAME[hk]) + (hv ? ' adds ' + hv + ' s' : ' adds nothing')) + '; lowest wins. Today and This week restart at Beijing midnight. Only your best run counts.')
+      : tx( 'Times on this mountain do not go on the board: only Chréa counts.', 'Times on this mountain do not go on the board: only Chréa counts.');
     const me = rc.querySelector('.me'), ol = rc.querySelector('ol'); me.textContent = tx('i18n_loading', 'Loading…');
     const sig = RG.pbSig = (RG.pbSig || 0) + 1;
     Rank.top(bd, per, 100).then(r => {
       if (RG.pbSig !== sig || !rc.isConnected) return;
-      if (!r) { me.textContent = tx('排行榜暂时读不到', 'Board unavailable for now'); return; }
+      if (!r) { me.textContent = tx( 'Board unavailable for now', 'Board unavailable for now'); return; }
       if (r.err) { me.textContent = T(r.err); return; }
-      me.textContent = r.me ? tx('我 · 第 ' + r.me.rank + ' 名 · ' + r.me.t, 'Me · #' + r.me.rank + ' · ' + r.me.t) : tx('i18n_no_score_yet_ski_a_run_and_you_are_on_it', 'No time yet: one run puts you on it');
+      me.textContent = r.me ? tx( 'Me · #' + r.me.rank + ' · ' + r.me.t, 'Me · #' + r.me.rank + ' · ' + r.me.t) : tx('i18n_no_score_yet_ski_a_run_and_you_are_on_it', 'No time yet: one run puts you on it');
       const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
       ol.innerHTML = r.rows.length ? r.rows.map(it => '<li class="' + (it.rank <= 3 ? 'top' : '') + (r.me && +r.me.rank === it.rank ? ' mine' : '') + '"><b>' + it.rank + '</b><span>' + esc(it.name) + '</span><em>' + it.t + '</em></li>').join('')
-        : '<li class="none">' + (per === 'day' ? tx('今天还没有人上榜，第一个就是你', 'No one yet today: be the first') : tx('还没有人上榜', 'No one on the board yet')) + '</li>';
+        : '<li class="none">' + (per === 'day' ? tx('Today, no one is on the board yet. Be the first.', 'No one yet today: be the first') : tx('No one is on the board yet.', 'No one on the board yet')) + '</li>';
     });
   }
 
@@ -1141,17 +1140,17 @@ const Rings = (() => {
         if (RG.teSig !== sig) return;
         if (!r || r.err) { a.classList.remove('on'); return; }
         const inTop = r.me && r.rows.some(it => it.rank === +r.me.rank);
-        box.innerHTML = '<h5>' + tx('今日 · Chréa 速降线', 'Today · Chréa downhill') + '</h5><ol>'
-          + (r.rows.length ? r.rows.map(it => li(it.rank, it.name, it.t, inTop && it.rank === +r.me.rank)).join('') : '<li class="none">' + tx('今天还没有人上榜，第一个就是你', 'No one yet today: be the first') + '</li>')
-          + (r.me && !inTop ? li(r.me.rank, tx('我', 'Me'), r.me.t, true) : '') + '</ol><p class="mo">' + tx('看全部排行 ›', 'Full board ›') + '</p>';
+        box.innerHTML = '<h5>' + tx('Today · Chréa downhill', 'Today · Chréa downhill') + '</h5><ol>'
+          + (r.rows.length ? r.rows.map(it => li(it.rank, it.name, it.t, inTop && it.rank === +r.me.rank)).join('') : '<li class="none">' + tx('No one yet today: be the first', 'No one yet today: be the first') + '</li>')
+          + (r.me && !inTop ? li(r.me.rank, tx('Me', 'Me'), r.me.t, true) : '') + '</ol><p class="mo">' + tx('Full board ›', 'Full board ›') + '</p>';
         a.classList.add('on');
       });
       return;
     }
     const df = diffKey(), ids = mapLines(), bests = ids.map(id => [id, bestOf(id, df)]).filter(x => x[1] != null);
     if (!bests.length) { a.classList.remove('on'); return; }
-    box.innerHTML = '<h5>' + tx('我的最好 · ', 'My best · ') + esc(mapLabel()) + ' · ' + T(DNAME[df]) + '</h5><ol>'
-      + bests.map(([id, b]) => li('', T((PICK.find(p => p[0] === id) || [, id])[1]), fmt(b), false)).join('') + '</ol><p class="mo">' + tx('去挑战 ›', 'Challenge ›') + '</p>';
+    box.innerHTML = '<h5>' + tx('My best · ', 'My best · ') + esc(mapLabel()) + ' · ' + T(DNAME[df]) + '</h5><ol>'
+      + bests.map(([id, b]) => li('', T((PICK.find(p => p[0] === id) || [, id])[1]), fmt(b), false)).join('') + '</ol><p class="mo">' + tx('Challenge ›', 'Challenge ›') + '</p>';
     a.classList.add('on');
   }
   RG.teaseDraw = () => teaseDraw();          // (for tools/menu-review-shots.js)
@@ -1193,7 +1192,7 @@ const Rings = (() => {
     if (typeof document === 'undefined') return;
     if (chalOn()) { chalButton(); chalMenuButton(); }
     if (RG.cmb) { const sh = chalOn() && typeof UI !== 'undefined' && UI.state === 'run' && mapLines().length > 0; if (RG.cmb.hidden === sh) RG.cmb.hidden = !sh;
-      if (MB()) { const w = L.id ? '重来这条线' : 'i18n_challenge'; if (RG.cmb.dataset.zh !== w) lab(RG.cmb, w); } }
+      if (MB()) { const w = L.id ? 'Restart this line' : 'i18n_challenge'; if (RG.cmb.dataset.zh !== w) lab(RG.cmb, w); } }
     if (MB() && typeof UI !== 'undefined' && UI.state === 'title' && (!RG.teT || Date.now() - RG.teT > 60000 || RG.teMap !== (typeof Course !== 'undefined' ? Course.seed : 0) + diffKey())) { RG.teMap = (typeof Course !== 'undefined' ? Course.seed : 0) + diffKey(); teaseDraw(); }
     if (RG.pkOpen && !(typeof UI !== 'undefined' && UI.state === 'title' && !UI.open)) pickOpen(false);
   }

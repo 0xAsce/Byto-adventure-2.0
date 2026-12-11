@@ -10,9 +10,9 @@
  
 const Quality = (() => {
   const LEVELS = [
-    { name: '高', maxDpr: 2, maxPx: 3.4e6, floor: 0.75, shadow: 2048, blur: true, dust: 1, glitter: 1, far: 460, bloom: 6, grain: 1, wind: 1, shLv: 2, patch: 0, tsh: 0, tmip: 1 },
-    { name: '均衡', maxDpr: 1.25, maxPx: 1.2e6, floor: 0.75, shadow: 1536, blur: true, dust: 0.75, glitter: 0.7, far: 460, bloom: 6, grain: 0.75, wind: 1, shLv: 2, patch: 1, tsh: 0, tmip: 2 },
-    { name: '流畅', maxDpr: 1, maxPx: 0.7e6, floor: 0.6, shadow: 1024, blur: false, dust: 0.5, glitter: 0.45, far: 380, bloom: 5, grain: 0.5, wind: 0.5, shLv: 1, patch: 1, tsh: 1, tmip: 2 },
+    { name: 'High', maxDpr: 2, maxPx: 3.4e6, floor: 0.75, shadow: 2048, blur: true, dust: 1, glitter: 1, far: 460, bloom: 6, grain: 1, wind: 1, shLv: 2, patch: 0, tsh: 0, tmip: 1 },
+    { name: 'Balanced', maxDpr: 1.25, maxPx: 1.2e6, floor: 0.75, shadow: 1536, blur: true, dust: 0.75, glitter: 0.7, far: 460, bloom: 6, grain: 0.75, wind: 1, shLv: 2, patch: 1, tsh: 0, tmip: 2 },
+    { name: 'Smooth', maxDpr: 1, maxPx: 0.7e6, floor: 0.6, shadow: 1024, blur: false, dust: 0.5, glitter: 0.45, far: 380, bloom: 5, grain: 0.5, wind: 0.5, shLv: 1, patch: 1, tsh: 1, tmip: 2 },
   ];
   // (Variants 'qtier', 2026-11-19: a level used to change only pixels, and on a phone most of a frame does not scale with pixels: the
   // terrain's vertices, the shadow pass, the particles. b gives each level a say over those too: grain how many of the spray's grains are
@@ -26,7 +26,7 @@ const Quality = (() => {
   // Q.lite 0..2; Q.k(name) is the level's number for name times the light-load share
   const LITE = [1, 0.8, 0.62];
   const KP = 'cs.q.pick', KA = /*native{*/self.BYTO_ADVENTURE?.autoQualityKey || /*}native*/'cs.q.auto';
-  if (typeof Variants !== 'undefined') Variants.def('qtier', '画质档管到的', [['a', '只管像素'], ['b', '也管网格和粒子']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('qtier', 'Quality scaling', [['a', 'Pixels only'], ['b', 'Pixels, meshes and particles']], 'b');
   const Q = { LEVELS, pick: 'auto', tier: 0, guess: 0, gpu: '', why: '', L: LEVELS[0], subs: [], downs: 0, ups: 0, lite: 0 };
   const newer = () => typeof Variants === 'undefined' || Variants.val.qtier !== 'a';
   Q.k = name => (newer() ? LEVELS[Q.tier][name] : name in OLD ? OLD[name] : LEVELS[Q.tier][name]) * (newer() && name in LITEK ? LITE[Q.lite] : 1);
@@ -106,7 +106,7 @@ const Quality = (() => {
     const order = ['auto', 0, 1, 2];
     return Q.select(order[(order.indexOf(Q.pick) + 1) % order.length]);
   };
-  Q.label = () => (Q.pick === 'auto' ? 'i18n_quality_auto' : '画质 ' + LEVELS[Q.pick].name);
+  Q.label = () => (Q.pick === 'auto' ? 'i18n_quality_auto' : 'Quality: ' + LEVELS[Q.pick].name);
   Q.on = fn => { Q.subs.push(fn); };
   return Q;
 })();

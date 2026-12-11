@@ -278,7 +278,7 @@ const Fpv = (() => {
   // double-pole stroke, a hand thrown up by a bump) is kept: the hand's place off the shoulder, less its own slow average (mean, about a second).
   // out: m to the side of the lens; dn: m below it; fw: m ahead; keep: how much of the figure's own motion is kept; reach: the most from shoulder to fist (m).
   const CARRY = F.CARRY = { out: 0.30, dn: 0.50, fw: 0.26, keep: 0.85, mean: 1.1, reach: 0.52 };
-  if (typeof Variants !== 'undefined') Variants.def('fphand', '第一视角手位', [['a', 'i18n_original'], ['b', '手在面前']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('fphand', 'First-person hands', [['a', 'i18n_original'], ['b', 'Hands in front']], 'b');
   const LENSCUT = F.LENSCUT = [0.80, 1.00, 0, 0], YAWMAX = 0.6;
   const carryOn = () => typeof Variants === 'undefined' || Variants.val.fphand !== 'a';
   F.carryOn = carryOn;

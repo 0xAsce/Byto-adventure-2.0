@@ -5,15 +5,15 @@ const QS = new URLSearchParams(location.search);
 const DEV = !(self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.noDev) && (QS.has('dev') || /(?:^|\/)dev\/?$/.test(location.pathname) || !!(self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.dev));      // (BYTO_ADVENTURE.dev: a test file opened as it is, with no address to put ?dev in)
 
 // Start-up runs in stages with a breath between them, so the loading page can show where it has got to
-Variants.def('bootq', '开机顺序', [['a', '全部编好再开'], ['b', '先编第一眼要的']], 'b');
+Variants.def('bootq', 'Startup order', [['a', 'Compile everything first'], ['b', 'Compile visible elements first']], 'b');
 const BOOT_LATER = /^(city|neb|deer|fauna|gate|wind|shaft|fpv)/;
 // what the title page never shows or plays is made once it is up (Variants 'bootlz' b): the deer and the other animals (their meshes are
 // carved from distance fields, 0.7 s of an M3's time) and the sound (every voice synthesised, 0.6 s; it can only start from a tap anyway,
 // and a tap that comes first makes it there and then: Sound.ensure). Nothing on the title page changes; tests (?manual) still make all at boot
-Variants.def('par', '开机多线程', [['a', '只用一个线程'], ['b', '后台线程一起做']], 'b');
+Variants.def('par', 'Startup threading', [['a', 'Single thread'], ['b', 'Background workers']], 'b');
 // (inside a background thread: take on the page's versions, mountain and sun before the first job)
 Par.jobs.__init = st => { Object.assign(Variants.val, st.vars); Course.forceType = st.fT; Course.classic = st.cl; Course.setSeed(st.seed); Terrain.setSun(st.az); };
-Variants.def('bootlz', '开机后补', [['a', '开机时全做'], ['b', '标题出来后再做']], 'b');
+Variants.def('bootlz', 'Deferred startup work', [['a', 'Build everything at startup'], ['b', 'Build after the title appears']], 'b');
 App.bootT = [];           
 async function boot(stage) {
   const manual = QS.has('manual'), lazy = !manual && Variants.val.bootlz !== 'a';
@@ -46,7 +46,7 @@ async function boot(stage) {
   // what the last start worked out, if it was this same build, mountain, sun and set of versions (00e_cache.js): then no threads are needed
   const bkey = [Course.seed, Course.forceType, Course.classic, Sky.az, farW, cityW, JSON.stringify(Variants.val)].join('|');
   const hit = await BootCache.take(bkey, 250), got = App.bootGot = BootCache.on ? {} : null;
-  if (hit) { pre.noise = hit.noise; pre.snow = hit.snow; pre.far = hit.far; pre.skier = hit.skier; Terrain.cache = hit.terr; App.bootT.push(['缓存', Math.round(performance.now())]); }
+  if (hit) { pre.noise = hit.noise; pre.snow = hit.snow; pre.far = hit.far; pre.skier = hit.skier; Terrain.cache = hit.terr; App.bootT.push(['Cache', Math.round(performance.now())]); }
   if (DEV) console.log('bootcache', BootCache.on ? (hit ? 'hit' : BootCache.late ? 'late' : 'miss') : 'off', BootCache.ms + 'ms');
   Terrain.grab = !!got;
   if (!hit && Variants.val.par !== 'a' && (!manual || QS.has('par'))) {          // (tests: ?manual&par to use them too)
@@ -151,17 +151,17 @@ async function saveBoot() {
   const got = App.bootGot; App.bootGot = null;
   if (!got || got.full || !got.noise || !got.snow || !got.far || !got.terr) return;
   delete got.full; const ok = await BootCache.save(got);
-  App.bootT.push(['后补:缓存' + (ok ? '' : '(未存)'), Math.round(performance.now())]);
+  App.bootT.push(['Deferred: cache' + (ok ? '' : ' (not saved)'), Math.round(performance.now())]);
 }
 function makeDeer(gfx) { const t0 = performance.now(); Deer.init(gfx); if (DEV) console.log('deer', Math.round(performance.now() - t0) + 'ms', Deer.mesh.nv + ' verts'); }
 // the work held back from the start-up, done one piece at a time once the title page is up, each in a task of its own between frames
 async function bootLate(gfx) {
   const idle = () => new Promise(r => setTimeout(() => requestAnimationFrame(() => setTimeout(r, 0)), 60));
   try {
-    await idle(); Sound.ensure(); App.bootT.push(['后补:声音', Math.round(performance.now())]);
+    await idle(); Sound.ensure(); App.bootT.push(['Deferred: sound', Math.round(performance.now())]);
     await idle(); makeDeer(gfx);
     for (const p of Deer.pipes) { if (gfx.finishPipelineAsync) await gfx.finishPipelineAsync(p); else gfx.finishPipeline(p); }
-    App.bootT.push(['后补:动物', Math.round(performance.now())]);
+    App.bootT.push(['Deferred: wildlife', Math.round(performance.now())]);
     await idle(); App.fpvOK = true;          // (the first-person body: built by its own first tick, 07d_fpv.js)
     Par.stop();
     await idle(); await saveBoot();
@@ -253,7 +253,7 @@ function fit() {
 // and it goes back up when there is room again. If even that is not enough, the Quality level steps down (00c_quality.js; only while it is
  
 const Gov = { on: QS.get('gov') !== '0' && !QS.get('w'), probe: null, fixed: false, acc: 0, /*native{*/work: 0, /*}native*/n: 0, slow: 0, fast: 0, last: 0, downs: 0, t0: 0, calm: 0, js: 0, ownT: 0, ownN: 0, own: 0 };
-Variants.def('govjs', '自动清晰度', [['a', '看平均帧时间'], ['b', '不算脚本卡的帧']], 'b');
+Variants.def('govjs', 'Automatic quality', [['a', 'Use average frame time'], ['b', 'Ignore script stalls']], 'b');
 function govern(now, raw) {
   const js = Gov.js; Gov.js = App.stepS || 0;                             // (the step before this one: what this frame waited on)
   if (!Gov.on || raw > 1) return;                                         // (a tab coming back to the front is not a slow frame)
@@ -362,7 +362,7 @@ const seedInHash = () => { if (!DEV) return 0; const h = location.hash || ''; if
 App.today = () => Math.floor((Date.now() + 8 * 3600e3) / 86400e3);
 App.dailySeed = (d = App.today()) => { let h = Math.imul(d ^ 0x2c1b3c6d, 0x297a2d39); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return 100000 + (h >>> 0) % 900000; };
 App.isDaily = () => Course.seed === App.dailySeed();
-App.dayLabel = (d = App.today(), en = false) => { const t = new Date(d * 86400e3), m = t.getUTCMonth(), n = t.getUTCDate(); return en ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + ' ' + n : I18N.ar() ? n + ' ' + ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][m] : (m + 1) + '月' + n + '日'; };
+App.dayLabel = (d = App.today(), en = false) => { const t = new Date(d * 86400e3), m = t.getUTCMonth(), n = t.getUTCDate(); return en || I18N.en() ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + ' ' + n : n + ' ' + ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][m]; };
 App.randomSeed = () => { let n; do n = 100000 + Math.floor(Math.random() * 900000); while (n === Course.seed || n === App.dailySeed()); return n; };      // six figures: easy to read out
 // Setting the skier down where no terrain has been made yet (another mountain, or far off on this one) is about a second of work for the
 // terrain. It is done a slice a frame behind the dark veil the game opened from: the picture on screen is held while the veil closes,

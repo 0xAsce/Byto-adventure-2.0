@@ -22,7 +22,7 @@
       settings.advancedMenu = !!UI.dev;
       const t = (zh, en) => settings.english ? en : zh;
       settings.help = [
-        { title: t('左摇杆','Left stick'), detail: t('转向和调整重心','Steer and shift weight') },
+        { title: t('Left stick','Left stick'), detail: t('Steer and shift weight','Steer and shift weight') },
         { title: 'A · RT', detail: I18N.t('i18n_hold_a_to_charge_release_to_jump_rt_to_tuc') },
         { title: 'Y · Menu', detail: I18N.t('i18n_y_to_recenter_menu_to_leave') }
       ];

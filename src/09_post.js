@@ -25,11 +25,11 @@ const Post = (() => {
   // smaller crumb, a wider soft edge (it is far out of focus) and half as dense: a smudge of white rather than a thing on the picture.
   // [size, how much it covers, softness]
   P.lsnowV = { a: [1, 1, 0], b: [0.62, 0.55, 1] };
-  if (typeof Variants !== 'undefined') Variants.def('lsnow', '└ 镜头雪团', [['a', 'i18n_original'], ['b', '小而淡']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('lsnow', 'Lens snow clumps', [['a', 'i18n_original'], ['b', 'Small and faint']], 'b');
   // the cool white balance (composite below) is right by day and by night, but with the sun on the horizon it pushed the orange and gold of the
   // sky toward yellow-green, and the far ranges and the city went olive (photographs of a sunrise over a sea of cloud: orange, yellow, pale
   // blue, no green). b: neutral while the sun is low, cool again once it is up or well down. How much of the cool balance: 0..1
-  if (typeof Variants !== 'undefined') Variants.def('wbal', '日落白平衡', [['a', 'i18n_original'], ['b', '日落回中性']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('wbal', 'Sunset white balance', [['a', 'i18n_original'], ['b', 'Neutral sunset']], 'b');
   P.wbK = function () {
     if (typeof Variants === 'undefined' || Variants.val.wbal === 'a' || typeof Sky === 'undefined') return 1;
     return Math.max(Sky.milk || 0, Sky.night || 0);
@@ -209,7 +209,7 @@ fn frag(v: VOut) -> FOut { var o: FOut;
   };
   // the sun's visibility starts afresh with the next frame instead of easing from the last one drawn (a test that skips frames calls it)
   P.visCut = function () { visInit = false; };
-  if (typeof Variants !== 'undefined') Variants.def('mbtap', '模糊采样', [['a', '固定 9 到 16 次'], ['b', '按拖影长度']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('mbtap', 'Blur samples', [['a', 'Fixed 9 to 16'], ['b', 'Match trail length']], 'b');
   // draws the streaked scene into the pass that is open. `dt`: the time the last frame took
   P.motionBlur = function (sceneTex, depthTex, dt) {
     for (let i = 0; i < 6; i++) { const q = P.others[i]; if (q) { O[i][0] = q.c[0]; O[i][1] = q.c[1]; O[i][2] = q.c[2]; O[i][3] = q.r; Mv[i][0] = q.m[0]; Mv[i][1] = q.m[1]; Mv[i][2] = q.m[2]; } else O[i][3] = 0; }

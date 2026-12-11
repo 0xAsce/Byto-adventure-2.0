@@ -23,22 +23,20 @@
 // button on the bar copies one). ?mp=ws://host:port/ski points the page at another relay (tests).
 const Net = self.Net = (() => {
   const N = { on: false, ws: null, id: 0, room: null, seed: 0, peers: new Map(), state: 'off', sEnd: 0, loops: 0 };
-  const tx = (zh, en) => (typeof I18N !== 'undefined' && I18N.en() ? en : zh);
+  const tx = (zh, en) => en;
   const PL = self.BYTO_ADVENTURE || {};
   const URL0 = QS.get('mp') || PL.mp || '';
   const HZ = 12, DELAY = 0.12, LOOP_SEGS = 6, R_BODY = 0.48, VERSION = 1;
   // names: small animals of the snow line; jacket colours: linear RGB, none of them the player's own orange
-  const NAMES = ['雪狐', '松鸦', '岩羊', 'i18n_snow_hare', '雷鸟', '旱獭', '雪豹', '雪鸮', '星鸦', '麝鹿', '狍子', '貂熊', '鼠兔', '白鼬', '雪鹑', '岩鹨'];
-  const NAMES_EN = ['Fox', 'Jay', 'Ibex', 'Hare', 'Grouse', 'Marmot', 'Leopard', 'Owl', 'Nutcracker', 'Musk deer', 'Roe', 'Wolverine', 'Pika', 'Stoat', 'Snowcock', 'Accentor'];
   const COLS = [[0.62, 0.02, 0.03], [0.0, 0.32, 0.30], [0.85, 0.62, 0.02], [0.02, 0.12, 0.55], [0.30, 0.06, 0.48], [0.10, 0.42, 0.06], [0.80, 0.18, 0.38], [0.75, 0.78, 0.80],
     [0.02, 0.40, 0.70], [0.55, 0.30, 0.10], [0.45, 0.62, 0.05], [0.04, 0.04, 0.05], [0.90, 0.40, 0.55], [0.30, 0.55, 0.60], [0.60, 0.50, 0.30], [0.20, 0.20, 0.45]];
   const CSS = c => 'rgb(' + c.map(v => Math.round(255 * Math.pow(Math.min(1, v), 1 / 2.2))).join(',') + ')';
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   // (owner 2026-11-24 19:07 UTC: a player names themselves the first time, or takes a name drawn for them; the names drawn are people's
   // nicknames, Chinese and English mixed, the same kind the robots of tools/mp-bots.js have, so nobody can tell a robot by its name)
-  const NICK = ['小林', 'Amy', '雪地里的猫', 'Leo', '阿飞', 'Mia', '老王滑雪', 'Sam', '一颗橙子', 'Nina', '北风', 'Jack', '小雪球', 'Emma', '大熊', 'Tom',
-    '周五下班就去滑', 'Ivy', '松果', 'Max', '阿琳', 'Zoe', '慢慢滑', 'Ben', '月亮湾', 'Lily', '飞鱼', 'Eric', '布丁', 'Ruby', '小满', 'Alex', '阿雪', 'Coco',
-    '山顶见', 'Ryan', '白茶', 'Ella', '风筝', 'Daniel', '豆豆', 'Grace', '雪糕', 'Kai', '初雪', 'Luna', '老张', 'Owen', '小周', 'Chloe', '粉雪一号', 'Jay'];
+  const NICK = ['Sami', 'Noor', 'Lina', 'Leo', 'Amine', 'Mia', 'Yasmine', 'Sam', 'Nadia', 'Nina', 'Rayan', 'Jack', 'Loulou', 'Emma', 'Karim', 'Tom',
+    'Nour', 'Ivy', 'Meriem', 'Max', 'Aya', 'Zoe', 'Yacine', 'Ben', 'Luna', 'Lily', 'Ines', 'Eric', 'Maya', 'Ruby', 'Mounir', 'Alex', 'Nassim', 'Coco',
+    'SeeYouAtTheTop', 'Ryan', 'Salma', 'Ella', 'Amir', 'Daniel', 'Adam', 'Grace', 'Sofia', 'Kai', 'Laila', 'Luna', 'Omar', 'Owen', 'Chloe', 'Jay'];
   const drawNick = () => NICK[Math.floor(Math.random() * NICK.length)];
   // who I am: a name and a colour, kept on this device (me.name: theirs or drawn; me.set: they have seen and kept it)
   let me = null; try { me = JSON.parse(store.get('cs.mp.me') || 'null'); } catch (e) { }
@@ -174,7 +172,7 @@ const Net = self.Net = (() => {
     const S = Game.s, p = S.p; P.bumpT = App.t; const k = Math.max(0.35, Math.min(1.8, cv / 4)), mid = [p[0] - nx * R_BODY, p[1] + 0.2, p[2] - nz * R_BODY];
     if (typeof Spray !== 'undefined') { if (Spray.slap) Spray.slap(App.t, mid, S.v, S.n, k); if (Spray.sift) Spray.sift(App.t, [mid[0], mid[1] + 0.9, mid[2]], S.v, 0.6 * k); }
     if (typeof Sound !== 'undefined' && Sound.event) Sound.event({ type: 'land', v: 1.2 + 1.5 * k, airT: 0.1 });
-    Game.shake = Math.max(Game.shake || 0, 0.02 * k); N.bumps = (N.bumps || 0) + 1; say(tx('噗！撞到了 ', 'Bump! ') + P.name, 1.4);
+    Game.shake = Math.max(Game.shake || 0, 0.02 * k); N.bumps = (N.bumps || 0) + 1; say(tx( 'Bump! ', 'Bump! ') + P.name, 1.4);
   }
   // the other one bumped into me (they say so): my half, pushed the other way along the same line, unless I have just had this bump myself
   function bumpedBy(m) {
@@ -216,7 +214,7 @@ const Net = self.Net = (() => {
     const lap = Course.lapOf(-Game.s.p[2]);
     if (lap > lapSeen && Game.mode === 'run') {
       const t0 = N.runT0 ? performance.now() - N.runT0 : 0; N.runT0 = performance.now(); N.loops = lap;
-      say(tx('第 ' + (lap + 1) + ' 圈', 'Lap ' + (lap + 1)) + (t0 > 5000 ? tx(' · 上一圈 ', ' · last lap ') + fmt(t0 / 1000) : ''), 3);
+      say(tx( 'Lap ' + (lap + 1), 'Lap ' + (lap + 1)) + (t0 > 5000 ? tx( ' · last lap ', ' · last lap ') + fmt(t0 / 1000) : ''), 3);
     }
     lapSeen = lap;
   }
@@ -241,7 +239,7 @@ const Net = self.Net = (() => {
         for (const id of [...N.peers.keys()]) drop(id); for (const q of m.peers || []) peer(q.id, q.name, q.col, q.b);
         if (Course.seed !== m.seed) { Course.wantLoop = LOOP; App.newMountain(m.seed); } else loopOn(true);
         N.sEnd = Course.loop ? Course.loop.B : 0; hud(); if (N.onHi) { const f = N.onHi; N.onHi = null; f(); }
-      } else if (m.t === 'join') { peer(m.id, m.name, m.col, m.b); hud(); say(m.name + tx(' 来了', ' joined'), 2); }
+      } else if (m.t === 'join') { peer(m.id, m.name, m.col, m.b); hud(); say(m.name + tx( ' joined', ' joined'), 2); }
       else if (m.t === 'bye') drop(m.id);
       else if (m.t === 'bump') bumpedBy(m);
       else if (m.t === 'go') goWith(m);
@@ -249,7 +247,7 @@ const Net = self.Net = (() => {
     };
     ws.onclose = () => {
       if (N.ws !== ws) return; N.ws = null; for (const id of [...N.peers.keys()]) drop(id);
-      if (N.on && N.want && N.fresh) { N.on = false; N.want = null; N.onHi = null; N.state = 'off'; hud(); say(tx('连不上一起滑的服务器，等一会儿再试', 'Can\'t reach the Together server, try again in a bit'), 4); return; }
+      if (N.on && N.want && N.fresh) { N.on = false; N.want = null; N.onHi = null; N.state = 'off'; hud(); say(tx( 'Can\'t reach the Together server, try again in a bit', 'Can\'t reach the Together server, try again in a bit'), 4); return; }
       if (N.on && N.want) { N.state = 'retry'; N.retry = (N.retry || 0) + 1; setTimeout(() => { if (N.on && !N.ws) connect(N.want); }, Math.min(15000, 1000 * Math.pow(2, N.retry))); }
       else N.state = 'off';
       hud();
@@ -257,7 +255,7 @@ const Net = self.Net = (() => {
   }
    
   N.enter = function (room) {
-    if (!URL0) { say(tx('多人游戏尚未配置服务器', 'Multiplayer is not configured'), 4); return; }
+    if (!URL0) { say(tx( 'Multiplayer is not configured', 'Multiplayer is not configured'), 4); return; }
     if (!me.set && !N.isBot) { nick(() => N.enter(room)); return; }
     room = room || 'pub'; if (!N.on || N.state !== 'on') N.fresh = true; N.on = true;
      
@@ -272,7 +270,7 @@ const Net = self.Net = (() => {
     // a newcomer where people already are. A private room left the player alone with nobody to find (owner 2026-11-24 19:06 UTC))
     const link = location.origin + location.pathname + location.search;
     try { navigator.clipboard.writeText(link).catch(() => { }); } catch (e) { }
-    say(tx('链接已复制，发给朋友，打开后点「一起滑」就能在山上碰到你：', 'Link copied. Friends who open it and press Ski together meet you here: ') + link, 6);
+    say(tx( 'Link copied. Friends who open it and press Ski together meet you here: ', 'Link copied. Friends who open it and press Ski together meet you here: ') + link, 6);
     return link;
   };
   function roomInHash() { const m = /(?:^#|&)ski=([\w-]{3,16})/.exec(location.hash || ''); return m ? m[1] : null; }
@@ -327,14 +325,14 @@ const Net = self.Net = (() => {
     host.appendChild(nk);
     who = document.createElement('div'); who.id = 'mpwho';
     who.innerHTML = '<div class="p"><div class="h"><b></b><button type="button" class="x">✕</button></div><div class="l"></div></div>';
-    host.appendChild(who); who.querySelector('b').textContent = tx('找谁？', 'Find who?');
+    host.appendChild(who); who.querySelector('b').textContent = tx('Find who?', 'Find who?');
     who.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button');
       if (e.target === who || (b && b.classList.contains('x'))) { whoClose(); return; }
       if (b && b.dataset.id != null && !b.disabled) { const id = +b.dataset.id; whoClose(); N.find(id); } });
     for (const ev of ['keydown', 'keyup', 'pointerdown', 'touchstart', 'mousedown']) who.addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.code === 'Escape') whoClose(); });
-    nk.querySelector('b').textContent = tx('你在山上的名字', 'Your name on the mountain');
-    nk.querySelector('.re').textContent = tx('换一个', 'Another');
-    nk.querySelector('.go').textContent = tx('就叫这个', 'Use this');
+    nk.querySelector('b').textContent = tx('Your name on the mountain', 'Your name on the mountain');
+    nk.querySelector('.re').textContent = tx('Another', 'Another');
+    nk.querySelector('.go').textContent = tx('Use this', 'Use this');
     nk.querySelector('.re').addEventListener('click', e => { e.stopPropagation(); nk.querySelector('input').value = drawNick(); });
     nk.querySelector('form').addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); nickClose(true); });
     nk.addEventListener('click', e => { e.stopPropagation(); if (e.target === nk) nickClose(false); });
@@ -404,14 +402,14 @@ const Net = self.Net = (() => {
   }
   function hud() {
     if (!bar) return; bar.classList.toggle('on', N.on);
-    const n = N.peers.size + 1, w = { connecting: tx('正在连接…', 'Connecting…'), retry: tx('断开了，正在重连…', 'Reconnecting…'), full: tx('房间满了', 'Room is full'), error: tx('连不上服务器', 'Can\'t reach the server') }[N.state];
+    const n = N.peers.size + 1, w = { connecting: tx('Connecting…', 'Connecting…'), retry: tx('Reconnecting…', 'Reconnecting…'), full: tx('Room is full', 'Room is full'), error: tx('Can\'t reach the server', 'Can\'t reach the server') }[N.state];
     const cmp = bar.classList.contains('cmp');
-    bar.querySelector('#mpn').innerHTML = '<i style="background:' + CSS(COLS[me.c]) + '"></i>' + (w || (cmp ? tx(n + ' 人', n + ' here') : (N.room && N.room !== 'pub' ? tx('朋友房间 ', 'Friends ') + N.room + ' · ' : tx('一起滑 · ', 'Together · ')) + tx('山上 ' + n + ' 人', n + ' on the mountain')));
-    bar.querySelector('#mpfind').textContent = cmp ? tx('找人', 'Find') : tx('找人', 'Find someone'); bar.querySelector('#mpfind').hidden = !N.peers.size; bar.querySelector('#mpinv').textContent = cmp ? tx('邀请', 'Invite') : tx('邀请朋友', 'Invite'); const tg = bar.querySelector('#mptag'); tg.textContent = cmp ? tx('名字', 'Names') : N.tagsOn ? tx('名字 开', 'Names on') : tx('名字 关', 'Names off'); tg.setAttribute('aria-pressed', N.tagsOn ? 'true' : 'false'); tg.classList.toggle('off', !N.tagsOn); bar.querySelector('#mpout').textContent = tx('离开', 'Leave');
-    const lbl = N.on ? tx('离开一起滑', 'Leave Together') : tx('一起滑', 'Together');
-    const b = document.getElementById('mpgo'); if (b) { const t = [...b.childNodes].reverse().find(x => x.nodeType === 3); if (t) t.textContent = N.on ? tx('离开', 'Leave') : lbl; }
+    bar.querySelector('#mpn').innerHTML = '<i style="background:' + CSS(COLS[me.c]) + '"></i>' + (w || (cmp ? tx(n + ' here', n + ' here') : (N.room && N.room !== 'pub' ? tx('Friends ', 'Friends ') + N.room + ' · ' : tx('Together · ', 'Together · ')) + tx(n + ' on the mountain', n + ' on the mountain')));
+    bar.querySelector('#mpfind').textContent = cmp ? tx('Find', 'Find') : tx('Find someone', 'Find someone'); bar.querySelector('#mpfind').hidden = !N.peers.size; bar.querySelector('#mpinv').textContent = cmp ? tx('Invite', 'Invite') : tx('Invite friends', 'Invite'); const tg = bar.querySelector('#mptag'); tg.textContent = cmp ? tx('Names', 'Names') : N.tagsOn ? tx('Names on', 'Names on') : tx('Names off', 'Names off'); tg.setAttribute('aria-pressed', N.tagsOn ? 'true' : 'false'); tg.classList.toggle('off', !N.tagsOn); bar.querySelector('#mpout').textContent = tx('Leave', 'Leave');
+    const lbl = N.on ? tx('Leave Together', 'Leave Together') : tx('Together', 'Together');
+    const b = document.getElementById('mpgo'); if (b) { const t = [...b.childNodes].reverse().find(x => x.nodeType === 3); if (t) t.textContent = N.on ? tx('Leave', 'Leave') : lbl; }
     const m = document.getElementById('m-mp'); if (m) m.textContent = lbl;
-    const o = document.getElementById('o-name'); if (o) o.textContent = tx('名字 · ', 'Name · ') + N.name();
+    const o = document.getElementById('o-name'); if (o) o.textContent = tx('Name · ', 'Name · ') + N.name();
   }
   function say(t, sec) { if (!sayEl) return; sayEl.textContent = t; sayEl.classList.add('on'); sayT = performance.now() + sec * 1000; }
 
@@ -438,7 +436,7 @@ const Net = self.Net = (() => {
         // (kept out of the corners, where the speed, the drop and the buttons are: a pin lay over the speed at the bottom left)
         if (_v[3] <= 0.01) { nx = _v[0] >= 0 ? 0.4 : -0.4; ny = -0.72; }
         const k = Math.max(Math.abs(nx) / 0.7, Math.abs(ny) / 0.72, 1); nx /= k; ny /= k;
-        txt = P.name + ' · ' + (dist < 1000 ? Math.round(dist) + tx(' 米', ' m') : (dist / 1000).toFixed(1) + tx(' 公里', ' km'));
+        txt = P.name + ' · ' + (dist < 1000 ? Math.round(dist) + tx(' m', ' m') : (dist / 1000).toFixed(1) + tx(' km', ' km'));
       }
       const sx = L + (0.5 + 0.5 * nx) * W, sy = T + (0.5 - 0.5 * ny) * H;
       show.push({ P, sx, sy, txt, dist, onScreen });
@@ -464,7 +462,7 @@ const Net = self.Net = (() => {
     for (const P of N.peers.values()) {
       const sh = P.show, ok = !!(sh && !sh.stale && sh.run);
       const d = ok ? Math.hypot(sh.p[0] - me0[0], sh.p[2] - me0[2]) : Infinity, ah = ok && -sh.p[2] > -me0[2];
-      rows.push({ P, ok, d, t: !sh || sh.stale ? tx('看不到', 'out of sight') : !sh.run ? tx('还在山顶', 'still at the top') : d < 30 ? tx('就在旁边', 'right here') : (ah ? tx('前面 ', 'ahead ') : tx('后面 ', 'behind ')) + (d < 1000 ? Math.round(d) + tx(' 米', ' m') : (d / 1000).toFixed(1) + tx(' 公里', ' km')) });
+      rows.push({ P, ok, d, t: !sh || sh.stale ? tx('out of sight', 'out of sight') : !sh.run ? tx('still at the top', 'still at the top') : d < 30 ? tx('right here', 'right here') : (ah ? tx('ahead ', 'ahead ') : tx('behind ', 'behind ')) + (d < 1000 ? Math.round(d) + tx(' m', ' m') : (d / 1000).toFixed(1) + tx(' km', ' km')) });
     }
     // (refreshed while open: the rows stay the same nodes, only their words change, so a finger already on one is not lost under it)
     const have = [...l.querySelectorAll('button')];
@@ -474,13 +472,13 @@ const Net = self.Net = (() => {
     }
     rows.sort((a, b) => a.d - b.d);
     l.innerHTML = '';
-    if (!rows.length) { const e = document.createElement('em'); e.textContent = tx('这里暂时只有你一个人', 'Nobody else is here right now'); l.appendChild(e); }
+    if (!rows.length) { const e = document.createElement('em'); e.textContent = tx('Nobody else is here right now', 'Nobody else is here right now'); l.appendChild(e); }
     for (const r of rows) { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = r.P.id; b.disabled = !r.ok;
       b.innerHTML = '<i></i><span></span><em></em>'; b.querySelector('i').style.background = CSS(COLS[r.P.col] || COLS[0]); b.querySelector('span').textContent = r.P.name; b.querySelector('em').textContent = r.t; l.appendChild(b); }
   }
   N.pick = function () {
     ui(); if (!who) return;
-    if (Game.mode !== 'run') { say(tx('先出发，再找人', 'Push off first, then find someone'), 2.5); return; }
+    if (Game.mode !== 'run') { say(tx('Push off first, then find someone', 'Push off first, then find someone'), 2.5); return; }
     whoRows(true); who.classList.add('on'); clearInterval(whoT); whoT = setInterval(() => { if (who.classList.contains('on')) whoRows(); }, 700);
     if (typeof UI !== 'undefined' && UI.layer) UI.layer('mpwho', true, () => whoClose());
   };
@@ -488,15 +486,15 @@ const Net = self.Net = (() => {
   N.find = function (id) {
     const live = [...N.peers.values()].filter(P => P.show && !P.show.stale && P.show.run);
     if (App.swapping) return false;
-    if (Game.mode !== 'run') { say(tx('先出发，再找人', 'Push off first, then find someone'), 2.5); return false; }
-    if (!live.length) { say(N.peers.size ? tx('别人还在山顶，等他们出发', 'The others are still at the top') : tx('这里暂时只有你一个人', 'Nobody else is here right now'), 2.5); return false; }
+    if (Game.mode !== 'run') { say(tx('Push off first, then find someone', 'Push off first, then find someone'), 2.5); return false; }
+    if (!live.length) { say(N.peers.size ? tx('The others are still at the top', 'The others are still at the top') : tx('Nobody else is here right now', 'Nobody else is here right now'), 2.5); return false; }
     const P = id != null ? N.peers.get(id) || live[0] : live[findK++ % live.length];
     const veil = document.getElementById('veil'); if (veil) veil.classList.add('snow');
     // run started again from a stand after the veil, a second or two later — by then they were 100-150 m down and going away. Now the
     // place is taken at the moment the veil lifts, from where they are then, and the run goes on at their speed (set again once it is on))
     App.swap(() => behind(P, false));
     N.findGo = { P, t: performance.now() };
-    say(tx('来到 ', 'Behind ') + P.name + tx(' 身后', ''), 2.5);
+    say(tx('Behind ', 'Behind ') + P.name, 2.5);
     setTimeout(() => { if (veil) veil.classList.remove('snow'); }, 2200);
     return true;
   };

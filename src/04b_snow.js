@@ -13,11 +13,11 @@
 const SnowLook = (() => {
   const S = { N: 16, DZ: 50, BACK: 100 };
   const VS = typeof Variants !== 'undefined' ? Variants : null;
-  const PARTS = [['snr2', '└ 闪光不闪烁'], ['snr4', '└ 雪痕边埂'], ['snr6', '└ 压雪纹']];
-  if (VS) { VS.def('snowr', '雪面渲染', [['a', '原来的'], ['b', 'i18n_new_2']], 'b'); for (const [n, l] of PARTS) VS.def(n, l, [['on', 'i18n_on'], ['off', 'i18n_off']], 'on'); }
+  const PARTS = [['snr2', '└ Stable sparkle'], ['snr4', '└ Snow berms'], ['snr6', '└ Grooming lines']];
+  if (VS) { VS.def('snowr', 'Snow rendering', [['a', 'Original'], ['b', 'i18n_new_2']], 'b'); for (const [n, l] of PARTS) VS.def(n, l, [['on', 'i18n_on'], ['off', 'i18n_off']], 'on'); }
   // the glints on the snow (snr2): a, as delivered (4-10 px flecks with a rainbow tint, out to 220 m: at speed the shutter drew them into
   // dashes); b, as photographs show them: pinpoints, close by only, nearly white, going over into a smooth sheen toward the sun further off
-  if (VS) VS.def('glint', '└ 雪面闪点', [['a', 'i18n_original'], ['b', '收细']], 'b');
+  if (VS) VS.def('glint', '└ Snow sparkle', [['a', 'i18n_original'], ['b', 'Subtle']], 'b');
   S.b = () => !!VS && VS.val.snowr === 'b';
   S.on = n => S.b() && VS.val[n] !== 'off';
   // the uniforms the terrain takes: sf.x = fine glints (Variants 'glint' b), sf.y = soft glints; sg = (groomed run, tracks, -, quality level); sn = (z of the table's first row,
