@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- immersive mode in a headset (WebXR; first target: Safari on Apple Vision Pro)
-// Only where the browser says it can open an immersive session does any of this show: the title page then has a 沉浸模式 button, and the
+ 
 // page is drawn with WebGL2 from the start (99_main.js), because WebXR hands its framebuffer to WebGL alone. A computer or a phone never
 // sees it and draws exactly as before.
 //
@@ -31,7 +31,7 @@ const XR = (() => {
     scale: clamp(+qs.get('xrscale') || 0.62, 0.25, 1.5), minScale: 0.32, maxScale: clamp(+qs.get('xrscale') || 0.8, 0.25, 1.5),
     maxPx: 2.2e6, fbScale: clamp(+qs.get('xrfb') || 1, 0.3, 1.5), vignette: qs.get('xrvig') !== '0',
     yaw: null, yawRate: 1.4, turn: 0, vig: 0, steer: 0, fa: 0, tx: 1, ty: 1, recenter: true, hidden: false,
-    bodyControls: true/*native{*/ && !self.COLD_SMOKE?.spatial/*}native*/,
+    bodyControls: true/*native{*/ && !self.BYTO_ADVENTURE?.spatial/*}native*/,
     refPos: [0, 0, 0], refYaw: 0, rig: [0, 0, 0], stats: { frames: 0, avg: 0 },
   };
   let pPanel = null, pVig = null, pPresent = null, eyeTex = null, eyeT = null, panelTex = null, panelCv = null, panelKey = '', panelT = 0, saved = null;
@@ -76,7 +76,7 @@ const XR = (() => {
   // ---- in and out
   X.enter = async function () {
     if (X.active || X.starting || !X.ok) return;
-    /*native{*/if (self.COLD_SMOKE?.openSpace) { Sound.unlock(); self.COLD_SMOKE.openSpace(); return; }
+    /*native{*/if (self.BYTO_ADVENTURE?.openSpace) { Sound.unlock(); self.BYTO_ADVENTURE.openSpace(); return; }
     /*}native*/const gfx = App.gfx;
     // (drawn with WebGPU after all, the start-up question having been too slow to answer: start again on WebGL2; the player taps again)
     if (!gfx || gfx.caps.backend !== 'webgl2') { const u = new URL(location.href); u.searchParams.set('backend', 'webgl2'); location.replace(u.href); return; }
@@ -110,7 +110,7 @@ const XR = (() => {
     saved = { L: Quality.L, view: Game.view, fringe: Post.fringe };
     Quality.L = Object.assign({}, Quality.L, LEVEL);
     Render.motionBlur = false; Render.setShadowRes(LEVEL.shadow); Trees.far = LEVEL.far; Post.bloomLevels = LEVEL.bloom;
-    /*native{*/if (!self.COLD_SMOKE?.spatial) /*}native*/Game.setView('fp', true);
+    /*native{*/if (!self.BYTO_ADVENTURE?.spatial) /*}native*/Game.setView('fp', true);
     if (!pPresent) build(gfx);
     App.camHook = camHook; App.renderHook = render;
     Input.xr = { steer: 0, fa: 0 };
@@ -124,7 +124,7 @@ const XR = (() => {
     if (App.gfx) App.gfx.screen = null;
     if (saved) {
       Quality.L = saved.L; Post.fringe = saved.fringe;
-      /*native{*/if (!self.COLD_SMOKE?.spatial) /*}native*/Game.setView(saved.view || 'fp', true);
+      /*native{*/if (!self.BYTO_ADVENTURE?.spatial) /*}native*/Game.setView(saved.view || 'fp', true);
       saved = null;
     }
     Render.W = 0; App.applyQuality();                                   // (the window's own size, shadow map and bloom again)
@@ -134,13 +134,13 @@ const XR = (() => {
   // ---- the pipelines of this file: the finished eye handed to the headset, the panel of words in the air, the darkening at the edges
   function build(gfx) {
     const base = { buffers: [], varyings: { uv: 'vec2f' }, depth: false, depthTest: false, cull: 'none', colorFormat: /*native{*/gfx.beginStereoEye ? 'canvas' : /*}native*/'rgba8' };
-    pPresent = gfx.pipeline(Object.assign({}, base, { name: 'xrPresent', colorFormat: 'rgba8', uniforms: { p: 'vec4f' }, textures: { tA: '2d' }, vs: VS_FULLSCREEN, fs: /*native{*/self.COLD_SMOKE?.spatialPresentFragment || /*}native*/`
+    pPresent = gfx.pipeline(Object.assign({}, base, { name: 'xrPresent', colorFormat: 'rgba8', uniforms: { p: 'vec4f' }, textures: { tA: '2d' }, vs: VS_FULLSCREEN, fs: /*native{*/self.BYTO_ADVENTURE?.spatialPresentFragment || /*}native*/`
 fn frag(v: VOut) -> FOut { var o: FOut; let uv: vec2f = mix(M.p.xy, M.p.zw, v.uv); o.color = vec4f(texLod(tA, uv, 0.0).rgb, 1.0); return o; }` }));
     // (p: strength, the centred lens's half widths as tangents (x, y), and where the darkening begins, as a tangent off the axis)
     pVig = gfx.pipeline(Object.assign({}, base, { name: 'xrVignette', blend: 'alpha', uniforms: { p: 'vec4f' }, vs: VS_FULLSCREEN, fs: `
 fn frag(v: VOut) -> FOut { var o: FOut; let q: vec2f = (v.uv - vec2f(0.5)) * 2.0 * M.p.yz + vec2f(U.eyeCenter.x, -U.eyeCenter.y); let r: f32 = length(q);
   o.color = vec4f(0.0, 0.0, 0.0, M.p.x * smoothstep(M.p.w, M.p.w + 0.55, r)); return o; }` }));
-    /*native{*/if (self.COLD_SMOKE?.nativeSpatialUI) return;
+    /*native{*/if (self.BYTO_ADVENTURE?.nativeSpatialUI) return;
     /*}native*/// (a quad in the world: p0 its top left corner (render space; w: how much it shows), ex across it, ey down it)
     pPanel = gfx.pipeline(Object.assign({}, base, { name: 'xrPanel', blend: 'premul', topology: 'strip', uniforms: { p0: 'vec4f', ex: 'vec4f', ey: 'vec4f' }, textures: { tP: '2d' }, vs: `
 fn vert(a: VIn) -> VOut {
@@ -192,7 +192,7 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
     const pose = X.pose; if (!pose) return;
     // Game.update has just placed the selected camera. Take its position and
     // horizontal heading before applying the wearer's pose to either eye.
-    const selectable = false/*native{*/ || !!(self.COLD_SMOKE?.spatial && Game.hasViewOverride)/*}native*/;
+    const selectable = false/*native{*/ || !!(self.BYTO_ADVENTURE?.spatial && Game.hasViewOverride)/*}native*/;
     const c = /*native{*/selectable ? Render.cam : /*}native*/Game.cam;
     const dx = /*native{*/selectable ? c.fwd[0] : /*}native*/c.anchor[0] - c.pos[0];
     const dz = /*native{*/selectable ? c.fwd[2] : /*}native*/c.anchor[2] - c.pos[2];
@@ -304,7 +304,7 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
       else /*}native*/{ tick(X.hidden ? 1e-4 : dt * App.resumeK, true); UI.frame(dt); }
       govern(raw/*native{*/, pose.frameInterval, pose.sceneInterval/*}native*/); X.stats.frames++;
     }
-    catch (e) { console.error(e); X.error = String(e && e.stack || e); /*native{*/if (self.COLD_SMOKE?.closeSpace) self.COLD_SMOKE.closeSpace(); else /*}native*/X.exit(); }
+    catch (e) { console.error(e); X.error = String(e && e.stack || e); /*native{*/if (self.BYTO_ADVENTURE?.closeSpace) self.BYTO_ADVENTURE.closeSpace(); else /*}native*/X.exit(); }
   }
   // the sharpness steps down while the frames come late, and back up a little after a long while with room. 'Late' is against the
   // headset's own rate (Vision Pro shows 90 a second; others 72, 60...): the session's frameRate where it says, else the quickest second seen
@@ -355,7 +355,7 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
     Render.renderShared();
     // (no lens in a headset: none of what a camera's glass does to the light)
     Post.ghosts = 0; Post.burst = 0; Post.flare *= 0.6; Post.wet = 0; Post.wetNew = 0; Post.speed = 0; Post.radial = 0; Post.fringe = 0; Post.chat = [0, 0, 0];
-    /*native{*/if (!self.COLD_SMOKE?.nativeSpatialUI) /*}native*/panel();
+    /*native{*/if (!self.BYTO_ADVENTURE?.nativeSpatialUI) /*}native*/panel();
     for (const [index, v] of pose.views.entries()) {
       const s = sides(v.projectionMatrix);
       if (-s.L > X.tx * 1.001 || s.R > X.tx * 1.001 || -s.B > X.ty * 1.001 || s.T > X.ty * 1.001) X.sized = false;      // (it changed: sized again next frame)
@@ -391,8 +391,8 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
     gfx.endFrame();
     /*native{*/
     if (shot) {
-      photo.message = '正在保存';
-      self.COLD_SMOKE.saveGamePhoto(shot.id).then(message => { photo.message = message; })
+      photo.message = 'i18n_saving';
+      self.BYTO_ADVENTURE.saveGamePhoto(shot.id).then(message => { photo.message = message; })
         .finally(() => gfx.destroyTexture(shot));
     }
     /*}native*/
@@ -403,13 +403,13 @@ fn frag(v: VOut) -> FOut { var o: FOut; let c: vec4f = tex(tP, v.uv); let a: f32
   function panelContent() {
     const t = s => I18N.t(s);
     /*native{*/
-    if (X.photoMode) return { kind: 'photo', lines: [t(X.photoMode.message || '转头取景 · 左摇杆移动'), t('X 拍摄 · B 返回滑行')] };
+    if (X.photoMode) return { kind: 'photo', lines: [t(X.photoMode.message || 'i18n_look_to_frame_move_with_left_stick'), t('i18n_x_take_photo_b_resume_skiing')] };
     if (!X.bodyControls && (UI.state === 'title' || UI.state === 'starting')) {
-      return { kind: 'title', lines: [t('按手柄 A 出发'), t('左摇杆转向和调整重心'),
-        t('按住 A 蓄力，松开起跳 · RT 加速'), t('X 拍照'), t('Y 校准正前方 · 菜单键退出')] };
+      return { kind: 'title', lines: [t('i18n_press_a_to_start'), t('i18n_left_stick_to_steer_and_shift_weight'),
+        t('i18n_hold_a_to_charge_release_to_jump_rt_to_tuc'), t('X 拍照'), t('i18n_y_to_recenter_menu_to_leave')] };
     }
     /*}native*/
-    if (UI.state === 'title' || UI.state === 'starting') return { kind: 'title', lines: [t('捏一下手指 出发'), t('左右歪头转弯 · 转弯时头往后压刃拐急，头往前搓雪减速'), t('右手捏住 蹲低加速 · 左手捏住 蓄力，松开起跳'), /*native{*/self.COLD_SMOKE?.spatial ? t('手柄：左摇杆转向 · A 起跳 · RT 加速 · 菜单键退出') : /*}native*/t('按数码表冠退出')] };
+    if (UI.state === 'title' || UI.state === 'starting') return { kind: 'title', lines: [t('i18n_pinch_to_start'), t('i18n_lean_your_head_to_turn_head_back_in_a_turn'), t('i18n_right_pinch_held_tuck_left_pinch_held_load'), /*native{*/self.BYTO_ADVENTURE?.spatial ? t('i18n_stick_steer_a_jump_rt_tuck_menu_exit') : /*}native*/t('i18n_press_the_digital_crown_to_leave')] };
     if (UI.state === 'run') return { kind: 'run', lines: [String(Math.round((Game.s.speed || 0) * 3.6))] };
     return null;
   }

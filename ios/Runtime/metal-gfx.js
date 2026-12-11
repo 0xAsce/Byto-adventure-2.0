@@ -1,7 +1,7 @@
 // One ordered message per frame. Buffer/texture payloads share a byte slab;
 // WebKit's message bridge transports property lists, not typed arrays.
 window.setMetalViewport = (width, height) => {
-  const platform = self.COLD_SMOKE;
+  const platform = self.BYTO_ADVENTURE;
   if (platform.viewport?.width === width && platform.viewport?.height === height) return;
   platform.viewport = { width, height };
   UI.layout();
@@ -13,7 +13,7 @@ window.setMetalViewport = (width, height) => {
   }
 };
 
-self.COLD_SMOKE.createGraphics = async function (canvas) {
+self.BYTO_ADVENTURE.createGraphics = async function (canvas) {
   const bridge = window.webkit.messageHandlers.metal;
   const caps = await bridge.postMessage({ device: true });
   const gfx = { caps, lost: false, gpuSeconds: 0 };
@@ -98,7 +98,7 @@ self.COLD_SMOKE.createGraphics = async function (canvas) {
     gfx.passW = t ? t.w : canvas.width; gfx.passH = t ? t.h : canvas.height;
     push('pass', t ? t.color?.id || 0 : -1, t?.depth?.id || 0, t?.level || 0, o.color || [], o.depth ?? -1, !!o.spatialScene);
   };
-  if (self.COLD_SMOKE.spatial) {
+  if (self.BYTO_ADVENTURE.spatial) {
     gfx.beginStereoEye = (frameID, eye, w, h, depth, crop, near, far) => push('stereoEye', frameID, eye, w, h, depth.id, crop, near, far);
   }
   gfx.endPass = () => push('endPass');
@@ -110,9 +110,9 @@ self.COLD_SMOKE.createGraphics = async function (canvas) {
   };
   gfx.endFrame = () => {
     push('present'); frame = false; inFlight++;
-    const viewport = self.COLD_SMOKE.viewport;
+    const viewport = self.BYTO_ADVENTURE.viewport;
     flush().then(seconds => {
-      if (viewport === self.COLD_SMOKE.viewport && seconds > 0) gfx.gpuSeconds = seconds;
+      if (viewport === self.BYTO_ADVENTURE.viewport && seconds > 0) gfx.gpuSeconds = seconds;
     }).catch(() => {}).finally(() => inFlight--);
   };
   gfx.busy = () => inFlight >= 2 || !!terminalError;

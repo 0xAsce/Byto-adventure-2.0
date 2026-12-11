@@ -1,4 +1,4 @@
-// Headless check of the 光圈挑战 picker on the title page (playwright's own Chromium, no window): node tools/pick-shot.js <outDir>
+ 
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'pick-shots'); fs.mkdirSync(out, { recursive: true });
 (async () => {
@@ -16,7 +16,7 @@ const out = path.resolve(process.argv[2] || 'pick-shots'); fs.mkdirSync(out, { r
   await pg.click('#rpick [data-go]'); await pg.waitForTimeout(900);
   console.log('after 开始挑战', await pg.evaluate(() => [__ski.ui().state, __rings.line.id, __rings.line.diff, __rings.line.st]));
   await pg.screenshot({ path: path.join(out, '4_开始后倒数.png') });
-  // back to the title, then plain 出发: free skiing, no line
+   
   await pg.waitForTimeout(3500); await pg.evaluate(() => __ski.ui().toTop()); await pg.waitForFunction(() => __ski.ui().state === 'title', null, { timeout: 20000 }); await pg.waitForTimeout(1500);
   await pg.click('#go'); await pg.waitForTimeout(1500);
   console.log('after 出发', await pg.evaluate(() => [__ski.ui().state, __rings.line.id, __ski.game().mode]));

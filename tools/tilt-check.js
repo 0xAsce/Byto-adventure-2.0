@@ -1,4 +1,4 @@
-// Checks the phone's tilt steering, the left thumb's cross (前压 up, 后压 down, across steers, with the tilt at once) and the right buttons,
+ 
 // headless, in a landscape phone frame.
 //   node tools/tilt-check.js <dist/index.html> <dist-xhs/index.html> <out dir>
 // web: fake deviceorientation events; xhs: a fake window.xhs.miniTool gyroscope. Writes shots and prints PASS / FAIL lines.

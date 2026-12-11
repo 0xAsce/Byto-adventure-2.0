@@ -1,7 +1,7 @@
-// 第一视角：两只手在画面里的时间和位置（不出图，只量数）。
-// 用法: node tools/fpv/measure.js [页面=dist/dev.html] [秒=60] [种子="0,1,2"]
-// SET='js' 开跑前先执行一段（比如改 Game.viewDefs.fp.arm 来试数）。
-// 每帧记下左右手（握杖处 gripL/gripR）落在画面哪里：x、y 从 -1 到 1，超出就是不在画面里。
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path');
 const [PAGE = 'dist/dev.html', SEC = '60', SEEDS = '0,1,2'] = process.argv.slice(2);
 (async () => {

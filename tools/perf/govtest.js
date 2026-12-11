@@ -1,5 +1,5 @@
-// 调速器（99_main.js 的 govern）在几种"假想的手机"上会怎么做：直接喂给它一串帧间隔和每帧脚本耗时，看 60 秒后清晰度（Render.scale）和档位停在哪。
-// 不是真机测量：只验证判断逻辑。用法: node govtest.js   （对比 ?v-qtier=a 原来的算法 和 默认的新算法；QS='a|b' 换对照）
+ 
+ 
 const { chromium } = require('playwright'), path = require('path');
 const CASES = [
   ['显卡和脚本都够快（16.7 ms，脚本 3 ms）', i => [16.7, 3]],

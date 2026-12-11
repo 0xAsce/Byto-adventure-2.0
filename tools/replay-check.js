@@ -1,9 +1,9 @@
-// 回放自测 (headless, no window: playwright's own Chromium, never the installed Chrome).
+ 
 //   node tools/replay-check.js <outDir> [line=a] [shots=1]
 // Rides a challenge line to the finish with a pilot aimed at the rings, then plays the replay back and checks, frame by frame, that the
 // figure stands where the run had it (the replay must not ski another line), that the rings passed in the replay are the run's, that every
 // camera gives a lens above the snow, and that leaving the replay puts the skier, the mode and the card back. With shots=1 it also takes
-// pictures: the card with 回放, the replay through each camera, slow motion, paused, the bare picture, a phone on its side.
+ 
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'replay-check'), line = process.argv[3] || 'a', SHOTS = (process.argv[4] || '1') === '1';
@@ -98,7 +98,7 @@ fs.mkdirSync(out, { recursive: true });
   const after = await pg.evaluate(() => ({ p: __ski.game().s.p.slice(), mode: __ski.game().mode, passed: __rings.passed, missed: __rings.missed, card: !!document.querySelector('#rline .card.on'), on: Replay.state().on, menu: __ski.ui().open }));
   console.log('restored', JSON.stringify({ moved: +Math.hypot(...after.p.map((v, i) => v - before.p[i])).toFixed(3), mode: after.mode, wasMode: before.mode, rings: [after.passed, after.missed], wasRings: [before.passed, before.missed], card: after.card, on: after.on, menu: after.menu }));
   await shot('退出_回到成绩卡');
-  // 继续滑 still works after a replay (the skier is given his skis back)
+   
   await pg.evaluate(() => document.querySelector('#rline [data-a=free]').click());
   for (let i = 0; i < 30; i++) await pg.evaluate(() => __ski.frame(1 / 60));
   console.log('after 继续滑 mode', await pg.evaluate(() => __ski.game().mode));

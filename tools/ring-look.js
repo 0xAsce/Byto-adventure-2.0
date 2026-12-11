@@ -1,5 +1,5 @@
 // Headless shots of the rings ahead at a few distances (playwright's own Chromium, no window): node tools/ring-look.js <outDir> [prefix]
-// Rides the 光圈 line (速降线, 标准) with a pilot aimed at the rings and shoots when the next ring is ~60, ~30 and ~12 m ahead, by day.
+ 
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'ring-look'), pre = process.argv[3] || 'x'; fs.mkdirSync(out, { recursive: true });
 (async () => {

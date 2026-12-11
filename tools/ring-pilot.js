@@ -1,4 +1,4 @@
-// (用户 2026-11-19 06:08 UTC: 难度必须是你的选手用我们可用的这些手段跑得到的；如果用了所有手段都达不到，别人没法达到) Can every ring of a
+ 
 // challenge line be passed with only the player's own controls? Rides one line at one difficulty with a pilot that plays like a good
 // player: it steers like a finger (-1..1) toward the line through the rings it can see (the ring in front and the flames after it),
 // plans its speed ahead (the tightest bend coming up sets how fast it may arrive, braking at DEC m/s^2 before it), brakes the way the

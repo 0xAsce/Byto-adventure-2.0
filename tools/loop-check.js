@@ -1,4 +1,4 @@
-// 一起滑 无缝循环自测 (headless, no window: playwright's own Chromium, never the installed Chrome). node tools/loop-check.js [seed]
+ 
 // The mountain loops (Course.loopTo, 03_course.js): past B the land is the land past A again, moved as one piece. Checks:
 //  same: past B, every height, tree and jump is lap 0's, moved by (dX, dY, L), to the last bit
 //  smooth: across the join (the last T metres before B) the snow bends no more sharply than it does anywhere else on the run

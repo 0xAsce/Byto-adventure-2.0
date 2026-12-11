@@ -1,13 +1,13 @@
-// 同一时刻、同一机位，把"原版页面"和"变体页面"各画一张，逐像素比较。用来回答"这条优化看得出区别吗"。
-// 先拿原版和原版自己比一次（对照）：两次加载之间本来就有的差别（随机的雪粒等）是底噪。
-// 用法: node shotdiff.js <变体名,变体名…|none> [w=844] [h=390] [模拟秒数=12] [额外地址参数]
-//   输出 PNG 到 tmp/shots/diff-<w>-<名字>.png，并打印：不同的像素占比（差值 > 8/255）、平均差、最大差。
-//   变体名可以是地址参数（含 = 号，多个用 + 连，例如 v-pslice=a+v-mbtap=a），或 default（不带参数）：同一个页面换开关来比。
-//   BASEQ=参数：原版那一边加的地址参数（例如 BASEQ='v-pslice=a&v-mbtap=a' 表示"所有新开关都关"当原版）。
-// NOCTL=1：不做"原版对原版"的对照（省一次加载）。TAG=名字：输出文件名里多加一段，免得盖掉别的场景的截图。
-// REAL=1 用真 GPU；CHANNEL=chrome 用系统 Chrome；FRAMES=N：模拟之后再正常画 N 帧才截图（默认 8）。
-//   注意：模拟那段不画也不滚地形，等于一次"瞬移"；把地形滚动分摊到多帧的变体要先让排队的活干完再比，否则比的是瞬移后的中间状态：
-//   DRAIN=N：模拟之后先空跑 N 帧（照常算、照常滚地形，只是不发 draw，所以快），再画 FRAMES 帧截图。分摊类变体用 DRAIN=200。
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const [names = 'none', W = '844', H = '390', simS = '12', extra = ''] = process.argv.slice(2);
 (async () => {

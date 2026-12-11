@@ -1,6 +1,6 @@
-// 雪包上谁在颠：脚、骨盆、头在世界里的高度，去掉 1.5 Hz 以下的慢变化之后还剩多少起伏（毫米，均方根，只算在雪上的帧）；
-// 以及膝的弯曲比“参照构建”晚多少毫秒。腿要是把雪包全吸收掉，骨盆和头的起伏应当远小于脚的。
-//   node bob.js <参照构建> <构建>[,<构建>...] <场景>[,<场景>...]
+ 
+ 
+ 
 const A = require('./analyze.js'), fs = require('fs'), path = require('path'), v = A.v;
 const [ref, builds, scs] = process.argv.slice(2);
 const rec = (b, s) => { const f = path.join(__dirname, 'out', b, s + '.json'); return fs.existsSync(f) ? A.load(f) : null; };

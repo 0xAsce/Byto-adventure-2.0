@@ -1,5 +1,5 @@
-// Every panel that opens over the page is a layer that closes back to the page under it, and nothing else (用户 2026-11-19 21:19 UTC:
-// 「菜单要有层级 modal 然后可以轻松退回去」). For each layer and each way back (返回, a tap on the dimmed page, Esc, the phone's own back =
+ 
+ 
 // history.back), open it on the title page, go back, and check: the layer is gone, the page is still the title page (no run started),
 // and the layer list is empty. Headless only.
 //   ENGINE=webkit node tools/layer-check.js [html]          exit 1 when anything is wrong
@@ -12,7 +12,7 @@ const SIZES = [{ name: '竖拿 375x627', w: 375, h: 627 }, { name: '横拿 812x3
   for (const S of SIZES) {
     const ctx = await b.newContext({ viewport: { width: S.w, height: S.h }, isMobile: true, hasTouch: true, locale: 'zh-CN' });
     const pg = await ctx.newPage();
-    await pg.addInitScript(() => localStorage.setItem('coldsmoke.lang', 'zh'));
+    await pg.addInitScript(() => localStorage.setItem('byto.lang', 'zh'));
     await pg.goto('file://' + html);
     await pg.waitForFunction(() => window.__ski && window.__rings && __ski.ui().state === 'title', null, { timeout: 300000 });
     await pg.waitForTimeout(2500);

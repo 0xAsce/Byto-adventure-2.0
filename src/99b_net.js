@@ -1,6 +1,6 @@
-// ---------------------------------------------------------------- 一起滑: everyone who comes is on the same mountain, skiing it together
-// Asked by the owner (2026-11-22 21:25 UTC): "任何人进来以后都会在这里面就是多一个人…你滑到底下就会自动到上面，所以你会一直循环", and
-// (21:26) "加入一个人的简单的碰撞，人和人碰撞会有什么效果…这样还比较好玩". Web page only; the server is the owner's own machine.
+ 
+ 
+ 
 //
 // How it works. A small relay (server/mp/relay.js) puts each player in a room, and a room is a mountain: its seed. Nothing of the mountain goes
 // over the wire, every page makes it from the seed as it always has. What goes over, about 12 times a second each way, is where each skier is
@@ -19,16 +19,16 @@
 //            the same meeting, so both bounce
 //   draft    a skier just behind another, in their line, is out of the wind: a little speed for staying together (never past theirs)
 //
-// Entry: the 一起滑 button on the title page (public room of today's mountain), or a link with #ski=<code> (a room for friends only: the 邀请
+ 
 // button on the bar copies one). ?mp=ws://host:port/ski points the page at another relay (tests).
 const Net = self.Net = (() => {
   const N = { on: false, ws: null, id: 0, room: null, seed: 0, peers: new Map(), state: 'off', sEnd: 0, loops: 0 };
   const tx = (zh, en) => (typeof I18N !== 'undefined' && I18N.en() ? en : zh);
-  const PL = self.COLD_SMOKE || {};
-  const URL0 = QS.get('mp') || PL.mp || 'wss://mp.huisky.xyz/ski';
+  const PL = self.BYTO_ADVENTURE || {};
+  const URL0 = QS.get('mp') || PL.mp || '';
   const HZ = 12, DELAY = 0.12, LOOP_SEGS = 6, R_BODY = 0.48, VERSION = 1;
   // names: small animals of the snow line; jacket colours: linear RGB, none of them the player's own orange
-  const NAMES = ['雪狐', '松鸦', '岩羊', '雪兔', '雷鸟', '旱獭', '雪豹', '雪鸮', '星鸦', '麝鹿', '狍子', '貂熊', '鼠兔', '白鼬', '雪鹑', '岩鹨'];
+  const NAMES = ['雪狐', '松鸦', '岩羊', 'i18n_snow_hare', '雷鸟', '旱獭', '雪豹', '雪鸮', '星鸦', '麝鹿', '狍子', '貂熊', '鼠兔', '白鼬', '雪鹑', '岩鹨'];
   const NAMES_EN = ['Fox', 'Jay', 'Ibex', 'Hare', 'Grouse', 'Marmot', 'Leopard', 'Owl', 'Nutcracker', 'Musk deer', 'Roe', 'Wolverine', 'Pika', 'Stoat', 'Snowcock', 'Accentor'];
   const COLS = [[0.62, 0.02, 0.03], [0.0, 0.32, 0.30], [0.85, 0.62, 0.02], [0.02, 0.12, 0.55], [0.30, 0.06, 0.48], [0.10, 0.42, 0.06], [0.80, 0.18, 0.38], [0.75, 0.78, 0.80],
     [0.02, 0.40, 0.70], [0.55, 0.30, 0.10], [0.45, 0.62, 0.05], [0.04, 0.04, 0.05], [0.90, 0.40, 0.55], [0.30, 0.55, 0.60], [0.60, 0.50, 0.30], [0.20, 0.20, 0.45]];
@@ -47,6 +47,7 @@ const Net = self.Net = (() => {
   const keepMe = () => { if (!N.isBot) store.set('cs.mp.me', JSON.stringify(me)); };
   keepMe();
   N.isBot = QS.has('mpbot');
+  N.available = !!URL0;
   // (a robot skier, tools/mp-bots.js: its name and colour come in the address, ?mpname=…&mpcol=…)
   if (QS.get('mpname')) { me = { set: true, c: +QS.get('mpcol') >= 0 && +QS.get('mpcol') < COLS.length ? +QS.get('mpcol') : me.c, name: QS.get('mpname').slice(0, 12) }; }
   N.me = me; N.name = () => me.name;
@@ -104,7 +105,7 @@ const Net = self.Net = (() => {
   // ---- the others
   function peer(id, name, col, bot) {
     let P = N.peers.get(id); if (!P) { P = { id, snaps: [], off: Infinity, offs: [], tex: null, show: null, M: [], el: null, bumpT: -9 }; N.peers.set(id, P); }
-    P.name = String(name || '').slice(0, 12) || tx('雪友', 'Skier'); P.col = Math.max(0, Math.min(COLS.length - 1, col | 0)); P.rgba = COLS[P.col].concat([1]); P.bot = !!bot;
+    P.name = String(name || '').slice(0, 12) || tx('i18n_a_skier', 'Skier'); P.col = Math.max(0, Math.min(COLS.length - 1, col | 0)); P.rgba = COLS[P.col].concat([1]); P.bot = !!bot;
     return P;
   }
   function drop(id) { const P = N.peers.get(id); if (!P) return; if (P.el) P.el.remove(); N.peers.delete(id); hud(); }
@@ -224,13 +225,13 @@ const Net = self.Net = (() => {
   // ---- the connection
   function connect(room) {
     if (N.ws) { try { N.ws.close(); } catch (e) { } N.ws = null; }
-    // (the mountain the player is on: outside dev that is the one mountain there is, 寒烟山. It was today's seed for the public room, a
-    // mountain nobody otherwise sees, and a robot started on another day was on another one: owner 2026-11-24 "现在只有一座山啊")
+     
+     
     const seed = Course.seed || 1;
     const url = URL0 + (URL0.includes('?') ? '&' : '?') + 'room=' + encodeURIComponent(room) + '&seed=' + seed + '&name=' + encodeURIComponent(N.name()) + '&col=' + me.c + (N.isBot ? '&bot=1' : '');
     let ws; try { ws = new WebSocket(url); } catch (e) { N.state = 'error'; hud(); return; }
     ws.binaryType = 'arraybuffer'; N.ws = ws; N.state = 'connecting'; N.want = room; hud();
-    // (a first try that never answers — the server down, or a network that swallows it — gives up after 8 s and says so, instead of 正在连接… for ever)
+     
     setTimeout(() => { if (N.ws === ws && ws.readyState !== 1) { try { ws.close(); } catch (e) { } if (N.ws === ws) ws.onclose(); } }, 8000);
     ws.onmessage = e => {
       if (typeof e.data !== 'string') { const dv = new DataView(e.data); if (dv.byteLength > 2) onFrame(dv.getUint8(0), dv, 1); return; }
@@ -254,11 +255,12 @@ const Net = self.Net = (() => {
       hud();
     };
   }
-  // 一起滑: join (the public room of today's mountain, or the friends' room in the address), then push off
+   
   N.enter = function (room) {
+    if (!URL0) { say(tx('多人游戏尚未配置服务器', 'Multiplayer is not configured'), 4); return; }
     if (!me.set && !N.isBot) { nick(() => N.enter(room)); return; }
     room = room || 'pub'; if (!N.on || N.state !== 'on') N.fresh = true; N.on = true;
-    // (the owner, 22:14 UTC: "robot应该和我一起出发": a person who pushes off tells the room, and the robots come back to the top and go with them)
+     
     const go = () => { N.runT0 = performance.now(); N.loops = 0; if (typeof UI !== 'undefined' && UI.state === 'title' && UI.go) UI.go();
       announce(); };
     if (N.state === 'on' && N.want === room) { go(); return; }
@@ -275,8 +277,8 @@ const Net = self.Net = (() => {
   };
   function roomInHash() { const m = /(?:^#|&)ski=([\w-]{3,16})/.exec(location.hash || ''); return m ? m[1] : null; }
 
-  // ---- the name: a small panel, the first time 一起滑 is pressed and whenever the player taps their own name in the bar. It is a layer
-  // (19_ui.js U.layer): 返回, Esc or the phone's back closes it. then(): what to do once it is kept (push off)
+   
+   
   let nk = null, who = null, whoT = 0;
   function nick(then) {
     ui(); if (!nk) return then && then();
@@ -305,7 +307,7 @@ const Net = self.Net = (() => {
       + '#mptags{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}#mptags div{position:absolute;transform:translate(-50%,-100%);font:600 12px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;padding:3px 7px;border-radius:999px;background:rgba(10,14,22,.28)}'
       + '#mpsay{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:31;font:600 15px/1.3 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);background:rgba(5,8,13,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:8px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:calc(var(--cw,100vw) * .8);box-sizing:border-box;word-break:break-all}#mpsay.on{opacity:1}';
     // (the bar stands only over a run: never over a menu, a panel or the title, whose own buttons are at the same top-left corner (owner
-    // 2026-11-24 19:06 UTC: the bar lay over 返回 of the pause menu). The name panel: the same dark glass as the bar)
+
     st.textContent += '#app.layered #mpbar,#app.mpidle #mpbar,#app.layered #mptags,#app.mpidle #mptags{display:none!important}#mpn{cursor:pointer}#mpbar span,#mpbar button{white-space:nowrap;box-sizing:border-box}#app:not(.desk) #mpbar span,#app:not(.desk) #mpbar button{min-height:44px;display:inline-flex;align-items:center}'
       + '#mpnick{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(6,9,14,.45);font:500 15px/1.3 system-ui,sans-serif;color:#fff}'
       + '#mpnick.on{display:flex}#mpnick form{display:flex;flex-direction:column;gap:12px;width:min(340px,86%);padding:20px;border-radius:16px;background:rgba(14,18,28,.82);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}'
@@ -335,30 +337,26 @@ const Net = self.Net = (() => {
     nk.querySelector('.go').textContent = tx('就叫这个', 'Use this');
     nk.querySelector('.re').addEventListener('click', e => { e.stopPropagation(); nk.querySelector('input').value = drawNick(); });
     nk.querySelector('form').addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); nickClose(true); });
-    nk.addEventListener('click', e => { e.stopPropagation(); if (e.target === nk) nickClose(false); });          // (Enter in the name box clicks 就叫这个 for the form: that click must not reach #app, where on the title it means 出发 — the run began before the room answered)
+    nk.addEventListener('click', e => { e.stopPropagation(); if (e.target === nk) nickClose(false); });
     for (const ev of ['keydown', 'keyup', 'pointerdown', 'touchstart', 'mousedown']) nk.addEventListener(ev, e => e.stopPropagation());
     tags = document.createElement('div'); tags.id = 'mptags'; host.appendChild(tags);
     bar = document.createElement('div'); bar.id = 'mpbar'; bar.innerHTML = '<button type="button" id="mpout"></button><button type="button" id="mpinv"></button><button type="button" id="mptag"></button><button type="button" id="mpfind"></button><span id="mpn"></span>'; host.appendChild(bar);
     sayEl = document.createElement('div'); sayEl.id = 'mpsay'; host.appendChild(sayEl);
     bar.querySelector('#mpfind').addEventListener('click', e => { e.stopPropagation(); N.pick(); if (e.detail) e.currentTarget.blur(); });
-    // (owner 2026-11-24 21:21 UTC: with many people a name over every head clutters the picture: 名字 turns them on and off, kept on this device)
     bar.querySelector('#mptag').addEventListener('click', e => { e.stopPropagation(); N.tagsOn = !N.tagsOn; try { localStorage.setItem('cs.mp.tags', N.tagsOn ? '1' : '0'); } catch (_) { } if (tags) tags.style.display = N.tagsOn ? '' : 'none'; hud(); if (e.detail) e.currentTarget.blur(); });
     if (!N.tagsOn) tags.style.display = 'none';
     bar.querySelector('#mpinv').addEventListener('click', e => { e.stopPropagation(); N.invite(); });
     bar.querySelector('#mpout').addEventListener('click', e => { e.stopPropagation(); N.leave(); });
     bar.querySelector('#mpn').addEventListener('click', e => { e.stopPropagation(); nick(null); });
-    // (owner 2026-11-24 19:24 UTC: after 离开 there was no way back in from the pause menu — the title and the pause menu had different entries.
-    // Both now carry the same one: 一起滑 when off, 离开一起滑 when on)
+
     const toggle = e => { e.stopPropagation(); const t = e.currentTarget; if (t.id === 'm-mp' && typeof UI !== 'undefined' && UI.menu) UI.menu(false); if (N.on) N.leave(); else N.enter(); if (e.detail) t.blur(); };
-    const b = document.getElementById('mpgo'); if (b) { b.hidden = false; b.addEventListener('click', toggle); }
-    // (owner 2026-11-24 20:29 UTC「我应该随时可以改我的名字呀」: 设置 has a 名字 button, in or out of 一起滑; the bar's name still opens it too)
+    const b = document.getElementById('mpgo'); if (b) { b.hidden = !URL0; if (URL0) b.addEventListener('click', toggle); }
     const opts = document.querySelector('#mpane section[data-sec="opt"] .opts');
     if (opts) { const o = document.createElement('button'); o.type = 'button'; o.id = 'o-name'; o.addEventListener('click', e => { e.stopPropagation(); nick(null); if (e.detail) o.blur(); }); opts.appendChild(o); }
     const at = document.getElementById('m-chal') || document.getElementById('m-photo');
-    if (at && at.parentNode) { const m = document.createElement('button'); m.type = 'button'; m.id = 'm-mp'; m.addEventListener('click', toggle); at.parentNode.insertBefore(m, at.nextSibling); }
+    if (at && at.parentNode) { const m = document.createElement('button'); m.type = 'button'; m.id = 'm-mp'; m.hidden = !URL0; if (URL0) m.addEventListener('click', toggle); at.parentNode.insertBefore(m, at.nextSibling); }
     hud();
   }
-  // (top right, owner 2026-11-24 19:13 UTC "状态栏可以放到右边？": in the same row as the game's own buttons (#bar), just to their left)
   // (menu thread's check 2026-11-24 21:45 UTC: on narrow screens the bar lay over the speed and the run's name, and English labels broke
   // in two. So: the full bar beside the game's buttons if it clears every part of the HUD; else short labels; else a row of its own under
   // the clock. The HUD's boxes are read twice a second, not every frame; the names over the others keep out of the same boxes)
@@ -396,7 +394,6 @@ const Net = self.Net = (() => {
       const box = worst.reduce((a, q) => a ? [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[2]), Math.max(a[3], q[3])] : q, null);
       const obs = hudBoxes.filter(h => h.id !== 'bar' && h.id !== 'seg').map(h => h.b); if (box) obs.push(box);
       const fits = () => { const r = bar.getBoundingClientRect(), q = [r.left - ra.left, r.top - ra.top, r.right - ra.left, r.bottom - ra.top]; return q[0] >= 8 && !obs.some(o => over(q, o)); };
-      // (measured as wide as it gets: 找人 shown, two-figure head count)
       const fd = bar.querySelector('#mpfind'), nn = bar.querySelector('#mpn'), wide = () => { fd.hidden = false; nn.textContent = nn.textContent.replace(/\d+/, '16'); };
       bar.classList.remove('cmp'); hud(); wide(); row1(); placeLv = fits() ? 0 : (bar.classList.add('cmp'), hud(), wide(), row1(), fits() ? 1 : 2);
     }
@@ -412,14 +409,13 @@ const Net = self.Net = (() => {
     bar.querySelector('#mpn').innerHTML = '<i style="background:' + CSS(COLS[me.c]) + '"></i>' + (w || (cmp ? tx(n + ' 人', n + ' here') : (N.room && N.room !== 'pub' ? tx('朋友房间 ', 'Friends ') + N.room + ' · ' : tx('一起滑 · ', 'Together · ')) + tx('山上 ' + n + ' 人', n + ' on the mountain')));
     bar.querySelector('#mpfind').textContent = cmp ? tx('找人', 'Find') : tx('找人', 'Find someone'); bar.querySelector('#mpfind').hidden = !N.peers.size; bar.querySelector('#mpinv').textContent = cmp ? tx('邀请', 'Invite') : tx('邀请朋友', 'Invite'); const tg = bar.querySelector('#mptag'); tg.textContent = cmp ? tx('名字', 'Names') : N.tagsOn ? tx('名字 开', 'Names on') : tx('名字 关', 'Names off'); tg.setAttribute('aria-pressed', N.tagsOn ? 'true' : 'false'); tg.classList.toggle('off', !N.tagsOn); bar.querySelector('#mpout').textContent = tx('离开', 'Leave');
     const lbl = N.on ? tx('离开一起滑', 'Leave Together') : tx('一起滑', 'Together');
-    const b = document.getElementById('mpgo'); if (b) { const t = [...b.childNodes].reverse().find(x => x.nodeType === 3); if (t) t.textContent = N.on ? tx('离开', 'Leave') : lbl; }          // (the title's third of a row is too narrow for 离开一起滑)
+    const b = document.getElementById('mpgo'); if (b) { const t = [...b.childNodes].reverse().find(x => x.nodeType === 3); if (t) t.textContent = N.on ? tx('离开', 'Leave') : lbl; }
     const m = document.getElementById('m-mp'); if (m) m.textContent = lbl;
     const o = document.getElementById('o-name'); if (o) o.textContent = tx('名字 · ', 'Name · ') + N.name();
   }
   function say(t, sec) { if (!sayEl) return; sayEl.textContent = t; sayEl.classList.add('on'); sayT = performance.now() + sec * 1000; }
 
   const _v = [0, 0, 0, 0];
-  // (the owner, 22:13 UTC: "没有人啊？" — the others were far down the mountain and nothing said so. So everyone on the mountain always shows:
   // on the screen, a name over the head; off it, or too far to see, a name and how far, pinned to the edge of the screen in their direction)
   function tagsFrame(list) {
     if (!tags) return; const vp = Render.vp, o = Render.origin, cv = document.getElementById('view'); if (!vp || !cv) return;
@@ -461,10 +457,7 @@ const Net = self.Net = (() => {
       if (P.el.textContent !== t.txt) { P.el.textContent = t.txt; P.el.style.borderLeft = '3px solid ' + CSS(COLS[P.col]); }
     }
   }
-
-  // ---- 找人: put my skier a little behind one of the others, on their line, at their speed (the white veil, as the loop's)
   let findK = 0;
-  // ---- 找人 asks who (owner 2026-11-24 21:19 UTC「找人我应该是可以选找谁呀」, it used to take you straight to the next one): everyone on the
   // mountain, nearest first, with how far and whether ahead or behind; the ones still at the top are listed but cannot be gone to yet
   function whoRows(full) {
     const l = who.querySelector('.l'), me0 = Game.s.p, rows = [];
@@ -494,13 +487,11 @@ const Net = self.Net = (() => {
   function whoClose() { if (!who || !who.classList.contains('on')) return; who.classList.remove('on'); clearInterval(whoT); if (typeof UI !== 'undefined' && UI.layer) UI.layer('mpwho', false); }
   N.find = function (id) {
     const live = [...N.peers.values()].filter(P => P.show && !P.show.stale && P.show.run);
-    // (every way of not going says why: owner 2026-11-24 19:07 UTC "点找人为什么没有反应")
     if (App.swapping) return false;
     if (Game.mode !== 'run') { say(tx('先出发，再找人', 'Push off first, then find someone'), 2.5); return false; }
     if (!live.length) { say(N.peers.size ? tx('别人还在山顶，等他们出发', 'The others are still at the top') : tx('这里暂时只有你一个人', 'Nobody else is here right now'), 2.5); return false; }
     const P = id != null ? N.peers.get(id) || live[0] : live[findK++ % live.length];
     const veil = document.getElementById('veil'); if (veil) veil.classList.add('snow');
-    // (owner 2026-11-24 21:46 UTC「找人来到身后还是看不到人…而且离得很近」: the place was taken from where they were at the press, and the
     // run started again from a stand after the veil, a second or two later — by then they were 100-150 m down and going away. Now the
     // place is taken at the moment the veil lifts, from where they are then, and the run goes on at their speed (set again once it is on))
     App.swap(() => behind(P, false));
@@ -565,7 +556,6 @@ const Net = self.Net = (() => {
   Render.passes.shadow.push(() => { if (vis.length) Skier.drawOthersShadow(vis.map(P => ({ tex: P.tex }))); });
   Render.passes.opaque.push(R => { if (vis.length) Skier.drawOthers(vis.map(P => ({ tex: P.tex, col: P.rgba })), R.shadowTex, Sky.lut); });
   App.onMountain.push(() => { N.sEnd = Course.loop ? Course.loop.B : 0; });
-  // (an old friends' link, #ski=CODE, from when 邀请朋友 made a private room: the address is cleaned up, and 一起滑 goes where everyone is)
   { const iv = setInterval(() => { if (!App.ready) return; clearInterval(iv); ui(); if (roomInHash()) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }, 300); }
   N.stats = () => ({ state: N.state, id: N.id, room: N.room, seed: N.seed, sEnd: N.sEnd, loops: N.loops, bumps: N.bumps || 0, peers: [...N.peers.values()].map(P => ({ id: P.id, name: P.name, n: P.snaps.length, shown: vis.includes(P), p: P.show && P.show.p.map(x => +x.toFixed(2)) })) });
   return N;

@@ -1,4 +1,4 @@
-// 人物实验室（雪迹人物）: the game's own skier, built by the game's own code (src/08_skier.js and what it needs), in a page of its own where it can be
+ 
 // turned round and looked at from a hand's breadth away, in the game's poses. No terrain, no game: a lit figure on a patch of snow.
 //   node tools/skierlab/build.js [out.html]      (default dist/skierlab.html)
 // Drawn by the game's own shader and WebGL2 layer, so every detail the game draws (cloth, seams, the 'kit' and 'hand' switches) is here.

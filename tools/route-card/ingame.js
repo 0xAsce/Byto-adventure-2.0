@@ -1,4 +1,4 @@
-// 路线卡 in the game, end to end: a challenge is ridden by the test pilot (as tools/line-ride.js), then the result card's 路线卡 button is
+ 
 // pressed, and what the player would see is kept: the card itself (its canvas, 1200x1600) and the whole screen with the card over the game.
 // Checks: the run was recorded, the mountain grids filled, the button is on the result card, no page errors. Playwright's own Chromium,
 // headless, never a window (GPU=1 on the Mac for the real GPU). node tools/route-card/ingame.js <out dir> [line=a] [diff=b]
@@ -48,7 +48,7 @@ const outDir = path.resolve(process.argv[2] || 'route-card-ingame'), line = proc
     const info = await pg.evaluate(() => { const D = RouteCardGame.data, btn = [...document.querySelectorAll('#rline .card button')].map(b => b.textContent);
       return { track: D.track.length, rings: D.rings.length, passed: D.rings.filter(q => q.pass).length, segs: D.segs.length, line: D.line, diff: D.diff, score: D.score, player: D.player, rank: D.rank, buttons: btn }; });
     console.log('card data', JSON.stringify(info));
-    // 1) beside the result: the small card came in with the result card (用户 2026-11-19: 弹统计时路线卡要一起出来)
+     
     await pg.evaluate(() => __ski.frame());
     await pg.screenshot({ path: path.join(outDir, 'result_' + line + '.png') });
     const dk = await pg.evaluate(() => { const c = document.querySelector('#rline .rcdock'); if (!c) return null; const r = c.getBoundingClientRect(), k = document.querySelector('#rline .card').getBoundingClientRect();
@@ -61,7 +61,7 @@ const outDir = path.resolve(process.argv[2] || 'route-card-ingame'), line = proc
     fs.writeFileSync(path.join(outDir, 'card_' + line + '.png'), Buffer.from(png.split(',')[1], 'base64'));
     await pg.evaluate(() => __ski.frame());
     await pg.screenshot({ path: path.join(outDir, 'screen_' + line + '.png') });
-    // 3) close, 继续滑, and find it again in the pause menu (用户 2026-11-19: 关了继续滑以后找不到之前的路线卡)
+     
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
     await pg.evaluate(() => document.querySelector('#rline .card [data-a=free]').click()); await pg.waitForTimeout(1500);
     const after = await pg.evaluate(() => ({ dockOpacity: getComputedStyle(document.querySelector('#rline .rcdock')).opacity, hist: RouteCardGame.hist.length, kept: RouteCardGame.hist.filter(e => e.blob).length }));

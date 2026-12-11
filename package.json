@@ -4,8 +4,8 @@
   "description": "BYTO Adventure: a solo downhill ski game in one HTML file. Every picture and sound is made by code.",
   "license": "MIT",
   "private": true,
-  "homepage": "https://huisky.xyz/cold-smoke/play",
-  "repository": { "type": "git", "url": "https://github.com/huiskylabs/cold-smoke.git" },
+  "homepage": "https://github.com/0xAsce/Byto-adventure-2.0",
+  "repository": { "type": "git", "url": "https://github.com/0xAsce/Byto-adventure-2.0.git" },
   "scripts": {
     "build": "node build.js",
     "check": "node tools/check-native.js",

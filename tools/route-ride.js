@@ -1,8 +1,8 @@
-// The route a test pilot skis down a challenge line, kept for the 路线卡 (the result card's route picture): every 0.1 s where the skier was
+ 
 // (x, s, height), how fast, in the air or not; every ring with where it stood and whether it was passed; the stations; and a height grid of
 // the mountain round the line (for contours / ridgelines). Same pilot as tools/line-ride.js. Physics only (sim with draw off), no picture,
 // playwright's own Chromium, headless, no window. node tools/route-ride.js <out.json> [line=x] [diffs=b]
-// The pilot looks 10 m + 0.9 s ahead: on 越野线 at the line's own way (RG.xPlan().path), on 速降线 at the next ring; within 30 m of a ring it
+ 
 // aims at the ring; it steers round any trunk on the way, as __ski.pilot does.
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'line-ride.json'), line = process.argv[3] || 'x', diffs = (process.argv[4] || 'b').split('');

@@ -1,7 +1,7 @@
-// 每帧 JS 侧的开销：各模块耗时（中位数 / p95 / 最大）、分配量、GC 次数、最烫的函数、分配最多的位置、开机各阶段耗时。
-// 画图调用（drawArrays/drawElements）被换成空函数：这里只量 JS 和 GL 命令编码，不量光栅化（那部分看 passtime.js）。
-// 用法: node jsprof.js [额外地址参数] [CPU 降速倍数=1] [帧数=1800] [w=640] [h=360]
-//   降速倍数 4 ≈ Lighthouse 对"中端手机"的约定；6 ≈ 低端机。这是近似，不是真机。
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const [extra = '', RATE = '1', NF = '1800', W = '640', H = '360'] = process.argv.slice(2);
 (async () => {
@@ -13,7 +13,7 @@ const [extra = '', RATE = '1', NF = '1800', W = '640', H = '360'] = process.argv
   if (+RATE > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +RATE });
   const file = path.resolve(__dirname, process.env.PAGE || 'tmp/dev-perf.html');
   await page.goto('file://' + file + `?dev&manual&w=${W}&h=${H}&gov=0&backend=webgl2` + (extra ? '&' + extra : ''));
-  // 开机：分阶段计时（boot 的 stage 回调在每个阶段开始时被调用）
+   
   const boot = await page.evaluate(async () => {
     const st = [], t = performance.now();
     await __int.boot((f, name) => { st.push([name, performance.now() - t]); });
@@ -23,11 +23,11 @@ const [extra = '', RATE = '1', NF = '1800', W = '640', H = '360'] = process.argv
   });
   log('boot', JSON.stringify(boot));
   await page.evaluate(() => { window.__ski.sim(6, window.__ski.pilot(), { draw: false }); });
-  // 画图调用换成空函数
+   
   await page.evaluate(() => { const gl = __perf.gl; gl.drawElementsInstanced = () => { }; gl.drawArraysInstanced = () => { }; gl.clear = () => { }; __perf.wrapMods(); });
-  // 先画 10 帧热身（sim 用的是 draw:false，第一帧要补一大片地形，不算数）
+   
   await page.evaluate(() => { const pilot = window.__ski.pilot(); for (let i = 0; i < 10; i++) { window.__ski.input().script = pilot(window.__ski.game().runT); __int.tick(1 / 60, true); __int.UI.frame(1 / 60); } });
-  // 环境变量 NOPROF=1：不开采样器、不读堆大小（它们自己有开销），只量干净的每帧耗时
+   
   const PROF = !process.env.NOPROF;
   if (PROF) {
     await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
@@ -48,20 +48,20 @@ const [extra = '', RATE = '1', NF = '1800', W = '640', H = '360'] = process.argv
     }
     const q = (a, p) => { const s = Array.from(a).sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
     const mods = {}; for (const k in P.mods) mods[k] = { ms: +(P.mods[k].ms / nf).toFixed(4), n: +(P.mods[k].n / nf).toFixed(2) };
-    // 最慢的 12 帧各是哪一帧、地形那一帧生成了多少格
+     
     const idx = Array.from(fr.keys()).sort((a, b) => fr[b] - fr[a]).slice(0, 12).map(i => [i, +fr[i].toFixed(2), gen[i]]);
     return { nf, p50: q(fr, 0.5), p90: q(fr, 0.9), p95: q(fr, 0.95), p99: q(fr, 0.99), max: q(fr, 1), mean: fr.reduce((s, x) => s + x, 0) / nf, over8: Array.from(fr).filter(x => x > 8).length, over16: Array.from(fr).filter(x => x > 16.7).length, over33: Array.from(fr).filter(x => x > 33.3).length,
       allocPerFrame: alloc / nf, gcs, mods, slow: idx, series: Array.from(fr, x => +x.toFixed(2)), genSeries: Array.from(gen), genTotal: gen.reduce((s, x) => s + x, 0), seg: I.Course.segAt(-I.Game.s.p[2]).type, dist: -I.Game.s.p[2] };
   }, [+NF, PROF]);
   const prof = PROF ? (await cdp.send('Profiler.stop')).profile : { timeDeltas: [], samples: [], nodes: [] }, hp = PROF ? (await cdp.send('HeapProfiler.stopSampling')).profile : { head: { callFrame: {}, children: [] } };
-  // 行号 → src 文件
+   
   const lines = fs.readFileSync(file, 'utf8').split('\n'), marks = []; lines.forEach((l, i) => { const m = /^\/\/ ===== (\S+) =====/.exec(l); if (m) marks.push([i, m[1]]); });
   const where = ln => { let f = '?', b = 0; for (const [i, n] of marks) { if (i <= ln) { f = n; b = i; } else break; } return f + ':' + (ln - b); };
-  // CPU：按函数自耗时
+   
   const self = new Map(), dt = prof.timeDeltas, ids = prof.samples, byId = new Map(prof.nodes.map(n => [n.id, n])); let tot = 0;
   for (let i = 0; i < ids.length; i++) { const n = byId.get(ids[i]), k = (n.callFrame.functionName || '(anon)') + ' @' + (n.callFrame.url ? where(n.callFrame.lineNumber) : n.callFrame.functionName); self.set(k, (self.get(k) || 0) + dt[i]); tot += dt[i]; }
   const hot = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => [k, +(v / 1000 / res.nf).toFixed(4)]);
-  // 分配：按函数
+   
   const al = new Map(); (function walk(n) { const k = (n.callFrame.functionName || '(anon)') + ' @' + (n.callFrame.url ? where(n.callFrame.lineNumber) : ''); if (n.selfSize) al.set(k, (al.get(k) || 0) + n.selfSize); for (const c of n.children || []) walk(c); })(hp.head);
   const allocTop = [...al.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30);
   const out = { query: extra, rate: +RATE, boot, res, hot, allocTop };

@@ -3,7 +3,7 @@
   const send = action => window.webkit.messageHandlers.slope.postMessage(action);
   // Resolve high-contrast diagonals once per new eye, before the compositor
   // enlarges or reprojects it. U.res.zw is one texel of the uncropped source.
-  self.COLD_SMOKE.spatialPresentFragment = `
+  self.BYTO_ADVENTURE.spatialPresentFragment = `
 fn frag(v: VOut) -> FOut {
   var o: FOut;
   let uv: vec2f = mix(M.p.xy, M.p.zw, v.uv);
@@ -39,8 +39,8 @@ fn frag(v: VOut) -> FOut {
   return o;
 }`;
   XR.ok = true;
-  self.COLD_SMOKE.openSpace = () => send('open');
-  self.COLD_SMOKE.closeSpace = () => send('close');
+  self.BYTO_ADVENTURE.openSpace = () => send('open');
+  self.BYTO_ADVENTURE.closeSpace = () => send('close');
   const ready = UI.ready;
   UI.ready = () => { ready(); send('ready'); };
   let startingPinch = false, blockA = false, previousPad = {};
@@ -50,7 +50,7 @@ fn frag(v: VOut) -> FOut {
   const preference = 'cs.vision.bodyControls';
   try { XR.bodyControls = localStorage.getItem(preference) === 'on'; } catch {}
   function showMotionSetting() {
-    motionToggle.textContent = I18N.t(XR.bodyControls ? '身体动作控制 开' : '身体动作控制 关');
+    motionToggle.textContent = I18N.t(XR.bodyControls ? 'i18n_body_controls_on' : 'i18n_body_controls_off');
     motionToggle.setAttribute('aria-pressed', String(XR.bodyControls));
     motionToggle.classList.toggle('on', XR.bodyControls);
   }
@@ -70,17 +70,17 @@ fn frag(v: VOut) -> FOut {
   showMotionSetting();
   const axis = (v = 0) => Math.sign(v) * Math.max(0, Math.abs(v) - 0.12) / 0.88;
   let saving = false;
-  self.COLD_SMOKE.saveGamePhoto = async textureID => {
-    if (saving) return '正在保存';
+  self.BYTO_ADVENTURE.saveGamePhoto = async textureID => {
+    if (saving) return 'i18n_saving';
     saving = true;
     try {
       const result = await window.webkit.messageHandlers.metal.postMessage({ saveGamePhoto: textureID });
-      if (result === 'denied') return '请允许添加照片';
-      if (result !== 'saved') return '没能存到相册';
+      if (result === 'denied') return 'i18n_allow_adding_photos_in_settings';
+      if (result !== 'saved') return 'i18n_could_not_save_to_photos';
       Photo.shots++;
-      return '已存到相册';
+      return 'i18n_saved_to_photos';
     } catch (error) {
-      console.warn('photo', error); return '没能存到相册';
+      console.warn('photo', error); return 'i18n_could_not_save_to_photos';
     } finally { saving = false; }
   };
   function cancelJump() {
@@ -123,7 +123,7 @@ fn frag(v: VOut) -> FOut {
         } else if (shutter && !saving) {
           if (XR.photoMode) XR.photoMode.shutter = true;
           else Photo.snap(true);
-        } else if (XR.active && p.menu && !was.menu) self.COLD_SMOKE.closeSpace();
+        } else if (XR.active && p.menu && !was.menu) self.BYTO_ADVENTURE.closeSpace();
         return;
       }
       if (shutter && !p.menu && !UI.open && UI.state === 'run' && !App.swapping) {
@@ -136,7 +136,7 @@ fn frag(v: VOut) -> FOut {
         if (XR.active) XR.recentre(); else if (UI.state === 'title' || UI.state === 'run') XR.enter();
       }
       if (p.menu && !was.menu) {
-        if (XR.active) self.COLD_SMOKE.closeSpace();
+        if (XR.active) self.BYTO_ADVENTURE.closeSpace();
         else if (UI.open) UI.resume(); else UI.pause();
       }
       if (!UI.open && !Photo.on && !p.menu && UI.state === 'run') {

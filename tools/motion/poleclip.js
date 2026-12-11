@@ -1,5 +1,5 @@
-// 雪杖穿腿拆开看：穿多深、是哪根杖（弯内侧 / 弯外侧）、穿的是大腿还是小腿。
-//   node poleclip.js <构建>[,<构建>...] <场景>[,<场景>...]
+ 
+ 
 const A = require('./analyze.js'), fs = require('fs'), path = require('path'), v = A.v;
 const segD = (p0, p1, q0, q1) => { const u = v.sub(p1, p0), w0 = v.sub(q1, q0), w = v.sub(p0, q0), a = v.dot(u, u), b = v.dot(u, w0), c = v.dot(w0, w0), dd = v.dot(u, w), e = v.dot(w0, w), D = a * c - b * b; let s = D > 1e-9 ? (b * e - c * dd) / D : 0; s = Math.max(0, Math.min(1, s)); let t = c > 1e-9 ? (b * s + e) / c : 0; t = Math.max(0, Math.min(1, t)); s = a > 1e-9 ? Math.max(0, Math.min(1, (b * t - dd) / a)) : 0; return v.len(v.sub(v.add(p0, v.mul(u, s)), v.add(q0, v.mul(w0, t)))); };
 const [builds, scs] = process.argv.slice(2);

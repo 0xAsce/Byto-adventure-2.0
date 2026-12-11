@@ -1,9 +1,9 @@
 // renders the human lab to video frames and stills (run on a machine with a real GPU):
 //   node human/build.js && node human/tools/render.js <outdir>
 // needs playwright (npm i playwright) and ffmpeg on the PATH. Writes:
-//   人体_转台.mp4         the A-pose body turning once (skin)
-//   人体_姿势轮播.mp4     every stress pose in turn, skinning c, the camera turning slowly
-//   人体_蒙皮对比.png     six hard poses x skinning a / b / c (clay), the volume change under each
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execSync } = require('child_process');
 const out = path.resolve(process.argv[2] || 'human-renders'); fs.mkdirSync(out, { recursive: true });
 const page = 'file://' + path.resolve(__dirname, '..', 'dist', 'lab.html');

@@ -1,18 +1,18 @@
-// 真机测量页的页面内脚本（由 mkbench.js 拼到带钩子的游戏页后面，生成 tmp/perf-bench.html）。不改 src。
-// 手机或微信里打开 perf-bench.html，点「开始」，等一两分钟，点「复制结果」贴回来即可。
-// 量四样东西：
-//   A 开机各阶段耗时；
-//   B 每帧 JS（所有 draw 都不发，只跑游戏逻辑 + 地形滚动），看尖峰；
-//   C 关一项看整帧：每组管线轮流关掉，一帧画完后读回 1 个像素逼 GPU 做完再计时（不受 60 帧封顶的影响），两种分辨率各一遍；
-//   D 真实节奏：正常按屏幕刷新画 10 秒，记每帧间隔。
-// 走 WebGL2（钩子只包了 WebGL2 这一层）。页面同时报告这个浏览器有没有 WebGPU，好知道正式版在这里会走哪条路。
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 (function () {
   if (!/[?&]bench\b/.test(location.search)) return;
   const $ = (t, s, p) => { const e = document.createElement(t); if (s) e.style.cssText = s; if (p) p.appendChild(e); return e; };
   const box = $('div', 'position:fixed;inset:0;z-index:99999;background:rgba(10,14,20,.86);color:#e8eef5;font:14px/1.5 -apple-system,system-ui,sans-serif;padding:14px;overflow:auto;-webkit-user-select:text;user-select:text', document.body);
   const title = $('div', 'font-size:17px;font-weight:600;margin-bottom:6px', box); title.textContent = '雪迹 · 性能测量页';
   const info = $('div', 'opacity:.8;margin-bottom:10px', box); info.textContent = '点「开始」后请保持屏幕常亮、不要切走，约 1–3 分钟。结束后点「复制结果」，把文字贴给 Claude。';
-  // 第一批优化的三个开关（地形滚动分摊、模糊采样数、脚下网格密度）：地址里带 v-xxx=a 就是关掉（旧做法）。页面上给一个一键切换
+   
   const SW = ['pslice', 'mbtap', 'patchd'], OLD = SW.every(n => window.__int && window.__int.Variants.val[n] === 'a');
   { const ln = $('div', 'margin-bottom:10px', box), a = $('a', 'color:#9fe;text-decoration:underline', ln); ln.insertBefore(document.createTextNode(OLD ? '现在测的是：旧做法（三条优化关掉）。' : '现在测的是：新做法（三条优化打开）。'), a);
     a.textContent = OLD ? '换成新做法再测一遍' : '换成旧做法再测一遍'; a.href = location.pathname + '?' + location.search.replace(/^\?/, '').split('&').filter(x => x && !/^v-(pslice|mbtap|patchd)=/.test(x)).concat(SW.map(n => 'v-' + n + (OLD ? '=b' : '=a'))).join('&'); }
@@ -28,39 +28,39 @@
   const pct = (a, p) => { const s = Array.from(a).sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
   const f1 = x => (Math.round(x * 10) / 10).toFixed(1), f2 = x => (Math.round(x * 100) / 100).toFixed(2);
   const QUICK = /[?&]quick\b/.test(location.search);
-  // 开机测试（地址带 boottest）：只量开机，走正式版会走的后端（不强制 WebGL2）。再带 cold：每条着色器末尾加一段随机注释，
-  // 浏览器的着色器缓存就认不出来，等于"第一次打开"
+   
+   
   const BOOT = /[?&]boottest\b/.test(location.search), COLD = /[?&]cold\b/.test(location.search);
   copy.onclick = async () => { out.select(); let ok = false; try { await navigator.clipboard.writeText(out.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { } } copy.textContent = ok ? '已复制' : '复制失败，请长按文本框全选复制'; };
 
   async function run() {
     btn.disabled = true; btn.style.opacity = .4; const R = window.__benchR = { v: 6, when: new Date().toISOString() }, L = [];
     try {
-      // ---------- 环境
+       
       R.ua = navigator.userAgent; R.dpr = devicePixelRatio; R.screen = [screen.width, screen.height]; R.inner = [innerWidth, innerHeight];
       R.mem = navigator.deviceMemory || null; R.cores = navigator.hardwareConcurrency || null;
       R.webgpu = !!navigator.gpu; R.gpuAdapter = null;
       if (navigator.gpu) { try { const ad = await navigator.gpu.requestAdapter(); if (ad) { const i = ad.info || (ad.requestAdapterInfo ? await ad.requestAdapterInfo() : {}); R.gpuAdapter = [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(' / ') || '有，但不报名字'; } else R.gpuAdapter = '有 navigator.gpu，但拿不到适配器'; } catch (e) { R.gpuAdapter = '出错: ' + e.message; } }
-      // ---------- A 开机
+       
       say('A 开机中…'); await nap(50);
       const I = window.__int, P = window.__perf, st = [];
-      I.QS.delete('manual');           // 让开机像正式版那样每个阶段让出一帧（否则整个开机是一个长任务，手机浏览器可能判定页面无响应）；各阶段因此多出约 20 ms 的等待
+      I.QS.delete('manual');            
       const t0 = performance.now();
-      // 每个模块的 init 各花了多久（开机某一段特别慢时，看是哪个模块），以及它建了几条管线
+       
       const inits = []; for (const k of Object.keys(I)) { const m = I[k]; if (!m || typeof m.init !== 'function' || m.init.__t) continue; const f = m.init;
         m.init = function () { const a = performance.now(), n0 = P.pipes.length; try { return f.apply(this, arguments); } finally { inits.push([k, performance.now() - a, P.pipes.length - n0]); } }; m.init.__t = 1; }
       await I.boot((f, name) => { if (name) st.push([name, performance.now() - t0]); });
       R.inits = inits.filter(x => x[1] >= 5).sort((x, y) => y[1] - x[1]).map(x => [x[0], Math.round(x[1]), x[2]]);
-      R.loadMs = Math.round(t0);       // 从开始加载页面到开机开始（下载、解析这 2 MB 的脚本）
+      R.loadMs = Math.round(t0);        
       const total = performance.now() - t0; R.boot = { total: Math.round(total), stages: st.map((s, i) => [s[0], Math.round((i + 1 < st.length ? st[i + 1][1] : total) - s[1])]) };
       if (BOOT) {
         R.caps = { backend: I.App.gfx.caps.backend, renderer: I.Quality.gpu }; R.cold = COLD; R.quality = { tier: I.Quality.tier, why: I.Quality.why, gpu: I.Quality.gpu };
-        // 开机顺序 bootq b：开机后再补编的那批管线，什么时候全部编好（算在从开机开始的时间里）
+         
         R.bootq = I.Variants.val.bootq || '?'; const lp = Promise.resolve(I.App.later).then(() => { R.allMs = Math.round(performance.now() - t0); });
         const fr = []; for (let i = 0; i < 5; i++) { const a = performance.now(); window.__ski.frame(); await new Promise(r => requestAnimationFrame(r)); fr.push(Math.round(performance.now() - a)); }
         R.firstFrames = fr; await lp;
         const gp = (P.gpuPipes || []).filter(e => e.tDone); if (gp.length) { const first = Math.min(...gp.map(e => e.t0)), done = gp.map(e => e.tDone).sort((x, y) => x - y);
-          // 按编译好的先后排：每条和前一条编译好的时间差，近似它自己花的时间（浏览器一条一条编时成立）
+           
           const order = gp.slice().sort((x, y) => x.tDone - y.tDone); let prev = Math.max(first, order[0].t0);
           R.gpuPipes = order.map(e => { const own = e.tDone - Math.max(prev, e.t0); prev = e.tDone; return [e.name, Math.round(own), Math.round(e.tDone - first), e.len]; });
           R.gpuPipeSpan = Math.round(done[done.length - 1] - first); }
@@ -77,7 +77,7 @@
       window.__ski.sim(12, pilot, { draw: false });
       for (let i = 0; i < 8; i++) { frame(); P.syncNow(); }
       R.size0 = [I.Render.W, I.Render.H]; R.shadow = I.Render.shadowRes;
-      // ---------- B 每帧 JS（不发 draw）
+       
       say('B 每帧 JS…'); await nap(30);
       { const n = QUICK ? 240 : 900, fr = new Float32Array(n), gen = new Float32Array(n); P.skip = new Set(names.concat(['#mips']));
         for (let i = 0; i < n; i++) { const a = performance.now(); frame(); fr[i] = performance.now() - a; gen[i] = I.Terrain.lastGen || 0; if (i % 150 === 149) await nap(0); }
@@ -85,7 +85,7 @@
         R.js = { n, p50: +f2(med(fr)), p95: +f2(pct(fr, .95)), p99: +f2(pct(fr, .99)), max: +f1(pct(fr, 1)), mean: +f2(fr.reduce((s, x) => s + x, 0) / n), over8: fr.filter(x => x > 8).length, over16: fr.filter(x => x > 16.7).length, over33: fr.filter(x => x > 33.3).length,
           terrainFrames: withGen.length, terrainFrameMed: +f2(med(withGen)), plainFrameMed: +f2(med(noGen)), genPerFrame: Math.round(gen.reduce((s, x) => s + x, 0) / n) }; }
       for (let i = 0; i < 4; i++) { frame(); P.syncNow(); }
-      // ---------- C 关一项看整帧
+       
       const G = {
         '基准': [], '阴影通道全部': rx(/Shadow$/), '阴影里的滑雪者': ['skierShadow'], '阴影里的地形': ['terrainShadow'], '阴影里的树': ['treeCardShadow', 'treeShadow'],
         '地形': ['terrain'], '树卡片': ['treeCard'], '滑雪者': ['skier'], '天空': ['sky'],
@@ -107,7 +107,7 @@
         const base = med(T['基准']); R.knock.push({ w, h, base: +f2(base), rows: keys.map(k => [k, +f2(med(T[k])), +f2(base - med(T[k]))]) });
       }
       I.Render.resize(R.size0[0], R.size0[1]); for (let i = 0; i < 4; i++) { frame(); P.syncNow(); }
-      // ---------- D 真实节奏
+       
       say('D 按屏幕刷新画 10 秒…'); box.style.background = 'rgba(10,14,20,.25)';
       { const n = QUICK ? 180 : 600, iv = []; let last = 0;
         await new Promise(res => { const tick = now => { if (last) iv.push(now - last); last = now; frame(); if (iv.length < n) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
@@ -115,7 +115,7 @@
       box.style.background = 'rgba(10,14,20,.86)';
       }
     } catch (e) { R.error = String(e && e.message ? e.message : e).slice(0, 2000); }
-    // ---------- 结果
+     
     L.push('=== 雪迹性能测量 v7 ' + R.when + ' ===');
     L.push('浏览器: ' + R.ua); L.push(`屏幕 ${R.screen} 窗口 ${R.inner} 像素比 ${R.dpr} 内存 ${R.mem} GB 核 ${R.cores}`);
     L.push('WebGPU: ' + (R.webgpu ? '有（' + R.gpuAdapter + '）' : '没有'));

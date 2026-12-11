@@ -6,7 +6,7 @@ import Photos
 #endif
 
 final class MetalBridge: NSObject, WKScriptMessageHandlerWithReply {
-    private let renderQueue = DispatchQueue(label: "ColdSmoke.Metal", qos: .userInteractive)
+    private let renderQueue = DispatchQueue(label: "BytoAdventure.Metal", qos: .userInteractive)
     private let renderer: MetalRenderer
     private weak var presenter: UIViewController?
     private let url: URL

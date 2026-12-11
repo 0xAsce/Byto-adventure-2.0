@@ -1,5 +1,5 @@
-// 菜单 / 排行榜 UX 审查（2026-11-22）：现在的菜单流程截图 + 三个布局方案的示意图（mockup）。
-// 示意图不是游戏代码：只在截图时往真实画面上盖一层 DOM（用游戏自己的字体和颜色），游戏源码一行不改。
+ 
+ 
 // Headless only: never opens a window.
 //   node tools/menu-review-shots.js <out dir> [html] [only=<regex on shot names>]
 const PW = require('playwright'), chromium = PW[process.env.ENGINE || 'chromium'];
@@ -15,7 +15,7 @@ const CFG = [
 fs.mkdirSync(dir, { recursive: true });
 const metrics = {};
 
-// ---------------------------------------------------------------- the mockups (盖在真实画面上的一层)
+ 
 const ICON = {
   ring: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.6"/><path d="M10 1.8v1.6M10 16.6v1.6M1.8 10h1.6M16.6 10h1.6"/></svg>',
   cup: '<svg viewBox="0 0 20 20"><path d="M6 3.5h8v4a4 4 0 0 1-8 0z"/><path d="M6 5H3.5v1.2A2.8 2.8 0 0 0 6.3 9M14 5h2.5v1.2A2.8 2.8 0 0 1 13.7 9M10 11.5v3M7 16.5h6"/></svg>',
@@ -77,11 +77,11 @@ const LIST = (n, meAt) => {
 };
 const BOARD = (n, meAt, h) => '<h5>' + (h || 'RANKING · 排行榜') + '</h5><div class="tabs"><b class="on">速降线</b><b>越野线</b><b>滑雪时长</b></div><div class="tabs"><b class="on">今日</b><b>本周</b><b>总榜</b></div>' + LIST(n, meAt) + '<div class="demo" style="margin-top:6px">演示数据</div>';
 const MOCK = {
-  // A 最小改动：首页按钮行加「排行榜」；菜单里排行榜提到前面，一屏放下不用下滑
+   
   A1: c => `<div class="cta"><span class="go">自由滑</span><div class="row"><span class="sm">${ICON.ring}挑战</span><span class="sm hot">${ICON.cup}排行榜<i class="new">新</i></span><span class="sm">${ICON.cam}视角</span><span class="sm">${ICON.keys}操作</span></div></div>`,
   A2: c => `<div class="scrim"></div><div class="nav"><span class="back">‹ 返回</span><div class="k">PAUSED · 暂停</div><p class="go">继续滑</p><p>挑战</p><p class="on">排行榜</p><p>拍照</p><i class="sep"></i><p>视角</p><p>滑过的山</p><p>分享</p><i class="sep"></i><p class="s">设置与操作</p><p class="s">回到山顶</p></div>
     <div class="panel" style="position:absolute;left:clamp(220px,30%,340px);right:calc(var(--gr) + 8px);top:calc(var(--gt) + 46px);bottom:var(--gb);padding:14px 18px;overflow:hidden">${BOARD(c.vh < 500 ? 3 : 8, 12)}</div>`,
-  // B 推荐：首页两个一样大的入口（自由滑 / 挑战），右上角直接摆今日榜；挑战面板里左边选线、右边就是这条线的榜
+   
   B1: c => `<div class="panel tease"><h5>今日 · 寒烟山速降线</h5>${LIST(3, 12)}<div class="more">看全部排行 ›</div><div class="demo">演示数据</div></div>
     <div class="cta"><div class="row"><span class="go">${ICON.ski}自由滑</span><span class="go2">${ICON.ring}挑战</span></div><div class="row"><span class="sm">${ICON.cup}排行榜</span><span class="sm">${ICON.cam}视角</span><span class="sm">${ICON.gear}设置</span></div></div>`,
   B2: c => `<div class="scrim"></div><div class="panel" style="position:absolute;left:calc(var(--gl) + 10px);right:calc(var(--gr) + 10px);top:calc(var(--gt) + 40px);bottom:calc(var(--gb) - 4px);padding:12px 16px;display:flex;gap:18px">
@@ -90,7 +90,7 @@ const MOCK = {
     <div style="flex:1;min-width:0;border-left:1px solid var(--hair);padding-left:16px;overflow:hidden"><h5>速降线 · 排行榜</h5><div class="tabs"><b class="on">今日</b><b>本周</b><b>总榜</b></div>${LIST(c.vh < 500 ? 4 : 8, 12)}<div class="demo" style="margin-top:4px">演示数据</div></div></div>`,
   B3: c => `<div class="scrim"></div><div class="nav"><span class="back">‹ 返回</span><div class="k">PAUSED · 暂停</div><p class="go">继续滑</p><p>重来这条线</p><p class="on">排行榜</p><p>拍照</p><p>回到山顶</p><div class="icons"><span>${ICON.cam}视角</span><span>${ICON.gear}设置</span></div></div>
     <div class="panel" style="position:absolute;left:clamp(230px,32%,360px);right:calc(var(--gr) + 8px);top:calc(var(--gt) + 46px);bottom:var(--gb);padding:14px 18px;overflow:hidden">${BOARD(c.vh < 500 ? 3 : 8, 12)}</div>`,
-  // C 大厅：首页底下四个一样大的格子，排行榜是其中一格，点开是整页
+   
   C1: c => `<div class="cta"><div class="row" style="gap:12px"><span class="tile g">${ICON.ski}自由滑</span><span class="tile">${ICON.ring}挑战</span><span class="tile">${ICON.cup}排行榜<small>今日 第 12 名</small></span><span class="tile">${ICON.me}我的<small>山 · 设置</small></span></div></div>`,
   C2: c => `<div class="scrim"></div><div class="panel" style="position:absolute;left:calc(var(--gl) + 10px);right:calc(var(--gr) + 10px);top:calc(var(--gt) + 40px);bottom:calc(var(--gb) - 4px);padding:12px 18px;overflow:hidden"><span class="back">‹ 返回</span>${BOARD(c.vh < 500 ? 3 : 9, 12, '排行榜')}</div>`,
 };
@@ -101,7 +101,7 @@ const MOCK = {
     const ctx = await b.newContext({ viewport: { width: c.vw, height: c.vh }, isMobile: c.touch, hasTouch: c.touch, locale: 'zh-CN', deviceScaleFactor: 2 });
     const pg = await ctx.newPage();
     await pg.addInitScript(c => {
-      localStorage.setItem('coldsmoke.lang', 'zh');
+      localStorage.setItem('byto.lang', 'zh');
       const s = c.safe, st = document.createElement('style');
       st.textContent = '#app{--sl:' + s.l + 'px!important;--sr:' + s.r + 'px!important;--st:' + s.t + 'px!important;--sb:' + s.b + 'px!important}';
       document.addEventListener('DOMContentLoaded', () => {
@@ -136,7 +136,7 @@ const MOCK = {
     });
     const titleBtns = () => pg.evaluate(() => [...document.querySelectorAll('#title button')].filter(b => !b.hidden && b.offsetParent).map(b => { const q = b.getBoundingClientRect(); return { t: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height) }; }));
 
-    // ---- 现在
+     
     m.titleButtons = await titleBtns();
     await shot('now1_首页');
     await pg.evaluate(() => __rings.pickOpen(true)); await pg.waitForTimeout(1200); await shot('now2_首页挑战面板');
@@ -156,7 +156,7 @@ const MOCK = {
     }
     await pg.evaluate(() => { const d = document.getElementById('mk'); if (d) d.remove(); document.getElementById('app').classList.remove('mkt'); });
 
-    // ---- 现在：滑起来以后
+     
     await pg.evaluate(() => __ski.ui().go());
     await pg.waitForFunction(() => __ski.ui().state === 'run', null, { timeout: 240000 });
     await pg.waitForTimeout(3000);

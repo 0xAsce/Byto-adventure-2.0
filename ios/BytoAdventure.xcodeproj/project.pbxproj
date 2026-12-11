@@ -10,7 +10,7 @@
 		BA153BC81101421FAF001010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BA153BC81101421FAF001011 /* Assets.xcassets */; };
 		BA153BC81101421FAF001012 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = BA153BC81101421FAF001013 /* AppIcon.icon */; };
 		58BB12DC95ABDC35C21F44A7 /* MetalBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FE7269C8F3E3B20A691B42 /* MetalBridge.swift */; };
-		A4C11EC07E4ED715DA580D22 /* ColdSmokeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8F9555D064E876CFB42768 /* ColdSmokeApp.swift */; };
+		A4C11EC07E4ED715DA580D22 /* BytoAdventureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8F9555D064E876CFB42768 /* BytoAdventureApp.swift */; };
 		BA153BC81101421FAF001002 /* GameControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA153BC81101421FAF001001 /* GameControls.swift */; };
 		BB153BC81101421FAF001002 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB153BC81101421FAF001001 /* CameraPicker.swift */; };
 		BC153BC81101421FAF001002 /* PauseMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC153BC81101421FAF001001 /* PauseMenu.swift */; };
@@ -27,12 +27,12 @@
 		512443848E55130731A8E58A /* window.css */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.css; path = window.css; sourceTree = "<group>"; };
 		52FE7269C8F3E3B20A691B42 /* MetalBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MetalBridge.swift; sourceTree = "<group>"; };
 		9F4EDDD2104E8467366ECEBF /* metal-shaders.js */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.javascript; path = "metal-shaders.js"; sourceTree = "<group>"; };
-		AF8F9555D064E876CFB42768 /* ColdSmokeApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ColdSmokeApp.swift; sourceTree = "<group>"; };
+		AF8F9555D064E876CFB42768 /* BytoAdventureApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BytoAdventureApp.swift; sourceTree = "<group>"; };
 		BA153BC81101421FAF001001 /* GameControls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameControls.swift; sourceTree = "<group>"; };
 		BB153BC81101421FAF001001 /* CameraPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		BC153BC81101421FAF001001 /* PauseMenu.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PauseMenu.swift; sourceTree = "<group>"; };
 		BA153BC81101421FAF001003 /* game-controls.js */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.javascript; path = "game-controls.js"; sourceTree = "<group>"; };
-		CBDB97E4BFF7FABAE3AA431C /* ColdSmoke.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ColdSmoke.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CBDB97E4BFF7FABAE3AA431C /* BytoAdventure.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BytoAdventure.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D461D209A1DDCA0BD5133ED3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		D8DCAD455FCECEBC49E71319 /* MetalRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MetalRenderer.swift; sourceTree = "<group>"; };
 		FAB67DF8914546C3AB40E5E3 /* GameController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GameController.swift; sourceTree = "<group>"; };
@@ -63,7 +63,7 @@
 			children = (
 				BA153BC81101421FAF001011 /* Assets.xcassets */,
 				BA153BC81101421FAF001013 /* AppIcon.icon */,
-				AF8F9555D064E876CFB42768 /* ColdSmokeApp.swift */,
+				AF8F9555D064E876CFB42768 /* BytoAdventureApp.swift */,
 				FAB67DF8914546C3AB40E5E3 /* GameController.swift */,
 				BA153BC81101421FAF001001 /* GameControls.swift */,
 				BB153BC81101421FAF001001 /* CameraPicker.swift */,
@@ -77,7 +77,7 @@
 		739C9BB66C09B59817E7699E /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CBDB97E4BFF7FABAE3AA431C /* ColdSmoke.app */,
+				CBDB97E4BFF7FABAE3AA431C /* BytoAdventure.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,9 +115,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D4679796B92AA1FDE60B65CB /* ColdSmoke */ = {
+		D4679796B92AA1FDE60B65CB /* BytoAdventure */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00A5478124703B83E7483423 /* Build configuration list for PBXNativeTarget "ColdSmoke" */;
+			buildConfigurationList = 00A5478124703B83E7483423 /* Build configuration list for PBXNativeTarget "BytoAdventure" */;
 			buildPhases = (
 				A370C4C31728EE9DD8E85E74 /* Bundle offline game */,
 				8BA335E088C2F47138DD27B0 /* Sources */,
@@ -128,9 +128,9 @@
 			);
 			dependencies = (
 			);
-			name = ColdSmoke;
-			productName = ColdSmoke;
-			productReference = CBDB97E4BFF7FABAE3AA431C /* ColdSmoke.app */;
+			name = BytoAdventure;
+			productName = BytoAdventure;
+			productReference = CBDB97E4BFF7FABAE3AA431C /* BytoAdventure.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -147,7 +147,7 @@
 					};
 				};
 			};
-			buildConfigurationList = FEFF352FC374927F942C3E53 /* Build configuration list for PBXProject "ColdSmoke" */;
+			buildConfigurationList = FEFF352FC374927F942C3E53 /* Build configuration list for PBXProject "BytoAdventure" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -160,7 +160,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D4679796B92AA1FDE60B65CB /* ColdSmoke */,
+				D4679796B92AA1FDE60B65CB /* BytoAdventure */,
 			);
 		};
 /* End PBXProject section */
@@ -216,7 +216,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A4C11EC07E4ED715DA580D22 /* ColdSmokeApp.swift in Sources */,
+				A4C11EC07E4ED715DA580D22 /* BytoAdventureApp.swift in Sources */,
 				C0822653B1377A96137F49D9 /* GameController.swift in Sources */,
 				BA153BC81101421FAF001002 /* GameControls.swift in Sources */,
 				BB153BC81101421FAF001002 /* CameraPicker.swift in Sources */,
@@ -308,8 +308,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = xyz.huisky.coldsmoke;
-				PRODUCT_NAME = ColdSmoke;
+				PRODUCT_BUNDLE_IDENTIFIER = club.startcoding.byto;
+				PRODUCT_NAME = BytoAdventure;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -336,8 +336,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = xyz.huisky.coldsmoke;
-				PRODUCT_NAME = ColdSmoke;
+				PRODUCT_BUNDLE_IDENTIFIER = club.startcoding.byto;
+				PRODUCT_NAME = BytoAdventure;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -401,7 +401,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00A5478124703B83E7483423 /* Build configuration list for PBXNativeTarget "ColdSmoke" */ = {
+		00A5478124703B83E7483423 /* Build configuration list for PBXNativeTarget "BytoAdventure" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7D0BD9B9157DBC54191E73F5 /* Release */,
@@ -410,7 +410,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FEFF352FC374927F942C3E53 /* Build configuration list for PBXProject "ColdSmoke" */ = {
+		FEFF352FC374927F942C3E53 /* Build configuration list for PBXProject "BytoAdventure" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				72245CF7CEC8784ADC4D70B2 /* Debug */,

@@ -220,7 +220,7 @@ const Director = (() => {
   // the montage's corner label: drawn as DOM over the canvas for the preview, and stamped by the driver (ffmpeg) for the recording
   let lab = null;
   function drawLabel() {
-    if (!lab) { lab = document.createElement('div'); lab.style.cssText = 'position:fixed;left:3.2vw;bottom:5vh;font:500 2.2vh/1 "Noto Serif SC",serif;letter-spacing:.3em;color:#fff;opacity:.85;text-shadow:0 0 1.5vh rgba(0,0,0,.4);z-index:99;pointer-events:none;visibility:visible!important'; document.body.appendChild(lab); }
+    if (!lab) { lab = document.createElement('div'); lab.style.cssText = 'position:fixed;left:3.2vw;bottom:5vh;font:500 2.2vh/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.3em;color:#fff;opacity:.85;text-shadow:0 0 1.5vh rgba(0,0,0,.4);z-index:99;pointer-events:none;visibility:visible!important'; document.body.appendChild(lab); }
     if (lab.textContent !== D.label) lab.textContent = D.label;
   }
 

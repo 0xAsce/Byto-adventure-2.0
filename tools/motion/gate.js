@@ -1,9 +1,9 @@
-// 门槛：一个改动能不能进，先过这把尺。读 analyze.js --json 的两份结果（候选、基线），只比它们共有的场景。
-// 规则分两类：
-//   “不许变差”（任何一条不过，退出码 1）：突变次数、穿模、小腿在靴子里的角度，都不能比基线差出容差。
-//   “目标”（只打印达没达到，不影响退出码）：2026-11-16 动作评审定下的数字。
-//   node tools/motion/gate.js <候选_summary.json> [<基线.json>]        基线默认是本目录的 baseline.json
-//   node tools/motion/gate.js --slim <某个_summary.json> > baseline.json   把一份结果瘦身成基线（只留门槛用得到的数字）
+ 
+ 
+ 
+ 
+ 
+ 
 const fs = require('fs'), path = require('path');
 if (process.argv[2] === '--slim') {
   const D = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), o = {};
@@ -18,7 +18,7 @@ const ids = Object.keys(B).filter(id => C[id]); if (!ids.length) { console.log('
 const G = ['腿', '躯干', '头', '手臂', '雪杖', '雪板', '整体朝向'];
 const secs = d => ids.reduce((a, id) => a + d[id].secs, 0);
 const perMin = (d, gs) => ids.reduce((a, id) => a + gs.reduce((b, g) => b + d[id].groups[g], 0) * d[id].secs / 60, 0) / (secs(d) / 60);
-const count = (d, id) => Math.round(G.reduce((b, g) => b + d[id].groups[g], 0) * d[id].secs / 60);      // 这个场景里一共几次
+const count = (d, id) => Math.round(G.reduce((b, g) => b + d[id].groups[g], 0) * d[id].secs / 60);       
 const clip = (d, re) => { let fr = 0, n = 0; for (const id of ids) { n += d[id].secs * 60; for (const k in d[id].clip) if (re.test(k)) fr += d[id].clip[k].frames; } return 100 * fr / n; };
 const boot = (d, k) => Math.max(...ids.map(id => d[id].coord.boot[k]));
 let bad = 0; const f = (x, k = 1) => (+x).toFixed(k);

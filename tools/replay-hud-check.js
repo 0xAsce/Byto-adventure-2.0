@@ -1,4 +1,4 @@
-// 回放画面自测 (headless, playwright's own Chromium, no window, nothing drawn): while a line is skied, the top of the screen (#rline: the
+ 
 // clock, the rings) is written down frame by frame; then the replay plays the run back and, at each frame of the run, the same place must
 // say the same thing; the replay's own copy of the clock must be gone; leaving the replay puts the screen back as the run left it.
 //   node tools/replay-hud-check.js

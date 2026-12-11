@@ -1,7 +1,7 @@
 // Rides a challenge line from the gate to the finish with a test pilot and says whether it can be skied: time, rings through / missed,
 // trees hit, how long the skier crawled (under 3 m/s) and where. Physics only (sim with draw off), no picture, playwright's own Chromium,
 // headless, no window. node tools/line-ride.js <out.json> [line=x] [diffs=b]
-// The pilot looks 10 m + 0.9 s ahead: on 越野线 at the line's own way (RG.xPlan().path), on 速降线 at the next ring; within 30 m of a ring it
+ 
 // aims at the ring; it steers round any trunk on the way, as __ski.pilot does.
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'line-ride.json'), line = process.argv[3] || 'x', diffs = (process.argv[4] || 'b').split('');

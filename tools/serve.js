@@ -16,4 +16,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(port, () => console.log(`Cold Smoke on http://localhost:${port}/`));
+}).listen(port, () => console.log(`BYTO Adventure on http://localhost:${port}/`));

@@ -1,4 +1,4 @@
-# How Cold Smoke is built
+# How BYTO Adventure is built
 
 [README](../README.md) · English notes for people reading or changing the code.
 
@@ -9,7 +9,7 @@ Mid-range phones are looked after by the Quality levels below.
 
 ## Build
 
-`build.js` concatenates `src/*.js` (in file-name order) into `template.html` and writes `dist/index.html` (an HTML fragment, for hosts that add their own document) and `dist/dev.html` (the same page as a full document; use this one anywhere else). Query parameters: `backend=webgl2` forces the fallback renderer; `lang=zh|en` picks the language; `v-<name>=<id>` picks a Variant; `nebres`, `cloudres`, `vistares`, `cityres` set bake resolutions. `dev` (or a path ending in `/dev`, which `tools/serve.js` serves as the game) opens developer mode. The 小红书 build sets `COLD_SMOKE.noDev` and ignores both.
+`build.js` concatenates `src/*.js` (in file-name order) into `template.html` and writes `dist/index.html` (an HTML fragment, for hosts that add their own document) and `dist/dev.html` (the same page as a full document; use this one anywhere else). Query parameters: `backend=webgl2` forces the fallback renderer; `lang=zh|en` picks the language; `v-<name>=<id>` picks a Variant; `nebres`, `cloudres`, `vistares`, `cityres` set bake resolutions. `dev` (or a path ending in `/dev`, which `tools/serve.js` serves as the game) opens developer mode. The 小红书 build sets `BYTO_ADVENTURE.noDev` and ignores both.
 
 ## How it is put together
 
@@ -37,7 +37,7 @@ The game also ships as a 小红书 小工具 (创作服务平台 → Builder Hub
 
 - `node tools/build-xhs.js` writes `dist-xhs/` (`index.html`, `app.js`, `fonts/`) and `dist-xhs.zip`, the file to upload. It takes the same `src/` and `template.html` as `build.js` and changes this much:
   - it leaves out `20_director.js`, the web-font loader, and every block in `src/` marked `/*web{*/ … /*}web*/`. Those blocks hold device orientation and the request for the whole screen, which the container forbids. Keep such code inside these markers;
-  - it lowers the syntax with esbuild (`npx esbuild@0.24.2`, target chrome61) and puts `xhs/polyfills.js` in front. That file adds `.at`, `.flat`, `.flatMap` and `Object.fromEntries`, and sets `self.COLD_SMOKE`: no tilt (the title page says to drag), and a first drawing buffer of at most 1.5 dpr and about 2 million pixels;
+  - it lowers the syntax with esbuild (`npx esbuild@0.24.2`, target chrome61) and puts `xhs/polyfills.js` in front. That file adds `.at`, `.flat`, `.flatMap` and `Object.fromEntries`, and sets `self.BYTO_ADVENTURE`: no tilt (the title page says to drag), and a first drawing buffer of at most 1.5 dpr and about 2 million pixels;
   - it gives each CSS `clamp()` / `min()` / `max()` / `inset` declaration a value Chrome 61 can read. A custom property gets its plain value written in place, and its modern value is set again inside `@supports`;
   - it refuses to zip if a container rule is broken.
 - Leaderboards (`src/19b_rank.js`): inside the container only, the menu gets 排行榜 with three rankings, each as 今日 / 本周 / 总榜: 极速 (board 1, km/h), 最远飞行 (board 2, m) and 滑雪时长 (minutes skied: boards 3 / 4 / 5 hold today's, this week's and the all-time total, since the platform keeps a best, not a sum; totals are kept with setStorage), and the day card adds today's places. It uses `submitScore` / `getRankList` / `getMyRank` (client 9.51+, still 内测). **When uploading, tick 「用户头像昵称授权」**, or the platform answers 1005 and the entry hides itself. Scores go up only when they beat today's sent best, at most every 30 s; lists are cached 45 s. Outside 小红书 (no `window.xhs`) none of it shows.
@@ -67,7 +67,7 @@ The game also ships as a 小红书 小工具 (创作服务平台 → Builder Hub
 
 The installed visionOS app (`visionos/`) supplies native ARKit device anchors, CompositorServices per-view transforms and projections, and spatial pinch events to this same rig. No WebXR session, camera permission or network service is needed. The lodge retains the WKWebView that runs the simulation when its window is hidden. Its controls, settings, photo preview and instruments are SwiftUI views. In immersive mode a separate plain system window shows the instruments below the sightline. Game-state changes reach that window independently of eye resolution. The WebXR canvas panel is only created in the browser. The native renderer draws each eye directly with its off-axis projection. Terrain, sky and atmospheric effects use the same optical offset. The resolution governor spends its pixel budget on the visible viewport, up to the viewport's own dimensions. Metal publishes a completed color/depth pair per view, with the source anchor, and the compositor can present it again while the game renders its next pair. The presentation shader converts the game's forward depth into the drawable's reverse depth using both sets of clipping planes.
 
-To exercise the port, run the Debug scheme on Apple Vision Pro with launch argument `-SlopeSmoke`. The test uses Apple's writable extended-gamepad profile for analog steering, tuck, charge, release and menu transitions, plus synthetic spatial pinch states. Look for `Vision smoke passed` under the `xyz.huisky.coldsmoke.vision` logging subsystem. The simulator may supply only one view; binocular optics, sustained headset frame rate and physical controller latency require device testing.
+To exercise the port, run the Debug scheme on Apple Vision Pro with launch argument `-SlopeSmoke`. The test uses Apple's writable extended-gamepad profile for analog steering, tuck, charge, release and menu transitions, plus synthetic spatial pinch states. Look for `Vision smoke passed` under the `club.startcoding.byto.vision` logging subsystem. The simulator may supply only one view; binocular optics, sustained headset frame rate and physical controller latency require device testing.
 
 ## Look and feel choices (read before changing the look)
 

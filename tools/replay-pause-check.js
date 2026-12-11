@@ -1,4 +1,4 @@
-// 回放暂停自测 (headless, playwright's own Chromium, no window): a short run is recorded, then played back. While it plays the rings'
+ 
 // clock moves (their grains flow; it is the run's own recorded clock, so in this test, whose run was stepped faster than real time, it
 // moves less than 1 s a second) and the sound is up; paused, the clock stands still and the whole sound is faded out; played again,
 // both come back; leaving the replay puts the sound back.   node tools/replay-pause-check.js

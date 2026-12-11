@@ -1,7 +1,7 @@
 // The window and the instruments are system views. Send only changed display
 // values. All actions still enter the same game as the Xbox and Web controls.
 (() => {
-  self.COLD_SMOKE.nativeSpatialUI = true;
+  self.BYTO_ADVENTURE.nativeSpatialUI = true;
   const byID = id => document.getElementById(id);
   const text = id => byID(id)?.textContent.trim() || '';
   const visible = id => byID(id)?.classList.contains('on');
@@ -23,8 +23,8 @@
       const t = (zh, en) => settings.english ? en : zh;
       settings.help = [
         { title: t('左摇杆','Left stick'), detail: t('转向和调整重心','Steer and shift weight') },
-        { title: 'A · RT', detail: I18N.t('按住 A 蓄力，松开起跳 · RT 加速') },
-        { title: 'Y · Menu', detail: I18N.t('Y 校准正前方 · 菜单键退出') }
+        { title: 'A · RT', detail: I18N.t('i18n_hold_a_to_charge_release_to_jump_rt_to_tuc') },
+        { title: 'Y · Menu', detail: I18N.t('i18n_y_to_recenter_menu_to_leave') }
       ];
     }
     else direct = false;
@@ -53,7 +53,7 @@
     if (id === 'reload') { location.reload(); return; }
     if (!App.ready) return;
     if (id === 'space') { XR.enter(); return; }
-    if (id === 'exit') { self.COLD_SMOKE.closeSpace(); return; }
+    if (id === 'exit') { self.BYTO_ADVENTURE.closeSpace(); return; }
     if (['jump','tuck','ph-up','ph-dn'].includes(id)) {
       byID(id).dispatchEvent(new PointerEvent(phase === 'down' ? 'pointerdown' : 'pointerup',
         { pointerId: -20, pointerType: 'touch', bubbles: true, cancelable: true }));
@@ -78,5 +78,5 @@
     }
     state(true);
   };
-  self.COLD_SMOKE.previewGamePhoto = () => window.webkit.messageHandlers.metal.postMessage({ previewGamePhoto: true });
+  self.BYTO_ADVENTURE.previewGamePhoto = () => window.webkit.messageHandlers.metal.postMessage({ previewGamePhoto: true });
 })();

@@ -1,17 +1,17 @@
-// 动作分析器：读 record.js 的输出，算三类指标。
-//   A 流畅度：每根骨头方向 / 每个关节角里“人做不出来的快变化”（10 Hz 以上的部分），超过阈值记一次“突变”；并标出突变发生时游戏在做什么。
-//   B 真实度：按转弯周期归一后，膝、髋、躯干等角度和真实滑雪数据的目标范围对比。
-//   C 穿模：胶囊体之间的最小间距（杖和腿、手和身体、两膝、两板、板和雪面）。
-//   node tools/motion/analyze.js [录制目录=tools/motion/out/cand] [--json 输出.json] [--csv 目录]
+ 
+ 
+ 
+ 
+ 
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), dir = args[0] && !args[0].startsWith('--') ? args[0] : path.join(__dirname, 'out', 'cand');
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null, csvDir = args.includes('--csv') ? args[args.indexOf('--csv') + 1] : null;
 const FS = 60, D2R = Math.PI / 180, R2D = 180 / Math.PI;
-// ---- 阈值（依据见 README.md）
-const FC = 10;            // Hz：人主动动作的频率上限取 10 Hz（步态里 99% 以上的功率在第 7 次谐波以下，约 6–7 Hz，Winter；用真人动捕（CMU）定过标：同一把尺每分钟 8 次左右，见 README.md）
-const THR_DEG = 1.5;      // 度：10 Hz 以上的残差超过这个值记一次“突变”
-const THR_MM = 6;         // 毫米：手、头、髋的位置同理
-const GAP = 0.15;         // 秒：相隔不到这么久的算同一次
+ 
+const FC = 10;             
+const THR_DEG = 1.5;       
+const THR_MM = 6;          
+const GAP = 0.15;          
 
 const v = {
   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
@@ -19,7 +19,7 @@ const v = {
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
 };
 const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, v.dot(v.norm(a), v.norm(b))))) * R2D;
-// 零相位低通（二阶 Butterworth 正反各滤一遍 = 四阶，不引入延迟）
+ 
 function lowpass(x, fc = FC, fs = FS) {
   const n = x.length; if (n < 8) return x.slice();
   const w = Math.tan(Math.PI * fc / fs), k = Math.SQRT2 * w, d = 1 + k + w * w, b0 = w * w / d, b1 = 2 * b0, b2 = b0, a1 = 2 * (w * w - 1) / d, a2 = (1 - k + w * w) / d;
@@ -37,7 +37,7 @@ function load(f) {
   return d;
 }
 
-// ---- 每帧的量：标量角（度）、方向向量、位置（米）
+ 
 function series(d) {
   const n = d.n, S = { deg: {}, dir: {}, pos: {} }, mk = () => new Array(n);
   const degK = ['kneeL', 'kneeR', 'hipFlexL', 'hipFlexR', 'elbowL', 'elbowR', 'shoulderL', 'shoulderR', 'trunkPitch', 'trunkRoll', 'pelvisYaw', 'chestYaw', 'twist', 'headYaw', 'headPitch', 'edgeL', 'edgeR', 'ankleL', 'ankleR'];
@@ -55,7 +55,7 @@ function series(d) {
       S.deg['elbow' + sd][i] = ang(v.sub(el, sh), v.sub(wr, el));
       S.deg['shoulder' + sd][i] = ang(v.sub(el, sh), v.mul(t2Y, -1));
       S.deg['edge' + sd][i] = Math.atan2(fX[1], Math.hypot(fX[0], fX[2])) * R2D * -1;
-      // 踝：小腿相对雪板法线的前倾（靴子里的角度）
+       
       { const shn = v.norm(v.sub(kn, an)), fY = v.cross(fZ, fX); S.deg['ankle' + sd][i] = Math.atan2(-v.dot(shn, fZ), v.dot(shn, fY)) * R2D; }
       S.dir['thigh' + sd][i] = v.norm(v.sub(kn, hip)); S.dir['shin' + sd][i] = v.norm(v.sub(an, kn));
       S.dir['uarm' + sd][i] = v.norm(v.sub(el, sh)); S.dir['farm' + sd][i] = v.norm(v.sub(wr, el));
@@ -74,9 +74,9 @@ function series(d) {
   return S;
 }
 
-// ---- 这一帧游戏在做什么（给突变归因用）
+ 
 function context(d) {
-  const n = d.n, marks = [];       // [帧, 标签]
+  const n = d.n, marks = [];        
   const add = (i, tag) => marks.push([i, tag]);
   for (const e of d.ev) { const i = Math.round(e[0] * FS); add(i, { land: '落地', takeoff: '离地', pole: '撑杖入雪', crash: '撞树/石', brush: '擦树', rustle: '擦树', trick: '空中动作开始', push: '出发', near: null }[e[1]] || null); }
   for (let i = 1; i < n; i++) {
@@ -93,19 +93,19 @@ function context(d) {
   return { marks, state, near };
 }
 
-// ---- A 流畅度
+ 
 const SNOW_PAD = 4, SNOW_END = 15, LEG_DOF = /^(p_)?(knee|ankle|ski|shin|thigh|hipFlex|foot)[LR]$/;
 function smooth(d, S) {
   const n = d.n, ctx = context(d), res = { dofs: {}, jolts: [] }, php = params(d);
   const events = (hp, thr) => { const ev = []; let last = -1e9; for (let i = 2; i < n - 2; i++) if (hp[i] > thr) { if (i - last > GAP * FS) ev.push({ i, m: hp[i] }); else if (hp[i] > ev[ev.length - 1].m) { ev[ev.length - 1].m = hp[i]; ev[ev.length - 1].i = i; } last = i; } return ev; };
-  // 雪面自己在动的帧（2026-11-18，用户定“只算无故的抖”）：录制里有每块板下真实雪面相对人物板面的高度（d.snw：板头、脚下、板尾）。
-  // 用量关节的同一把尺量它：雪面的俯仰过 10 Hz 高通后超过 1.5°，或脚下雪面高度超过 6 mm，就是雪面自己折弯了（跳台入口、蘑菇、台沿）。
-  // 这些帧前后 SNOW_PAD 帧里、人在雪上时，腿和板的突变记到 res.snow（跟着雪面动），不记到 res.jolts。上半身照旧。没有 d.snw 的旧录制不受影响。
+   
+   
+   
   const snowAt = new Uint8Array(n); res.snow = [];
   if (d.snw && d.snw.length === n) for (const k of [0, 1]) {
     const pt = d.snw.map(r => Math.atan2(r[k][2] - r[k][0], 1.5) * R2D), hm = d.snw.map(r => r[k][1] * 1000), lp = lowpass(pt), lh = lowpass(hm);
-    // （板头、板尾下的雪面各自也看：雪面在板头下一帧抬 4 厘米（27 m/s 过一道坎）时整块板的俯仰只变 1.5° 上下，刚好量不出。两端用 15 mm：
-    // 人物自己的板面晃 0.5° 在板端就是 6.5 mm，不能算成雪面在动）
+     
+     
     const ef = d.snw.map(r => r[k][0] * 1000), er = d.snw.map(r => r[k][2] * 1000), lf = lowpass(ef), lr = lowpass(er);
     for (let i = 0; i < n; i++) if (!(d.flag[i] & 1) && (Math.abs(pt[i] - lp[i]) > THR_DEG || Math.abs(hm[i] - lh[i]) > THR_MM || Math.abs(ef[i] - lf[i]) > SNOW_END || Math.abs(er[i] - lr[i]) > SNOW_END)) for (let q = Math.max(0, i - SNOW_PAD); q <= Math.min(n - 1, i + SNOW_PAD); q++) snowAt[q] = 1; }
   const put = (name, kind, hp, raw, thr, unit) => {
@@ -126,13 +126,13 @@ function smooth(d, S) {
   }
   for (const k in S.pos) {
     const x = S.pos[k], c = [0, 1, 2].map(j => lowpass(x.map(q => q[j]))), hp = x.map((q, i) => Math.hypot(q[0] - c[0][i], q[1] - c[1][i], q[2] - c[2][i]) * 1000);
-    const a = x.map((q, i) => i > 1 ? v.len(v.add(v.sub(q, v.mul(x[i - 1], 2)), x[i - 2])) * 1000 : 0);      // 位置二阶差分，毫米/帧²
+    const a = x.map((q, i) => i > 1 ? v.len(v.add(v.sub(q, v.mul(x[i - 1], 2)), x[i - 2])) * 1000 : 0);       
     put(k, 'pos', hp, { d2P99: pct(a, 0.99), d2Max: Math.max(...a) }, THR_MM, 'mm');
   }
   return res;
 }
 
-// ---- 姿态参数自己的快变化：哪个参数在那一刻跳了（把突变追到 updatePose 里的具体量）
+ 
 const PTHR = { lean: 0.012, edge: 0.012, sep: 0.012, headYaw: 0.012, tilt: 0.012, swing: 0.02, pitchL: 0.012, pitchR: 0.012, tipL: 0.012, tipR: 0.012, crouch: 0.012, tuck: 0.03, air: 0.03, plantL: 0.04, plantR: 0.04, grabL: 0.04, grabR: 0.04, fore: 0.03, fa: 0.03, lead: 0.006, stance: 0.006, liftL: 0.006, liftR: 0.006, quiet: 0.03 };
 function params(d) {
   const n = d.n, hp = {}, ev = {};
@@ -141,10 +141,10 @@ function params(d) {
   { const x = d.fl.map(r => r[9]), lp = lowpass(x); hp['q.yaw'] = x.map((q, i) => Math.abs(q - lp[i]) / 0.012); }
   return hp;
 }
-// 突变那一刻（前后 2 帧）哪些参数超了自己的阈值，取最严重的两个
+ 
 function blame(hp, i, n) { const r = []; for (const k in hp) { let m = 0; for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) m = Math.max(m, hp[k][j]); if (m > 1) r.push([k, m]); } r.sort((a, b) => b[1] - a[1]); return r.slice(0, 2).map(x => x[0]); }
 
-// ---- B 转弯周期：把每个弯按时间归一成 33 个点
+ 
 function turns(d, S) {
   const n = d.n, out = [], lean = i => d.p('lean', i);
   let i0 = -1;
@@ -170,7 +170,7 @@ function turns(d, S) {
       t.c.edge[k] = s * 0.5 * (dg('edgeL') + dg('edgeR')); t.c.lead[k] = (J('ankle' + I)[2] - J('ankle' + O)[2]) * -1; t.c.stance[k] = Math.abs(J('ankleR')[0] - J('ankleL')[0]);
       t.c.kneeGap[k] = v.len(v.sub(J('kneeL'), J('kneeR'))) / Math.max(0.01, v.len(v.sub(J('ankleL'), J('ankleR'))));
       t.c.handO_y[k] = J('grip' + O)[1]; t.c.handI_y[k] = J('grip' + I)[1];
-      t.c.angul[k] = t.c.incl[k] - t.c.trunkRoll[k];       // 髋-踝线的内倾 减 躯干的内倾 = 反弓（angulation）
+      t.c.angul[k] = t.c.incl[k] - t.c.trunkRoll[k];        
     }
   }
   const mean = {}, sd = {};
@@ -178,7 +178,7 @@ function turns(d, S) {
   return { list: out, mean, sd, Q, N };
 }
 
-// ---- C 穿模：线段-线段最近距离
+ 
 function segSeg(p0, p1, q0, q1) {
   const u = v.sub(p1, p0), w0 = v.sub(q1, q0), w = v.sub(p0, q0), a = v.dot(u, u), b = v.dot(u, w0), c = v.dot(w0, w0), dd = v.dot(u, w), e = v.dot(w0, w), D = a * c - b * b;
   let s = D > 1e-9 ? Math.max(0, Math.min(1, (b * e - c * dd) / D)) : 0, t = c > 1e-9 ? Math.max(0, Math.min(1, (b * s + e) / c)) : 0; s = a > 1e-9 ? Math.max(0, Math.min(1, (b * t - dd) / a)) : 0;
@@ -194,25 +194,25 @@ function clip(d) {
       for (const k in body) { const c = body[k]; hit('雪杖' + sd + '×' + k, c[2] + 0.012 - segSeg(p0, tip, c[0], c[1]), i); }
       for (const k of ['大腿L', '大腿R', '躯干', '胸', '头']) { const c = body[k]; hit('手' + sd + '×' + k, c[2] + 0.05 - segSeg(g, g, c[0], c[1]), i); }
       for (const k of ['躯干', '胸', '大腿L', '大腿R']) { const c = body[k]; hit('前臂' + sd + '×' + k, c[2] + 0.04 - segSeg(J('elbow' + sd), J('wrist' + sd), c[0], c[1]), i); }
-      // 杖尖在雪面以下（没在点杖时）
+       
       if (!(d.flag[i] & (sd === 'L' ? 4 : 8)) && !air && d.p('dp', i) <= 0 && d.p('plant' + sd, i) < 0.3) hit('杖尖' + sd + '入雪', -tip[1] - 0.05, i);
     }
     hit('两膝', 0.16 - v.len(v.sub(J('kneeL'), J('kneeR'))), i);
     hit('大腿L×大腿R', 0.17 - segSeg(J('hipL'), J('kneeL'), J('hipR'), J('kneeR')), i);
     hit('小腿L×小腿R', 0.14 - segSeg(J('kneeL'), J('ankleL'), J('kneeR'), J('ankleR')), i);
-    // 两块雪板：尾 0.78 m、尖 0.94 m，半宽约 5 cm
+     
     { const fL = J('footL'), fR = J('footR'), zL = B[9], zR = B[11], a0 = v.add(fL, v.mul(zL, 0.78)), a1 = v.add(fL, v.mul(zL, -0.94)), b0 = v.add(fR, v.mul(zR, 0.78)), b1 = v.add(fR, v.mul(zR, -0.94)); hit('两板交叠', 0.10 - segSeg(a0, a1, b0, b1), i); }
-    // 雪板端点低于画出来的雪面（腾空时不算）
+     
     if (!air) { const h = d.skis[i]; hit('板尖入雪', -Math.min(h[1], h[3]) - 0.03, i); hit('板尾入雪', -Math.min(h[0], h[2]) - 0.06, i); }
-    // 腿伸到头（IK 到极限，膝会“啪”地锁直）
+     
     for (const sd of ['L', 'R']) hit('腿伸直到极限' + sd, v.len(v.sub(J('hip' + sd), J('ankle' + sd))) - (L.thigh + L.shin) * 0.972, i);
   }
   for (const k in pairs) pairs[k].pct = 100 * pairs[k].frames / n;
   return pairs;
 }
 
-// ---- D 协调：换刃有多快、身体各部分比“身体倾角”早还是晚、小腿在靴子里歪没歪（八字腿的自动检查）
-function xlag(a, b, maxLag = 30) {      // b 比 a 晚多少帧（正 = 晚）；归一化互相关取最大，再用抛物线插到小数帧
+ 
+function xlag(a, b, maxLag = 30) {       
   const n = a.length, ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n; let best = -2, bl = 0; const c = {};
   for (let L = -maxLag; L <= maxLag; L++) { let sab = 0, saa = 0, sbb = 0; for (let i = Math.max(0, -L); i < Math.min(n, n - L); i++) { const x = a[i] - ma, y = b[i + L] - mb; sab += x * y; saa += x * x; sbb += y * y; } c[L] = sab / Math.sqrt(saa * sbb || 1); if (c[L] > best) { best = c[L]; bl = L; } }
   let fr = 0; if (bl > -maxLag && bl < maxLag) { const y0 = c[bl - 1], y1 = c[bl], y2 = c[bl + 1], den = y0 - 2 * y1 + y2; if (Math.abs(den) > 1e-9) fr = 0.5 * (y0 - y2) / den; }
@@ -220,17 +220,17 @@ function xlag(a, b, maxLag = 30) {      // b 比 a 晚多少帧（正 = 晚）�
 }
 function coord(d, S, tr) {
   const n = d.n, out = { change: [], lags: {}, boot: {} }, lean = i => d.p('lean', i) * R2D;
-  // 换刃：相邻两个有效的弯之间，身体倾角从上一弯峰值的一半落下、到下一弯峰值的一半升起，用了多久；过零那一刻板刃还剩多少度
+   
   for (let k = 1; k < tr.list.length; k++) { const a = tr.list[k - 1], b = tr.list[k]; if (a.i1 !== b.i0) continue; const i0 = a.i1, pa = a.pk * R2D * 0.5, pb = b.pk * R2D * 0.5; let ia = i0, ib = i0;
     while (ia > a.i0 && Math.abs(lean(ia)) < pa) ia--; while (ib < b.i1 && Math.abs(lean(ib)) < pb) ib++;
     const edge0 = 0.5 * (S.deg.edgeL[i0] + S.deg.edgeR[i0]) * -b.side; let ie = i0; while (ie < b.i1 && (0.5 * (S.deg.edgeL[ie] + S.deg.edgeR[ie])) * b.side < 0) ie++;
     out.change.push({ t: i0 / FS, dur: (ib - ia) / FS, rate: Math.abs(lean(Math.min(n - 1, i0 + 1)) - lean(Math.max(0, i0 - 2))) / 3 * FS, edge0, edgeLate: (ie - i0) / FS, speed: d.s('speed', i0) }); }
-  // 时间差：只看连续转弯的那一段（第一个弯开始到最后一个弯结束）
+   
   if (tr.list.length >= 4) { const a = tr.list[0].i0, b = tr.list[tr.list.length - 1].i1, sl = x => x.slice(a, b), L = sl(d.P.map(r => r[d.PK.indexOf('lean')]));
     const sig = { '输入（玩家的转向）': sl(d.S.map(r => r[d.SK.indexOf('u')])), '物理的倾角': sl(d.S.map(r => r[d.SK.indexOf('lean')])), '板刃': sl(S.deg.edgeL.map((x, i) => 0.5 * (x + S.deg.edgeR[i]))), '躯干侧倾': sl(S.deg.trunkRoll), '髋横移': sl(d.J.map((r, i) => 0.5 * (d.j('hipL', i)[0] + d.j('hipR', i)[0]) - 0.5 * (d.j('ankleL', i)[0] + d.j('ankleR', i)[0]))),
       '两膝弯曲差': sl(S.deg.kneeR.map((x, i) => x - S.deg.kneeL[i])), '内脚领先': sl(d.P.map(r => r[d.PK.indexOf('lead')])), '胸转向（反拧）': sl(S.deg.chestYaw.map(x => -x)), '头转向': sl(S.deg.headYaw.map(x => -x)), '两手高低差': sl(d.J.map((r, i) => d.j('gripL', i)[1] - d.j('gripR', i)[1])), '雪板横摆（侧滑角）': sl(d.S.map(r => r[d.SK.indexOf('beta')])) };
     for (const k in sig) { const p = xlag(L, sig[k]), q = xlag(L, sig[k].map(x => -x)); out.lags[k] = p.r >= q.r ? { lag: p.lag, r: p.r } : { lag: q.lag, r: -q.r }; } }
-  // 小腿在靴子里：侧向歪了多少度（靴子只让小腿前后动，侧向几乎不让）；膝盖朝向和雪板朝向差多少度（八字腿 = 两边符号相反地变大）
+   
   const lat = { L: [], R: [] }, yaw = { L: [], R: [] };
   for (let i = 0; i < n; i++) { if (d.flag[i] & 1 || d.fl[i][11] > 0.05 || d.p('air', i) > 0.05) continue; const B = d.bas[i];
     for (const sd of ['L', 'R']) { const fX = sd === 'L' ? B[8] : B[10], fZ = sd === 'L' ? B[9] : B[11], sh = v.norm(v.sub(d.j('knee' + sd, i), d.j('ankle' + sd, i))); lat[sd].push(Math.asin(Math.max(-1, Math.min(1, v.dot(sh, fX)))) * R2D); yaw[sd].push(Math.atan2(v.dot(sh, fX), -v.dot(sh, fZ)) * R2D); } }
@@ -240,7 +240,7 @@ function coord(d, S, tr) {
 
 module.exports = { FS, FC, THR_DEG, THR_MM, GAP, v, ang, lowpass, pct, rms, load, series, context, smooth, params, turns, clip, coord, xlag };
 if (require.main !== module) return;
-// ---- 主程序
+ 
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && !f.startsWith('_')).sort();
 const all = {}, f1 = (x, k = 1) => (+x).toFixed(k);
 const GROUPS = { 腿: ['thighL', 'thighR', 'shinL', 'shinR'], 躯干: ['trunk', 'chest'], 头: ['head'], 手臂: ['uarmL', 'uarmR', 'farmL', 'farmR'], 雪杖: ['poleL', 'poleR'], 雪板: ['skiL', 'skiR'], 整体朝向: ['rootFwd', 'rootNrm'] };
@@ -250,7 +250,7 @@ const tot = { n: 0, byWhat: {}, byGroup: {}, byParam: {} };
 for (const f of files) {
   const d = load(path.join(dir, f)), S = series(d), sm = smooth(d, S), tr = turns(d, S), cl = clip(d), co = coord(d, S, tr), mins = d.n / FS / 60;
   const g = {}; let sum = 0;
-  for (const gk in GROUPS) { const evs = sm.jolts.filter(j => GROUPS[gk].includes(j.dof)); // 同一组里同一时刻只算一次
+  for (const gk in GROUPS) { const evs = sm.jolts.filter(j => GROUPS[gk].includes(j.dof));  
     const ts = evs.map(e => e.i).sort((a, b) => a - b); let c = 0, last = -1e9; for (const i of ts) { if (i - last > GAP * FS) c++; last = i; } g[gk] = c / mins; sum += c / mins; }
   console.log(d.id.padEnd(18) + String(Math.round(d.n / FS)).padStart(4) + '   ' + Object.keys(GROUPS).map(k => f1(g[k]).padStart(6)).join(' ') + ' | ' + f1(sum).padStart(6));
   for (const j of sm.jolts) { if (!Object.values(GROUPS).flat().includes(j.dof)) continue; tot.byWhat[j.what] = (tot.byWhat[j.what] || 0) + 1; const g = Object.keys(GROUPS).find(k => GROUPS[k].includes(j.dof)), b = (j.pin ? '点杖钉住中 ' : '') + (j.by.length ? j.by.join('+') : '（参数没跳）'); tot.byParam[g] = tot.byParam[g] || {}; tot.byParam[g][b] = (tot.byParam[g][b] || 0) + 1; }

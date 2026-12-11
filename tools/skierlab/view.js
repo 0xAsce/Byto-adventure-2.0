@@ -1,4 +1,4 @@
-// 人物实验室: the game's skier drawn by the game itself: Skier.build / Skier.update / Skier.draw and its own shader (cloth, seams, glove, helmet,
+ 
 // pack, boots, the 'kit' and 'hand' switches), through the game's own WebGL2 layer (01_gfx.js), with its own sun-side shadow map. Only the stage is
 // this page's: a patch of snow, a sky colour, a fixed exposure and a plain tone curve.
 (function () {

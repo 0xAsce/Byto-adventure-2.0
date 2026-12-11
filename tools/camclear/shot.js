@@ -1,10 +1,10 @@
-// 修前修后对比图：同一段滑行、同一个手势（两指拖动转视角），各出一张图。
-// 用法: node tools/camclear/shot.js <页面 html> <输出目录> <前缀> [宽=1280] [高=720]
-// REALGPU=1 用本机显卡（Mac 上用这个；Mac 上要用 playwright 1.65 那份，~/node_modules 里的旧版找不到它的 Chromium）；总是无头、无窗口，只用 playwright 自带的 Chromium（不碰系统里的 Chrome）。
-// NODRAW=1 只跑脚本不出图（检查脚本本身）。
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const [PAGE, OUT, TAG, W = '1280', H = '720'] = process.argv.slice(2);
-// 每个镜头：先滑 t 秒，然后像玩家那样按住转视角（ty: 左右转多少，tp: 上下翻多少），保持 hold 秒再拍；view: 先换到哪个机位
+ 
 const CASES = [
   { id: '1_往上翻', t: 24, ty: 0.15, tp: 0.95, hold: 1.2 },
   { id: '2_转到侧面', t: 38, ty: 1.7, tp: 0.6, hold: 1.2 },

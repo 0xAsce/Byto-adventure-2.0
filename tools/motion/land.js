@@ -1,5 +1,5 @@
-// 每一次落地的数字：触雪速度、膝从多弯到多弯、用了多久到最弯、之后回弹多少、板尖翘多高、板尾扎多深。
-//   node land.js <录制目录> [最小触雪速度=2]
+ 
+ 
 const A = require('./analyze.js'), fs = require('fs'), path = require('path');
 function landings(dir, vmin = 2) { const rows = [];
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {

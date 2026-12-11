@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------- boot, main loop, test hooks
 const App = { state: { speed: 0, lean: 0 }, ready: false, t: 0, lookYaw: null, lampTilt: 0.07 };
 const QS = new URLSearchParams(location.search);
-// ?dev, or a path ending in /dev, is the test harness and the developer menu. The 小红书 build sets COLD_SMOKE.noDev and never opens it.
-const DEV = !(self.COLD_SMOKE && self.COLD_SMOKE.noDev) && (QS.has('dev') || /(?:^|\/)dev\/?$/.test(location.pathname) || !!(self.COLD_SMOKE && self.COLD_SMOKE.dev));      // (COLD_SMOKE.dev: a test file opened as it is, with no address to put ?dev in)
+ 
+const DEV = !(self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.noDev) && (QS.has('dev') || /(?:^|\/)dev\/?$/.test(location.pathname) || !!(self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.dev));      // (BYTO_ADVENTURE.dev: a test file opened as it is, with no address to put ?dev in)
 
 // Start-up runs in stages with a breath between them, so the loading page can show where it has got to
 Variants.def('bootq', '开机顺序', [['a', '全部编好再开'], ['b', '先编第一眼要的']], 'b');
@@ -14,34 +14,34 @@ Variants.def('par', '开机多线程', [['a', '只用一个线程'], ['b', '后�
 // (inside a background thread: take on the page's versions, mountain and sun before the first job)
 Par.jobs.__init = st => { Object.assign(Variants.val, st.vars); Course.forceType = st.fT; Course.classic = st.cl; Course.setSeed(st.seed); Terrain.setSun(st.az); };
 Variants.def('bootlz', '开机后补', [['a', '开机时全做'], ['b', '标题出来后再做']], 'b');
-App.bootT = [];          // [stage, ms since the page began] for every stage of the start-up (shown in the developer menu as 启动用时)
+App.bootT = [];           
 async function boot(stage) {
   const manual = QS.has('manual'), lazy = !manual && Variants.val.bootlz !== 'a';
   const step = async (f, name) => { if (name) App.bootT.push([name, Math.round(performance.now())]); if (stage) stage(f, name); if (!manual) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); };
   const canvas = document.getElementById('view');
-  await step(0.03, '醒来');
+  await step(0.03, 'i18n_waking');
   BootCache.load((!manual || QS.has('bcache')) && !(DEV && QS.has('nocache')));          // (the second start: 00e_cache.js; read while the graphics wake)
-  if (typeof XHS !== 'undefined') await XHS.restore();               // (inside 小红书: the player's settings from the container's own storage)
+  if (typeof XHS !== 'undefined') await XHS.restore();                
   Quality.decide(); App.applyQuality(true);                             // how much this device is asked to draw (00c_quality.js)
   if (DEV) console.log('quality', Quality.tier, Quality.why, Quality.gpu);
   // a browser that can open a headset's immersive mode (Safari on Apple Vision Pro) is drawn with WebGL2 from the start: WebXR hands its
   // framebuffer to WebGL only, so that is the context that can later be taken into the headset without starting over (21_xr.js)
-  const xrOK = /*native{*/!self.COLD_SMOKE?.createGraphics && /*}native*/await XR.probe();
+  const xrOK = /*native{*/!self.BYTO_ADVENTURE?.createGraphics && /*}native*/await XR.probe();
   let gfx = null; const want = QS.get('backend') || (gpuFellBack() || xrOK ? 'webgl2' : null);
-  /*native{*/if (self.COLD_SMOKE?.createGraphics) gfx = await self.COLD_SMOKE.createGraphics(canvas);
+  /*native{*/if (self.BYTO_ADVENTURE?.createGraphics) gfx = await self.BYTO_ADVENTURE.createGraphics(canvas);
   else /*}native*/if (want !== 'webgl2') { try { gfx = await createGPU(canvas, { offscreen: QS.has('offscreen') }); } catch (e) { console.warn('WebGPU init failed', e); gfx = null; } }
   if (!gfx) gfx = createGL(canvas, { xr: xrOK });
-  if (!gfx) throw new Error('这台设备的浏览器不支持 WebGL2，画面无法启动。');
+  if (!gfx) throw new Error('i18n_this_browser_does_not_support_webgl2_so_th');
   App.gfx = gfx;
   // the first time a page is opened (and after every update that changes a shader) the browser compiles every shader from scratch: on
   // an iPhone some 10 to 25 seconds behind the loading page, measured. What the title picture does not show is held back until it is up
   // (Variants 'bootq' b): the far city's lights, the night sky's bake, animals, gates, crest plumes, light shafts, the first-person body
   if (Variants.val.bootq !== 'a') gfx.hold = n => BOOT_LATER.test(n);
   Course.forceType = QS.get('seg') || null; Course.classic = QS.has('classic');      // dev: a mountain made of one kind of run; the runs in the order the first mountain had them
-  Course.setSeed(DEV ? (seedInHash() || Math.floor(+QS.get('seed')) || Course.seed) : Course.seed);      // outside dev: always the home mountain (寒烟山)
+  Course.setSeed(DEV ? (seedInHash() || Math.floor(+QS.get('seed')) || Course.seed) : Course.seed);      // outside dev: always the default mountain (Tikjda)
   if (QS.get('tod')) { const q = QS.get('tod'); Sky.setClock(q in Sky.times ? Sky.times[q] : +q || 0); }
   // background threads (00d_par.js): started now, so they have read the script by the time the first pieces are handed out
-  const pre = {}/*native{*/, spatial = !!(self.COLD_SMOKE?.spatial && gfx.caps.maxTex >= 4096)/*}native*/;
+  const pre = {}/*native{*/, spatial = !!(self.BYTO_ADVENTURE?.spatial && gfx.caps.maxTex >= 4096)/*}native*/;
   const farW = +QS.get('vistares') || (/*native{*/spatial ? 4096 : /*}native*/gfx.caps.maxTex >= 4096 ? 3072 : 2048), cityW = +QS.get('cityres') || (/*native{*/spatial ? 1536 : /*}native*/1280);
   // what the last start worked out, if it was this same build, mountain, sun and set of versions (00e_cache.js): then no threads are needed
   const bkey = [Course.seed, Course.forceType, Course.classic, Sky.az, farW, cityW, JSON.stringify(Variants.val)].join('|');
@@ -65,23 +65,23 @@ async function boot(stage) {
   // (with the threads the page first does what is its own, the sky and the skier and the trees, while they make the textures, the far
   // ranges and the mountain; without them, the order it always had)
   const texs = async () => {
-    await step(0.08, '磨雪');
+    await step(0.08, 'i18n_grinding_snow');
     const nz = makeNoiseTextures(gfx, await pre.noise), sn = makeSnowTexture(gfx, Sky.az, await pre.snow); Terrain.setSun(Sky.az);
     if (got) { got.noise = nz; got.snow = { snow: sn.snow, fine: sn.fine }; }
-    await step(0.20, '远山与城市');
+    await step(0.20, 'i18n_far_ranges_and_the_city');
     const t0 = performance.now();
     Vista.init(gfx, { farW, far: await pre.far, cityW, city: hit && hit.city, keep: DEV && QS.has('vistadbg'), grab: !!got });
     if (got) { got.far = Vista.farData; got.city = Vista.cityData; Vista.farData = Vista.cityData = null; }
     if (DEV) console.log('vista', Math.round(performance.now() - t0) + 'ms', JSON.stringify(Vista.stats));
   };
   const own = async () => {
-    await step(0.36, '立起天空');
+    await step(0.36, 'i18n_raising_the_sky');
     Render.init(gfx, canvas); Sky.init(gfx); Terrain.init(gfx); Post.init(gfx);
     const skier = () => Skier.init(gfx), trees = () => { const t0 = performance.now(); Trees.init(gfx, hit && hit.trees, !!got); if (got) { got.trees = Trees.meshData; Trees.meshData = null; } Gates.init(gfx); TrailFX.init(gfx); if (typeof Cliffs !== 'undefined') Cliffs.init(gfx); if (DEV) console.log('trees', Math.round(performance.now() - t0) + 'ms', 'build ' + Math.round(TreeModel.buildMs) + 'ms', Math.round(Trees.stats.tris) + ' tris'); };
     // (with the threads the skier is being carved in one of them: the trees are planted first, and the body is taken in after)
-    if (pre.skier) { await step(0.44, '种树'); trees(); Skier.adopt(await pre.skier); skier(); }
-    else { skier(); if (!lazy) { await step(0.40, '林子里有鹿'); makeDeer(gfx); } await step(0.44, '种树'); trees(); }
-    if (pre.skier && !lazy) { await step(0.40, '林子里有鹿'); makeDeer(gfx); }
+    if (pre.skier) { await step(0.44, 'i18n_planting_trees'); trees(); Skier.adopt(await pre.skier); skier(); }
+    else { skier(); if (!lazy) { await step(0.40, 'i18n_deer_in_the_woods'); makeDeer(gfx); } await step(0.44, 'i18n_planting_trees'); trees(); }
+    if (pre.skier && !lazy) { await step(0.40, 'i18n_deer_in_the_woods'); makeDeer(gfx); }
   };
   if (Par.ok) { Vista.setRes(farW, cityW); await own(); await texs(); }
   else { await texs(); await own(); }
@@ -93,10 +93,10 @@ async function boot(stage) {
     console.log('parcheck skier', JSON.stringify({ same: K0 !== K1, V: same(K0.V, K1.V), W: same(K0.W, K1.W), I: same(K0.I, K1.I) }));
     console.log('parcheck tex', JSON.stringify({ noise: same(N0.noise, N1.noise), detail: same(N0.detail, N1.detail), snow: same(S0.snow, S1.snow), fine: same(S0.fine, S1.fine), farA: same(F0.A, F1.A), farB: same(F0.B, F1.B) }));
   }
-  await step(0.56, '点亮星云');
+  await step(0.56, 'i18n_lighting_the_nebula');
   Spray.init(gfx); Grains.init(gfx); Dust.init(gfx); Nebula.init(gfx, +QS.get('nebres') || (gfx.caps.maxTex >= 4096 && (navigator.deviceMemory || 8) >= 4 ? 1536 : 768)); Clouds.init(gfx, +QS.get('cloudres') || 0); Shafts.init(gfx); Tracks.init(gfx);
   Wind.init(gfx);                                                        // snow the wind carries off the crests and along the ground (11b_wind.js)
-  if (!lazy) { await step(0.64, '调音'); Sound.ensure(); }
+  if (!lazy) { await step(0.64, 'i18n_tuning'); Sound.ensure(); }
   Render.onResize.push(Spray.resize); Render.onResize.push(Shafts.resize);
   Render.onOriginShift = d => { Spray.shiftOrigin(d); };
   Render.passes.offscreen.push(R => Spray.offscreen(R));
@@ -116,11 +116,11 @@ async function boot(stage) {
   Render.passes.opaque.push(() => TrailFX.draw());
   Render.passes.transparent.push(R => Clouds.draw(R)); Render.passes.transparent.push(R => Trees.drawGhost(R));
   Render.passes.transparent.push(R => Gates.drawOver(R));
-  await step(0.70, '调光');
+  await step(0.70, 'i18n_setting_the_light');
   const pipes = [].concat(Sky.pipes, Terrain.pipes, Post.pipes, Skier.pipes, Deer.pipes || [], Trees.pipes, Spray.pipes, Grains.pipes, Dust.pipes, Nebula.pipes, Clouds.pipes, Shafts.pipes, Tracks.pipes, Wind.pipes);
   pipes.push(...Gates.pipes, ...TrailFX.pipes);
   for (let i = 0; i < pipes.length; i++) { const p = pipes[i]; if (p.held) continue; if (gfx.finishPipelineAsync) await gfx.finishPipelineAsync(p); else gfx.finishPipeline(p); if (stage && !manual && i % 6 === 5) stage(0.70 + 0.16 * (i + 1) / pipes.length, null); }
-  await step(0.87, '铺雪');
+  await step(0.87, 'i18n_laying_the_snow');
   fit();
   Input.init(canvas);
   Game.onStart = TrailFX.reset;
@@ -141,7 +141,7 @@ async function boot(stage) {
   }
   if (!lazy) Par.stop();
   // the first picture bakes the nebula and the trees: do it while the loading page still covers the canvas
-  if (!manual) { await step(0.96, '第一缕光'); tick(1 / 60, true); await step(1, null); }
+  if (!manual) { await step(0.96, 'i18n_first_light'); tick(1 / 60, true); await step(1, null); }
   App.ready = true; App.bootT.push(['ready', Math.round(performance.now())]);
   App.later = gfx.release ? gfx.release() : Promise.resolve();
   App.late = lazy ? bootLate(gfx) : saveBoot();
@@ -182,7 +182,7 @@ function tick(dt, draw) {
   if (draw !== false) Terrain.update(cp[0], cp[2]);
   { const sr = Skier.update(Game.root, Game.pose, Render.origin);
     // (snowboard, deep carve: the front hand on the snow throws a little spray, Spray.handDrag)
-    // (either hand: on 真人表 the back hand is the one that rests on the snow on a toe turn, and the solver reports each hand's own contact, J.dragL / J.dragR)
+     
     if (sr && sr.J && !S.air && typeof Board !== 'undefined' && Board.on() && Skier.toWorld) for (const [dk, gk] of [['dragL', 'gripL'], ['dragR', 'gripR']]) if (sr.J[dk] > 0.3) { const q = Skier.toWorld(sr.J[gk]), o = Render.origin; Spray.handDrag(App.t, dt, [q[0] + o[0], q[1] + o[1], q[2] + o[2]], S.v, sr.J[dk]); } }
   Trees.update(Render.cam, Render.origin, Render.W / Render.H, Game.root.pos, dt);
   Gates.update(Render.cam, Render.origin, Game.root.pos, dt, App.t);
@@ -242,7 +242,7 @@ function loop(now) {
 }
 function fit() {
   if (XR.active) return;                                                // (the headset sets the size of what is drawn while it is on)
-  const PL = self.COLD_SMOKE || {}, L = Quality.L; View.measure(); let k = Math.min(devicePixelRatio || 1, PL.maxDpr || 2, L.maxDpr) * Render.scale;
+  const PL = self.BYTO_ADVENTURE || {}, L = Quality.L; View.measure(); let k = Math.min(devicePixelRatio || 1, PL.maxDpr || 2, L.maxDpr) * Render.scale;
   // a very large display is drawn at no more than about 2400 x 1400 and stretched: past that the extra pixels cost far more than they show
   // (and a lower Quality level asks for fewer still)
   const px = View.w * View.h * k * k, cap = +QS.get('maxpx') || Math.min(PL.maxPx || 3.4e6, L.maxPx); if (px > cap) k *= Math.sqrt(cap / px);
@@ -251,7 +251,7 @@ function fit() {
 }
 // 60 frames a second come first. If this machine cannot hold them at full sharpness the picture is drawn a little smaller and stretched,
 // and it goes back up when there is room again. If even that is not enough, the Quality level steps down (00c_quality.js; only while it is
-// on 自动) and the picture starts again at full size for that level; after a long while with room to spare it may step back up, once
+ 
 const Gov = { on: QS.get('gov') !== '0' && !QS.get('w'), probe: null, fixed: false, acc: 0, /*native{*/work: 0, /*}native*/n: 0, slow: 0, fast: 0, last: 0, downs: 0, t0: 0, calm: 0, js: 0, ownT: 0, ownN: 0, own: 0 };
 Variants.def('govjs', '自动清晰度', [['a', '看平均帧时间'], ['b', '不算脚本卡的帧']], 'b');
 function govern(now, raw) {
@@ -351,13 +351,13 @@ function reportError(e) {
   const el = document.getElementById('fatal'); if (el) { el.hidden = false; el.textContent = I18N.t(String(e && e.message ? e.message : e)); }
 }
 
-// ---- which mountain. Outside dev the address cannot name one: play opens on the home seed (寒烟山, Course.seed). #seed-<n>, ?seed=,
-// #today and #daily are ignored, and nothing writes #seed- back into the address. A mountain in 滑过的山 is chosen from the registry, not
+// ---- which mountain. Outside dev the address cannot name one: play opens on Tikjda (Course.seed). #seed-<n>, ?seed=,
+ 
 // from a seed the player types. In dev a seed in the address names it: #seed-<n>, or ?seed=<n> (inside a frame only a plain hash survives).
 // The test harness asks for dev; its scripts aim at jumps they know on the home mountain.
 const seedInHash = () => { if (!DEV) return 0; const h = location.hash || ''; if (/(?:^|[#&])(?:today|daily)(?:$|&)/.test(h)) return App.dailySeed(); const m = /(?:^|[#&])seed[-=](\d{1,12})/.exec(h); return m ? +m[1] : 0; };
-// ---- 今日之山: one mountain a day, the same for everyone who asks for it. Dev only (normal play never asks for it). The day is Beijing's
-// (it turns at Beijing midnight, as the 小红书 boards count days: 16:00 UTC), and the mountain's number is that day hashed into six figures,
+ 
+ 
 // so it needs no server and every phone agrees. #today (or #daily) is today's mountain; once there the address names it as #seed-<n>.
 App.today = () => Math.floor((Date.now() + 8 * 3600e3) / 86400e3);
 App.dailySeed = (d = App.today()) => { let h = Math.imul(d ^ 0x2c1b3c6d, 0x297a2d39); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return 100000 + (h >>> 0) % 900000; };
@@ -488,5 +488,5 @@ if (Par.W) { }          // (a background thread of the start-up: it only answers
 else if (QS.has('manual') && !QS.has('ui')) document.getElementById('app').classList.add('bare');
 else {
   UI.init();
-  boot(UI.stage).then(() => { UI.ready(); lastT = performance.now(); requestAnimationFrame(loop); if (QS.has('autostart') || (self.COLD_SMOKE && self.COLD_SMOKE.autostart)) UI.go(); }).catch(e => { if (!retryOnWebGL2(e)) reportError(e); });
+  boot(UI.stage).then(() => { UI.ready(); lastT = performance.now(); requestAnimationFrame(loop); if (QS.has('autostart') || (self.BYTO_ADVENTURE && self.BYTO_ADVENTURE.autostart)) UI.go(); }).catch(e => { if (!retryOnWebGL2(e)) reportError(e); });
 }

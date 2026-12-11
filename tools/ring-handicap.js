@@ -1,4 +1,4 @@
-// (用户 2026-11-19 00:18 UTC: 轻松、标准、难放到一个排行榜，按难度加时) How much slower is the same skier on each difficulty? Rides each ring
+ 
 // line at each difficulty with the expert pilot of tools/ring-sight.js (it follows the rings it sees; LOOK s ahead, LAT m/s^2 of grip it
 // trusts: two settings = two skill levels) and prints the run's time, rings passed and missed, and the result card's text. Physics only.
 // The handicaps in 92_rings.js (HC) come from these times, with each missed ring counted back at what skipping it saved (0.6-1.2 s).

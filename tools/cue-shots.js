@@ -1,4 +1,4 @@
-// The 下一个圈提示 (Variants rflow) as it plays: rides the 速降线 (标准) with a pilot past two rings, then shoots a frame every 0.15 s from
+ 
 // ~1 s before the third ring until 1.5 s after it, once per kind asked. Playwright's own Chromium, headless, no window.
 // node tools/cue-shots.js <outDir> [kinds=a,off]   (set GPU=1 on a machine with a real GPU)
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');

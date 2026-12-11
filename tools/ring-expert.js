@@ -1,5 +1,5 @@
 // How close together can the rings of one station stand and still be skied in one smooth line by an expert? For each spacing asked, the
-// 速降线 is started, the skier is set down 40 m above the station at a given speed, and an expert pilot rides it: it sees the ring in front
+ 
 // and the flames after it (as a player does), and follows a smooth curve (Catmull-Rom) through them, looking 0.8 s ahead; it never hits
 // the brakes on purpose. Reported per spacing: rings through / met in the station, mean and lowest speed, the share of time the steering
 // is at full lock (an expert's line is smooth: full lock means the rings are too close), crashes. Physics only, no picture.
@@ -42,7 +42,7 @@ const diff = process.argv[5] || 'b', v0 = +(process.argv[6] || 14);
           acc += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z]; if (acc >= Ld) { tx = x; ts = z; break outer; } }
         const st = (Math.atan2(tx - p[0], ts - s) - Math.atan2(S.v[0], -S.v[2])) * 2.4, sc = Math.max(-0.85, Math.min(0.85, st));
         if (Math.abs(sc) >= 0.84) lock += 1 / 60;
-        // (用户 19:25 UTC: 高手把压刃、转弯、刻滑、刹车都用得非常好) the edges and the speed as an expert uses them: the radius the line asks
+         
         // for over the next two rings, and the speed that radius takes at about 1 g sideways. Too fast for it: weight forward through the
         // bottom of the turn, the tails wash out and scrub speed (brake). In speed but the turn is sharp: down while steering, the deep carve
         // (more edge, a tighter arc). Otherwise centred and carving

@@ -1,4 +1,4 @@
-// 路线卡 mock-up pictures from a real pilot run (tools/route-ride.js): the three ways of drawing it (src/94_routecard.js, styles a/b/c), each
+ 
 // as a 1600x900 PNG (and 3200x1800 with SCALE=2). Canvas 2D only, playwright's own Chromium, headless, no window (never the installed Chrome).
 // node tools/route-card/shots.js <ride.json> <out dir> [styles=abc] [diff=b]
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');

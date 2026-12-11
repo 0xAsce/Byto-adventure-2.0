@@ -1,4 +1,4 @@
-// (用户 2026-11-19 06:08 UTC: 难度必须是你的选手用我们可用的这些手段跑得到的；如果用了所有手段都达不到，别人没法达到) Is every ring of a
+ 
 // challenge line reachable with the player's own controls? A searching pilot: coming up on each ring it tries many ways of skiing to it
 // in the game's own physics (Game.step on a copy of the skier's state, nothing else touched): how fast it lets itself go (braking the way
 // a player does, weight forward while turning so the tails skid), how hard it steers back onto the line through the ring centres, and

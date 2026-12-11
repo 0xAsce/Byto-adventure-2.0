@@ -211,7 +211,7 @@ private struct SummitTitle: View {
                             .font(.custom("NotoSerifSC-Bold", size: wide ? 78 : 54, relativeTo: .largeTitle))
                             .tracking(wide ? 22 : 14)
                         Rectangle().fill(sun).frame(width: 34, height: 1)
-                        Text(verbatim: "COLD SMOKE").font(.custom("Jost-Regular", size: 15, relativeTo: .subheadline)).tracking(5)
+                        Text(verbatim: "BYTO ADVENTURE").font(.custom("Jost-Regular", size: 15, relativeTo: .subheadline)).tracking(5)
                         Text(state.text("一个人，一座山，一直往下", "One skier, one mountain, all the way down"))
                             .font(.system(.headline, design: .serif)).tracking(state.english ? 0.6 : 2)
                             .padding(.top, 4)

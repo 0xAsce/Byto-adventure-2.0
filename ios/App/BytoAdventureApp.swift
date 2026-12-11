@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct ColdSmokeApp: App {
+struct BytoAdventureApp: App {
     var body: some Scene {
         WindowGroup {
             GameScreen()

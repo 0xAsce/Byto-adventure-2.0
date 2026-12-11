@@ -1510,7 +1510,7 @@ var Human = (typeof Human !== 'undefined' && Human) || {};
         const a0 = Math.atan2(ax[0], ax[2]), a1 = Math.atan2(bk[0], bk[2]); let da = a1 - a0; da -= 2 * Math.PI * Math.round(da / (2 * Math.PI));
         const a = a0 + da * k; ax = V.norm([Math.sin(a) * hz, ax[1], Math.cos(a) * hz]); } } }
       if (g[1] + ax[1] * len < lowY) { const y = Math.max(-1, Math.min(0, (lowY - g[1]) / len)), hz = Math.hypot(ax[0], ax[2]) || 1, k = Math.sqrt(1 - y * y) / hz; ax = [ax[0] * k, y, ax[2] * k]; }
-      // a shaft never runs between the legs or across its own ski (user 2026-11-17: "雪棍穿到两个腿之间…会自己把自己绊倒"): in a turn the body
+       
       // leans in, so a shaft hanging down from the inside hand lands between the skis. Its tip is kept at least 18 cm outside its own ski's
       // line (measured square to the ski, on the side away from the other ski), the shaft turned out about the fist to get there
       { const gs = gear(sk, xf, 'ski'); if (gs.length === 2) { const own = gs[s === 'L' ? 0 : 1], oth = gs[s === 'L' ? 1 : 0];
@@ -1532,8 +1532,8 @@ var Human = (typeof Human !== 'undefined' && Human) || {};
         const cap = Math.max(need, lg + 0.08), tt = Math.min(Math.max(lt, need), cap);
         if (tt !== lt) ax = V.norm(V.sub(V.add(t2, V.mul(ac, tt - lt)), g));
         // standing still (pose.poleRest, from the game below walking pace): the tips rest lightly in the snow beside the boots and a little
-        // behind the fists, the arms loose (owner 2026-11-17 21:30: "起步的时候就把雪杖轻轻的压在地上，扎在地上，放松…只有开始滑的时候你才会
-        // 抬起来"). Where they land follows from the fist's height and the pole's length: as far out as the rules above put it, the rest behind
+         
+         
         if (rest > 0.001 && base - fl < 0.03) { const t4 = V.add(g, V.mul(ax, len)), a0 = la(t4) - lg, dy = g[1] - (fl - 0.01), hr = Math.sqrt(Math.max(0, len * len - dy * dy));
           const a = Math.max(-hr, Math.min(hr, a0)), bk = Math.sqrt(Math.max(0, hr * hr - a * a)), fw = V.norm([own.ax[0], 0, own.ax[2]]);
           const tp = [g[0] + ac[0] * a - fw[0] * bk, fl - 0.01, g[2] + ac[2] * a - fw[2] * bk];
@@ -2463,7 +2463,7 @@ var Human = (typeof Human !== 'undefined' && Human) || {};
     const y = set.style || {}, em = y.elbowMax != null ? y.elbowMax : 50, hu = y.handUp != null ? y.handUp : 0.1;
     const all = [st, ...r.slow.poses.slice(0, set.slow.length), ...r.fast.poses.slice(0, set.fast.length)];
     // handFwdM: and this far in front of the hip joints (m). The elbow and the arm's lift are found together for both (2026-11-17 22:33, owner:
-    // "胳膊的动作还是不对", screenshot of a turn): with the elbow only capped at 50 deg and the lift alone set by the height, the fists had ended
+     
     // 59 cm in front of the hips with nearly straight arms, held out like a rail. Good carvers (Reilly McGlashan, frames from his Hokkaido
     // video) keep the upper arms near the trunk, the elbows bent and the fists about a forearm in front of the body at the height of the hips
     const hf = y.handFwdM != null ? y.handFwdM : 0.36;
@@ -2485,7 +2485,7 @@ var Human = (typeof Human !== 'undefined' && Human) || {};
     // reaches from the snow (the pole is 0.68 x stature, gripped 6 cm down) and about 22 cm ahead of the hip joints
     { const rd = build(sk, { lean: 0, ext: 0.97, fore: 0, tilt: -8, ang: 0, twist: 0, head: 0.5, out: {}, in: {} }, set), fl = Math.min(...Human.Motion.contacts(sk, Human.Skeleton.pose(sk, rd)).map(v => v[1]));
       const want = fl + (0.68 * sk.M.S / 1000 - 0.06) * Math.cos(20 * Math.PI / 180) + 0.02;
-      // (and the elbows a little out, relaxed: Henrik Harlaut standing on planted poles, owner 2026-11-17 "两个肘要稍微往外翻…放松": the arm
+       
       // had been searched in one plane, 80 deg, and came out with the elbows only 3 cm outside the shoulders, held in against the trunk.
       // Now the plane and the upper arm's roll are searched too, for elbows about 5 cm outside the shoulders, the fists at least 20 cm out from the middle)
       let best = 1e9, pick = null; const t = copy(rd);
@@ -2536,8 +2536,8 @@ var Human = (typeof Human !== 'undefined' && Human) || {};
     if (C.size > 24) C.clear(); C.set(key, r); return r;
   }
 
-  // ---- the arms through a turn, from a good carver's own (owner 2026-11-17 22:41: "胳膊现在滑行转弯的过程都不对"). Read off Reilly McGlashan's
-  // Hokkaido carving video, front on, a whole turn every quarter second (ski/motion-tune/参考_Reilly转弯手臂.jpg): between turns, standing
+   
+   
   // taller, both fists are in front at the height of the hips, a little wider than the shoulders, elbows bent; into the turn the inside arm
   // goes long and down along the leaning body until the fist is by the inside knee, near the snow in a deep carve, while the outside arm
   // reaches forward and out at the height of the chest, nearly straight, poles trailing; out of the turn both come back to the front. The
@@ -2726,7 +2726,7 @@ const STYLE0 = { pop: 0.45, landK: 1, landB: 1.25, ride: 0.15, lead: 0.5, loadT:
 
   // ---- a first library (fields: see the top). Arms in the air: elev, plane, elbow
   const out = { elev: 80, plane: 10, elbow: 25 }, bal = { elev: 55, plane: 45, elbow: 40 };
-  // Fitted to the reference clips (Mac: 滑雪demo/motion_refs/tricks/tricks_summary.txt; tools/moves_check.js measures the same numbers here). The
+   
   // clip each move follows is in `ref`. Flat-ground pops sink little and get their height from the tail's spring (kick), spins wind the shoulders
   // up against the hips before the pop and let them go in the air, grabs fold the legs to a knee of about 100 deg.
   const LIB = {

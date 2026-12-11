@@ -7,7 +7,7 @@ function read(rel) { return fs.readFileSync(path.join(root, rel), 'utf8'); }
 
 function bundle(platform) {
   const parts = ['(() => { "use strict";'];
-  if (platform === 'visionos') parts.push('self.COLD_SMOKE = { spatial: true, noTilt: true };');
+  if (platform === 'visionos') parts.push('self.BYTO_ADVENTURE = { spatial: true, noTilt: true };');
   parts.push(read('ios/Runtime/platform.js'));
   const skip = new Set(['19b_rank.js', '19c_xhs.js', '20_director.js']);
   for (const name of fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js')).sort()) {
@@ -36,7 +36,7 @@ function markerCount(src, label) {
 
 function parse(label, src) {
   const n = markerCount(src, label);
-  const file = path.join(os.tmpdir(), 'cold-smoke-' + label + '.js');
+  const file = path.join(os.tmpdir(), 'byto-adventure-' + label + '.js');
   fs.writeFileSync(file, src);
   const checked = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (checked.status !== 0) {
@@ -59,7 +59,7 @@ const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
 if (html.includes('/*native{*/') || html.includes('/*}native*/')) throw new Error('dist/index.html still contains native markers');
 const script = /<script>([\s\S]*?)<\/script>/.exec(html);
 if (!script) throw new Error('dist/index.html has no inline script');
-const webFile = path.join(os.tmpdir(), 'cold-smoke-web.js');
+const webFile = path.join(os.tmpdir(), 'byto-adventure-web.js');
 fs.writeFileSync(webFile, script[1]);
 const webCheck = spawnSync(process.execPath, ['--check', webFile], { encoding: 'utf8' });
 if (webCheck.status !== 0) {

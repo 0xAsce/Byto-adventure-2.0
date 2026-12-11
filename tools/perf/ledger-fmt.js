@@ -1,4 +1,4 @@
-// 把 ledger.js 的 JSON 整理成表。用法: node ledger-fmt.js out.json [帧号=3]
+ 
 const fs = require('fs'); const d = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), fi = +(process.argv[3] || d.frames.length - 1), f = d.frames[fi];
 console.log('query:', d.query, '| render', d.state.W + 'x' + d.state.H, '| tier', d.state.tier, 'shadow', d.state.shadowRes, 'blur', d.state.blur, 'bloom', d.state.bloom);
 console.log('caps:', JSON.stringify(d.caps)); console.log('boot ms:', Math.round(d.boot.ms), d.bootLog.join(' | '));

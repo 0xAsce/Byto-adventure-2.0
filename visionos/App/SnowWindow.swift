@@ -5,7 +5,7 @@ import SwiftUI
 import WebKit
 
 @main
-struct ColdSmokeVisionApp: App {
+struct BytoAdventureVisionApp: App {
     @StateObject private var game = SnowWindow()
     var body: some Scene {
         WindowGroup(id: "lodge") { Lodge(game: game) }.defaultSize(width: 1040, height: 680)
@@ -55,7 +55,7 @@ private struct Lodge: View {
             .onChange(of: phase) { _, next in
                 if next == .background { game.windowBackgrounded() }
             }
-            .alert("Cold Smoke", isPresented: Binding(get: { game.problem != nil }, set: { if !$0 { game.problem = nil } })) {
+            .alert("BYTO Adventure", isPresented: Binding(get: { game.problem != nil }, set: { if !$0 { game.problem = nil } })) {
                 Button("OK") { game.problem = nil }
             } message: { Text(game.problem ?? "") }
     }

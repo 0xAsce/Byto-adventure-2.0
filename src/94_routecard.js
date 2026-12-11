@@ -1,25 +1,25 @@
-// ---------------------------------------------------------------- 路线卡: the line a challenge run drew down the mountain, as a picture to share
+ 
 // Asked by the owner (2026-11-18 23:00 UTC): when a challenge is over and the player looks at the result, a beautiful card with the route
-// they skied on it, to screenshot or share ("给他们一个这个成绩单上面加了一个他滑行的路线这个卡，就是一个很漂亮的一个这个 visualization").
+ 
 // Aim (his 23:03 UTC rewrite): someone who never played sees at a glance a line skied down a snowy mountain and wants to try; someone who did
 // wants another go at a better line. Bar: good sport share cards (Strava, ski apps) and the feel of topographic maps and contours.
 // First step (his rule: show the ways to draw it, he picks, then it goes in the game): three ways, all from the run's own numbers and the real
-// mountain, nothing painted. Cards stay landscape and nothing figurative on them (集卡 rule 2026-11-17: landscape, traces, no animals/people).
-//   a 等高线  the mountain from above as a night topographic map: hill shading, contours every 20 m (every 100 m bolder), the forest as
+ 
+ 
 //             specks, the run's groomed band, the route lit by speed, every ring on it, the stations named along the way, a scale bar
-//   b 剖面    the run seen from the side as a poster: the ridges beside the run as layered silhouettes, hazier the farther, under a night
+ 
 //             sky with the moon of this card's seed; the run's own profile in front with the route on it (jumps lift off it)
-//   c 山脊线  the mountain in perspective from below the finish, as stacked cross-sections every 50 m (each hides the ones behind it), the
+ 
 //             route threaded through them
 // RouteCard.draw(canvas, data, style) draws onto a canvas of any size (laid out for 16:9). data:
-//   track [[x, s, y, speed, air], ...] every 0.1 s from 出发 (s = metres down the course, x across, y height), rings [{ s, x, y, pass }],
-//   segs [{ s0, len, type }], names ['1 开阔大坡', ...], H(x, s) the height of the mountain, line '越野线', diff '标准', mountain '寒烟山',
+ 
+ 
 //   score (= t − ring bonus), t, bonus (s per ring passed), date (ms), seed (a number: the player and the moment)
-// (用户 2026-11-19 00:52 UTC: 中文模式出现了 Challenge → every word in the language of the moment) W: a word through the dictionary (00a_i18n.js)
+ 
 const RC_W = s => typeof I18N !== 'undefined' ? I18N.t(s) : s, RC_EN = () => typeof I18N !== 'undefined' && I18N.en();
 const RouteCard = self.RouteCard = (() => {
   const RC = {};
-  const SONG = '"Noto Serif SC","Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC",serif';
+  const SONG = '"Cormorant Garamond",Georgia,serif';
   const LAT = '"Jost","Futura","Avenir Next","Century Gothic","Segoe UI",sans-serif';
   const SUN = [255, 208, 138], SNOW = [244, 247, 251], COOL = [150, 186, 226], MISS = '#ff9d8c';
   const cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, u) => a + (b - a) * u;
@@ -79,8 +79,8 @@ const RouteCard = self.RouteCard = (() => {
     g.fillStyle = rgb(SUN); g.fillRect(L, 128 * u, 30 * u, 1.5 * u);
     // the time, large and light, the numbers under it
     g.fillStyle = rgb(ink); g.font = '300 ' + 112 * u + 'px ' + LAT; g.fillText(fmt(d.score), L - 4 * u, B - 64 * u);
-    const items = [[st.passed + ' / ' + st.tot, '光圈'], [(st.vmax * 3.6).toFixed(0) + ' km/h', '最快'], [(st.dist / 1000).toFixed(2) + ' km', '滑行'], [Math.round(st.drop).toLocaleString('en-US') + ' m', '落差']];
-    if (st.air > 0.5) items.push([st.air.toFixed(1) + ' s', '腾空']);
+    const items = [[st.passed + ' / ' + st.tot, 'i18n_rings'], [(st.vmax * 3.6).toFixed(0) + ' km/h', 'i18n_top'], [(st.dist / 1000).toFixed(2) + ' km', '滑行'], [Math.round(st.drop).toLocaleString('en-US') + ' m', 'i18n_drop']];
+    if (st.air > 0.5) items.push([st.air.toFixed(1) + ' s', 'i18n_air_2']);
     let x = L;
     for (const [v, k] of items) { g.fillStyle = rgb(ink, 0.92); g.font = '300 ' + 30 * u + 'px ' + LAT; g.fillText(v, x, B); const vw = g.measureText(v).width;
       g.fillStyle = faint; g.font = '400 ' + 15 * u + 'px ' + SONG; spaced(g, k, x, B + 30 * u, 0.3 * 15 * u); x += Math.max(vw, 60 * u) + 44 * u; }
@@ -97,7 +97,7 @@ const RouteCard = self.RouteCard = (() => {
   function frame(g, W, H, c) { const u = W / 1600; g.save(); g.strokeStyle = c; g.lineWidth = 1.2 * u; g.strokeRect(28 * u, 28 * u, W - 56 * u, H - 56 * u); g.restore(); }
   function stations(d) { const out = []; d.segs.forEach((sg, i) => { if (i < d.names.length) out.push({ s: sg.s0, name: d.names[i] }); }); return out; }
 
-  // ================================================================ a 等高线: the night topographic map
+   
   function drawA(g, W, H, d, st) {
     const u = W / 1600, T = d.track, s0 = T[0][1] - 160, s1 = st.sMax + 160, k = (W - 0) / (s1 - s0);
     let xm = 0; for (const p of T) xm += p[0]; xm /= T.length;
@@ -176,7 +176,7 @@ const RouteCard = self.RouteCard = (() => {
   }
   function mk(w, h) { if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-  // ================================================================ b 剖面: the run from the side, a night poster
+   
   function drawB(g, W, H, d, st) {
     const u = W / 1600, T = d.track, n = T.length, R = rnd((d.seed || 1) * 2654435761);
     // distance along the route (across the ground) for every track point
@@ -218,13 +218,13 @@ const RouteCard = self.RouteCard = (() => {
     ringsOn(g, d, q => { const j = at(T, q.s); return [X(D[j]), Y(q.y) - 6 * u]; }, 2 * u);
     ends(g, X(0), Y(T[0][2]), X(L), Y(T[n - 1][2]), u);
     // heights at the two ends
-    g.save(); g.fillStyle = 'rgba(244,247,251,.55)'; g.font = '500 ' + 12 * u + 'px ' + LAT; g.font = '400 ' + 14 * u + 'px ' + SONG; g.fillText('出发', X(0) + 14 * u, Y(yTop) - 14 * u);
+    g.save(); g.fillStyle = 'rgba(244,247,251,.55)'; g.font = '500 ' + 12 * u + 'px ' + LAT; g.font = '400 ' + 14 * u + 'px ' + SONG; g.fillText('i18n_start', X(0) + 14 * u, Y(yTop) - 14 * u);
     g.textAlign = 'right'; g.fillText('终点  ↓ ' + Math.round(yTop - yBot).toLocaleString('en-US') + ' M', X(L) - 16 * u, Y(yBot) - 16 * u); g.restore();
     words(g, W, H, d, st, { shade: 'rgba(5,8,13,.6)' });
     frame(g, W, H, 'rgba(255,208,138,.35)');
   }
 
-  // ================================================================ c 山脊线: stacked cross-sections in perspective
+   
   function drawC(g, W, H, d, st) {
     const u = W / 1600, T = d.track, n = T.length, sA = T[0][1], sB = st.sMax;
     let xm = 0; for (const p of T) xm += p[0]; xm /= n;
@@ -257,8 +257,8 @@ const RouteCard = self.RouteCard = (() => {
   }
 
 
-  // ================================================================ d 平面线稿: the run as a folded strip map, flat colour and line (owner 2026-11-18 23:3x UTC:
-  // "我比较喜欢平面图的版本…扁平风格的线稿…有颜色…它本身就是一幅 artwork…雪道其实是很窄的…不需要框的那么宽…还有很多 information").
+   
+   
   // Borrowed, each from a real map: the strip map (Ogilby's Britannia, 1675: a narrow road cut into strips laid side by side, read top to
   // bottom, so the line fills the card and nothing is framed wider than the road); Minard (1869: the width of the band is the number, here
   // the speed; the band's breaks are the jumps); Imhof's Swiss maps (sunlit slopes warm, the shade a cool violet, the snow white) flattened
@@ -266,7 +266,7 @@ const RouteCard = self.RouteCard = (() => {
   // Beck's Tube map (stations as numbered marks with the name beside, every stop the same mark). Paper, ink, and one strong red for the line.
   function drawD(g, W, H, d, st, TH) {
     TH = TH || THEMES.paper;
-    // (owner 23:59 UTC: 卡片一般都是竖的…适合竖屏) on a tall canvas (3:4, the shape of a 小红书 post) the words go above in one glass panel, the
+     
     // strips stand under it, the speed and the key at the foot; on a wide one the words sit in a column on the left as before
     const PT = H > W, u = PT ? W / 1200 : W / 1600, T = d.track, n = T.length, sA = T[0][1], sB = st.sMax;
     const Lo = PT ? { strips: [48, W / u - 48, 500, H / u - 300], panel: [36, 36, W / u - 72, 430], title: [72, 128, 56], diff: [74, 166], rule: [72, 188], time: [66, 300, 100], pen: [72, 336], who: [72, 376, 20],
@@ -301,7 +301,7 @@ const RouteCard = self.RouteCard = (() => {
         const hd = hs - mhs, nl = Math.hypot(hx, hd, 1), lit = (-hx * 0.66 + hd * 0.3 + 0.72) / nl;          // (the fall of the whole run taken out: the slopes across it, lit or in shade)
         const band = Math.floor((h - hmin) / BAND), top = cl(band * BAND / (hmax - hmin), 0, 1);
         let c = lerpC(LOW, SNOWW, Math.pow(top, 0.7));
-        // (owner 23:55 UTC: 不要阴影…平面设计的感觉) no light and shade: one flat tone per 100 m band of height, nothing else
+         
         const [x, s] = XY(i, j), tr = d.T ? d.T(x, s) : 0;
         D[o] = cl(c[0], 0, 255); D[o + 1] = cl(c[1], 0, 255); D[o + 2] = cl(c[2], 0, 255); D[o + 3] = 255;
       }
@@ -329,7 +329,7 @@ const RouteCard = self.RouteCard = (() => {
         }
         for (const [L2, col] of [[dark, major ? TH.cMajor : TH.cLine]]) {
           if (!L2.length) continue; g.beginPath(); for (let q = 0; q < L2.length; q += 2) { g.moveTo(L2[q][0], L2[q][1]); g.lineTo(L2[q + 1][0], L2[q + 1][1]); }
-          // (owner 23:58 UTC: 高一点粗一点、重一点，低一点轻一点) the line's weight follows its height over the whole run
+           
           const hz = cl((lv - hmin) / (hmax - hmin), 0, 1);
           g.globalAlpha = 0.35 + 0.65 * hz; g.strokeStyle = col; g.lineWidth = (major ? 1.0 + 1.3 * hz : 0.45 + 0.8 * hz) * u; g.stroke(); g.globalAlpha = 1; }
       }
@@ -346,7 +346,7 @@ const RouteCard = self.RouteCard = (() => {
     // the line itself, strip by strip: a white halo, then the red band as wide as the speed; in the air a fine dark dashed line
     const wv = v => (1.6 + 8.4 * Math.pow(cl(v / Math.max(20, st.vmax), 0, 1), 1.3)) * u;
     const P = i => { const C = colOf(T[i][1]); return [C.X(T[i][0], T[i][1]), C.Y(T[i][1]), C.c]; };
-    // (owner 23:58 UTC: 轨迹描边感觉不太好) no outline and no beads on it: the line is one clean flat band, Minard's way, its two edges
+     
     // drawn as one shape (offset either side of the path by half the speed's width, both smoothed), so it swells and thins without lumps.
     // In the air a fine dashed line. Rings missed: a small hollow coral ring where the ring stood, off to the side of the band
     const PS = []; for (let i = 0; i < n; i++) PS.push(P(i));
@@ -390,7 +390,7 @@ const RouteCard = self.RouteCard = (() => {
       const note = (i, txt) => { const p = P(i), C = cols[p[2]], right = p[0] < C.mid, x2 = right ? C.left + cw - 6 * u : C.left + 6 * u, y2 = p[1] > cY1 - 60 * u ? p[1] - 46 * u : p[1] + 26 * u;
         g.strokeStyle = TH.label; g.lineWidth = 0.8 * u; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(x2, y2); g.stroke();
         g.font = '500 ' + 11 * u + 'px ' + LAT; g.textAlign = right ? 'right' : 'left'; g.lineWidth = 4 * u; g.strokeStyle = TH.halo; g.strokeText(txt, x2, y2 + 13 * u); g.fillStyle = TH.label; g.fillText(txt, x2, y2 + 13 * u); };
-      note(im, (RC_W('最快') + ' ' + (T[im][3] * 3.6).toFixed(0) + ' KM/H').toUpperCase()); if (lb - la >= 5) note(Math.round((la + lb) / 2), (RC_W('腾空') + ' ' + ((lb - la) * 0.1).toFixed(1) + ' S').toUpperCase()); }
+      note(im, (RC_W('i18n_top') + ' ' + (T[im][3] * 3.6).toFixed(0) + ' KM/H').toUpperCase()); if (lb - la >= 5) note(Math.round((la + lb) / 2), (RC_W('i18n_air_2') + ' ' + ((lb - la) * 0.1).toFixed(1) + ' S').toUpperCase()); }
     // start and finish
     { const p0 = P(0), p1 = P(n - 1); g.fillStyle = TH.label; g.beginPath(); g.moveTo(p0[0] - 7 * u, p0[1] - 9 * u); g.lineTo(p0[0] + 7 * u, p0[1] - 9 * u); g.lineTo(p0[0], p0[1] + 2 * u); g.closePath(); g.fill();
       g.beginPath(); g.arc(p1[0], p1[1], 7 * u, 0, 6.2832); g.strokeStyle = TH.label; g.lineWidth = 2 * u; g.stroke(); g.beginPath(); g.arc(p1[0], p1[1], 3 * u, 0, 6.2832); g.fillStyle = RED; g.fill(); }
@@ -404,28 +404,28 @@ const RouteCard = self.RouteCard = (() => {
     g.fillStyle = GREY; g.font = '400 ' + 17 * u * (PT ? 1.2 : 1) + 'px ' + SONG; spaced(g, d.diff + ' · ' + d.mountain, at2('diff', 0), at2('diff', 1), 0.3 * 17 * u);
     g.fillStyle = RED; g.fillRect(at2('rule', 0), at2('rule', 1), 34 * u, 3 * u);
     g.fillStyle = INK; g.font = '300 ' + at2('time', 2) + 'px ' + LAT; g.fillText(fmt(d.score), at2('time', 0), at2('time', 1));
-    const bon = d.t - d.score; if (bon > 0.01) { g.fillStyle = GREY; g.font = '400 ' + 13 * u * (PT ? 1.25 : 1) + 'px ' + SONG; spaced(g, RC_W('用时') + ' ' + fmt(d.t) + '  ' + RC_W('光圈奖励') + ' −' + (+bon.toFixed(1)) + (RC_EN() ? ' s' : ' 秒'), at2('pen', 0), at2('pen', 1), 0.1 * 13 * u); }   // (rings 2026-11-19: score = time − ring bonus, no more penalty)
-    // who skied it and where it stands (小红书: the player's nickname from the boards, later the login; the place on this line's board)
-    { const who = d.player || RC_W('雪友'), rk = d.rank != null ? (typeof d.rank === 'number' ? (RC_EN() ? '#' + d.rank : '第 ' + d.rank + ' 名') : String(d.rank)) : '', fs = at2('who', 2);
+    const bon = d.t - d.score; if (bon > 0.01) { g.fillStyle = GREY; g.font = '400 ' + 13 * u * (PT ? 1.25 : 1) + 'px ' + SONG; spaced(g, RC_W('i18n_time') + ' ' + fmt(d.t) + '  ' + RC_W('i18n_ring_bonus') + ' −' + (+bon.toFixed(1)) + (RC_EN() ? ' s' : 'i18n_s'), at2('pen', 0), at2('pen', 1), 0.1 * 13 * u); }   // (rings 2026-11-19: score = time − ring bonus, no more penalty)
+     
+    { const who = d.player || RC_W('i18n_a_skier'), rk = d.rank != null ? (typeof d.rank === 'number' ? (RC_EN() ? '#' + d.rank : '第 ' + d.rank + ' 名') : String(d.rank)) : '', fs = at2('who', 2);
       g.fillStyle = INK; g.font = '400 ' + fs + 'px ' + SONG; const ex = spaced(g, who, at2('who', 0), at2('who', 1), 0.12 * fs);
       if (rk) { g.fillStyle = RED; spaced(g, rk, ex + 14 * u, at2('who', 1), 0.12 * fs); } }
-    const items = [[st.passed + '/' + st.tot, RC_W('光圈')], [(st.vmax * 3.6).toFixed(0), RC_W('最快 km/h')], [(st.dist / 1000).toFixed(2), RC_W('滑行 km')], [Math.round(st.drop).toLocaleString('en-US'), RC_W('落差 m')], [st.air.toFixed(1), RC_W('腾空 s')]];
+    const items = [[st.passed + '/' + st.tot, RC_W('i18n_rings')], [(st.vmax * 3.6).toFixed(0), RC_W('i18n_top_km_h_2')], [(st.dist / 1000).toFixed(2), RC_W('i18n_distance_km_2')], [Math.round(st.drop).toLocaleString('en-US'), RC_W('i18n_drop_m_2')], [st.air.toFixed(1), RC_W('i18n_air_s')]];
     { const [sx, sy, dx, dy, nc, vs] = Lo.stats;
       items.forEach(([v, k2], i) => { const x = (sx + (i % nc) * dx) * u, y = (sy + Math.floor(i / nc) * dy) * u; g.fillStyle = INK; g.font = '300 ' + vs * u + 'px ' + LAT; g.fillText(v, x, y); g.fillStyle = GREY; g.font = '400 ' + (PT ? 14 : 12) * u + 'px ' + SONG; spaced(g, k2, x, y + (PT ? 26 : 20) * u, 0.12 * 12 * u); }); }
     // the key
     const L = at2('legend', 0); let ky = at2('legend', 1); g.fillStyle = GREY; g.font = '500 ' + 10.5 * u + 'px ' + LAT; spaced(g, 'LEGEND', L, ky, 0.4 * 10.5 * u); ky += 24 * u;
     g.lineCap = 'round'; [30, 70, 110].forEach((kmh, i) => { const x = L + i * 70 * u; g.strokeStyle = RED; g.lineWidth = wv(kmh / 3.6); g.beginPath(); g.moveTo(x, ky); g.lineTo(x + 34 * u, ky); g.stroke(); g.fillStyle = GREY; g.font = '400 ' + 10.5 * u + 'px ' + LAT; g.fillText(kmh, x + 38 * u, ky + 4 * u); });
-    g.fillStyle = INK; g.font = '400 ' + 12 * u + 'px ' + SONG; g.fillText(RC_W('线宽 = 速度 km/h'), L + 214 * u, ky + 4 * u); ky += 28 * u;
-    g.strokeStyle = TH.air; g.lineWidth = 1.2 * u; g.setLineDash([2 * u, 2.6 * u]); g.beginPath(); g.moveTo(L, ky); g.lineTo(L + 34 * u, ky); g.stroke(); g.setLineDash([]); g.fillText(RC_W('腾空'), L + 42 * u, ky + 4 * u);
-    g.beginPath(); g.arc(L + 102 * u, ky, 2.6 * u, 0, 6.2832); g.strokeStyle = TH.miss; g.lineWidth = 1 * u; g.stroke(); g.fillText(RC_W('漏掉的圈'), L + 110 * u, ky + 4 * u);
-    g.beginPath(); g.arc(L + 190 * u, ky, 8 * u, 0, 6.2832); g.fillStyle = TH.bestDisc; g.fill(); g.fillStyle = INK; g.fillText(RC_W('最快的一站'), L + 203 * u, ky + 4 * u); ky += 26 * u;
+    g.fillStyle = INK; g.font = '400 ' + 12 * u + 'px ' + SONG; g.fillText(RC_W('i18n_line_width_speed_km_h'), L + 214 * u, ky + 4 * u); ky += 28 * u;
+    g.strokeStyle = TH.air; g.lineWidth = 1.2 * u; g.setLineDash([2 * u, 2.6 * u]); g.beginPath(); g.moveTo(L, ky); g.lineTo(L + 34 * u, ky); g.stroke(); g.setLineDash([]); g.fillText(RC_W('i18n_air_2'), L + 42 * u, ky + 4 * u);
+    g.beginPath(); g.arc(L + 102 * u, ky, 2.6 * u, 0, 6.2832); g.strokeStyle = TH.miss; g.lineWidth = 1 * u; g.stroke(); g.fillText(RC_W('i18n_missed_rings'), L + 110 * u, ky + 4 * u);
+    g.beginPath(); g.arc(L + 190 * u, ky, 8 * u, 0, 6.2832); g.fillStyle = TH.bestDisc; g.fill(); g.fillStyle = INK; g.fillText(RC_W('i18n_fastest_stage'), L + 203 * u, ky + 4 * u); ky += 26 * u;
     // speed over the run, Minard's lower strip: the filled area is the speed, the station marks under it
     const sxA = at2('speed', 0), sy0 = PT ? at2('speed', 1) + 20 * u : ky + 26 * u, sh2 = at2('speed', 3) * (PT ? 0.8 : 1), sx1 = sxA + at2('speed', 2), sxL = sx1 - sxA;
     { let acc = 0; const Dd = [0]; for (let i = 1; i < n; i++) { acc += Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]); Dd.push(acc); }
       g.fillStyle = TH.speedFill; g.beginPath(); g.moveTo(sxA, sy0 + sh2); for (let i = 0; i < n; i += 3) g.lineTo(sxA + Dd[i] / acc * sxL, sy0 + sh2 - T[i][3] / st.vmax * sh2); g.lineTo(sx1, sy0 + sh2); g.closePath(); g.fill();
       g.strokeStyle = INK; g.lineWidth = 0.8 * u; g.beginPath(); g.moveTo(sxA, sy0 + sh2); g.lineTo(sx1, sy0 + sh2); g.stroke();
       stations(d).forEach((q, i) => { const j = at(T, Math.max(sA + 3, q.s)), x = sxA + Dd[j] / acc * sxL; g.beginPath(); g.moveTo(x, sy0 + sh2); g.lineTo(x, sy0 + sh2 + 5 * u); g.stroke(); g.fillStyle = GREY; g.font = '500 ' + 8.5 * u + 'px ' + LAT; g.textAlign = 'center'; g.fillText(String(i + 1), x + 0, sy0 + sh2 + 15 * u); });
-      g.textAlign = 'left'; g.fillStyle = GREY; g.font = '400 ' + 11 * u + 'px ' + SONG; g.fillText(RC_W('一路的速度'), sxA, sy0 - 8 * u); }
+      g.textAlign = 'left'; g.fillStyle = GREY; g.font = '400 ' + 11 * u + 'px ' + SONG; g.fillText(RC_W('i18n_speed_along_the_run'), sxA, sy0 - 8 * u); }
     // the foot: the game, the card's code and the date
     const dt = new Date(d.date || Date.now()), ds = dt.getFullYear() + '.' + String(dt.getMonth() + 1).padStart(2, '0') + '.' + String(dt.getDate()).padStart(2, '0') + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
     g.fillStyle = INK; g.font = '500 ' + 22 * u + 'px ' + SONG; spaced(g, 'BYTO', at2('brand', 0), at2('brand', 1), 0.3 * 22 * u); g.fillStyle = GREY; g.font = '500 ' + 10 * u + 'px ' + LAT; spaced(g, 'ADVENTURE', at2('brand', 0) + 74 * u, at2('brand', 1) - 1 * u, 0.4 * 10 * u);
@@ -464,12 +464,12 @@ const RouteCard = self.RouteCard = (() => {
   return RC;
 })();
 
-// ---------------------------------------------------------------- 路线卡 in the game: recorded on every challenge run, opened from the result card
+ 
 // (owner 2026-11-19 00:04 UTC: ok to the tall card in the game's colours.) While a challenge runs, every 0.1 s of the run's clock keeps where
 // the skier was, how fast, in the air or not; every ring met is kept by reference (what became of it is read at the finish). At the finish
 // the mountain round the line is sampled once into small grids (height every 10 m, forest every 8 m, ~0.1 M samples, done in slices so no
-// frame stalls), and the result card gets a 路线卡 button (key C): the tall 3:4 card over the dimmed game, with 保存图片 and 关闭 (Esc).
-// The player's name is the 小红书 nickname from the line's board (Rank.me), later the login; outside the container it is 雪友 and no place.
+ 
+ 
 (() => {
   if (typeof window === 'undefined' || typeof Game === 'undefined') return;
   const RG = window.__rings; if (!RG || !RG.hooks) return;
@@ -498,8 +498,8 @@ const RouteCard = self.RouteCard = (() => {
     const HG = { x0: Math.floor((xa - 420) / 10) * 10, s0: Math.floor(sA / 10) * 10, step: 10, rows: [] }, NX = Math.ceil((xb + 420 - HG.x0) / 10) + 1;
     const TG = { x0: Math.floor((xa - 360) / 8) * 8, s0: Math.floor(sA / 8) * 8, step: 8, rows: [] }, TX = Math.ceil((xb + 360 - TG.x0) / 8) + 1;
     const cx = []; for (let s = Math.max(0, sA); s <= sB; s += 10) { const c = C.at(s); cx.push([s, c.cx, c.hw]); }
-    const mt = C.mountainBySeed && C.mountainBySeed(), d = { track: T, rings, segs, names: (o.names || []).map(s => { const m = /^(\d+ )(.+)$/.exec(s); return m ? m[1] + RC_W(m[2]) : RC_W(s); }), cx, line: RC_W(o.name || ''), diff: RC_W(({ a: '轻松', b: '标准', c: '难' })[o.diff] || ''), mountain: mt ? (RC_EN() ? mt.en || mt.zh : mt.zh) : typeof App !== 'undefined' && App.isDaily && App.isDaily() ? RC_W('今日之山') : '',
-      score: o.score, t: o.t, split: o.splits || [], date: r.date, seed: (Math.random() * 1e9) | 0, player: RC_W('雪友'), rank: null, ready: false };
+    const mt = C.mountainBySeed && C.mountainBySeed(), d = { track: T, rings, segs, names: (o.names || []).map(s => { const m = /^(\d+ )(.+)$/.exec(s); return m ? m[1] + RC_W(m[2]) : RC_W(s); }), cx, line: RC_W(o.name || ''), diff: RC_W(({ a: 'i18n_easy', b: 'i18n_standard', c: 'i18n_hard' })[o.diff] || ''), mountain: mt ? (RC_EN() ? mt.en || mt.zh : mt.zh) : typeof App !== 'undefined' && App.isDaily && App.isDaily() ? RC_W('i18n_today_s_mountain') : '',
+      score: o.score, t: o.t, split: o.splits || [], date: r.date, seed: (Math.random() * 1e9) | 0, player: RC_W('i18n_a_skier'), rank: null, ready: false };
     RCg.data = d; RCg.rec = null;
     const ent = { id: r.date + '_' + d.seed, line: d.line, diff: d.diff, score: d.score, date: r.date, data: d };
     RCg.hist.unshift(ent); RCg.view = 0; prune(); dockPaint(); menuBtn();
@@ -528,14 +528,14 @@ const RouteCard = self.RouteCard = (() => {
   const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
   RG.hooks.go.push(begin); RG.hooks.finish.push(finish);
 
-  // ---- every card is kept (用户 2026-11-19 06:50 UTC: 关了继续滑以后，就找不到之前的路线卡了): once drawn, the card goes as a picture into
-  // the browser's own store (IndexedDB, the last HMAX cards), so it is still there after 继续滑, the next run, or the next day. The pause
-  // menu has 路线卡 whenever there is one, and the card shows them all, newest first (‹ › or the arrow keys)
+   
+   
+   
   const HMAX = 12;
   const DB = (() => {
     let p = null;
     const open = () => p || (p = new Promise((res, rej) => {
-      try { const q = indexedDB.open('coldsmoke-routecards', 1); q.onupgradeneeded = () => q.result.createObjectStore('c', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }
+      try { const q = indexedDB.open('byto-routecards', 1); q.onupgradeneeded = () => q.result.createObjectStore('c', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }
       catch (e) { rej(e); }
     }));
     const run = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('c', mode), q = f(t.objectStore('c')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
@@ -567,18 +567,18 @@ const RouteCard = self.RouteCard = (() => {
   }
   function placeholder(cv, text) {
     const g = cv.getContext('2d'); g.fillStyle = '#141c2b'; g.fillRect(0, 0, cv.width, cv.height);
-    g.fillStyle = 'rgba(244,247,251,.62)'; g.font = '400 ' + Math.round(cv.width / 37) + 'px "Noto Serif SC","Songti SC",serif'; g.textAlign = 'center'; g.fillText(RC_W(text), cv.width / 2, cv.height / 2);
+    g.fillStyle = 'rgba(244,247,251,.62)'; g.font = '400 ' + Math.round(cv.width / 37) + 'px "Cormorant Garamond",Georgia,serif'; g.textAlign = 'center'; g.fillText(RC_W(text), cv.width / 2, cv.height / 2);
   }
   function drawEntry(cv, e, done) {
     if (!e) { placeholder(cv, '还没有路线卡'); done && done(false); return; }
     const g = cv.getContext('2d');
     if (e.full && e.ok) { g.drawImage(e.full, 0, 0, cv.width, cv.height); done && done(true); return; }
-    if (e.data) { placeholder(cv, e.data.ready ? '这张卡没画出来' : '正在画这条线…'); done && done(false); return; }
-    pic(e, im => { if (im) { g.drawImage(im, 0, 0, cv.width, cv.height); done && done(true); } else { placeholder(cv, '这张卡没画出来'); done && done(false); } });
+    if (e.data) { placeholder(cv, e.data.ready ? 'i18n_this_card_could_not_be_drawn' : 'i18n_drawing_your_line'); done && done(false); return; }
+    pic(e, im => { if (im) { g.drawImage(im, 0, 0, cv.width, cv.height); done && done(true); } else { placeholder(cv, 'i18n_this_card_could_not_be_drawn'); done && done(false); } });
   }
 
-  // ---- beside the result (用户 2026-11-19 06:50 UTC: 弹出统计的时候，路线卡没有一起弹出来): the card itself, small, to the left of the result
-  // card, coming in with it and going with it (CSS: it follows .card.on, so 回放, 继续滑 and a new run take it away too). A tap opens it large
+   
+   
   // (below the time and its line at the top middle, so they stay readable on a phone turned sideways)
   // (the result card is min(330px,calc(var(--cw) * .44)) wide plus its 20 px padding each side, so the card sits 40 + 12 px further left than that)
   function dock() {
@@ -587,7 +587,7 @@ const RouteCard = self.RouteCard = (() => {
     const st = document.createElement('style');
     st.textContent = '#rline .rcdock{position:absolute;top:calc(50% + 36px);right:calc(var(--gr) + min(330px,calc(var(--cw) * .44)) + 52px);height:min(calc(100% - var(--gt) - var(--gb) - 72px),560px);max-width:calc(100% - var(--gr) - min(330px,calc(var(--cw) * .44)) - 64px);aspect-ratio:3/4;object-fit:contain;transform:translate(12px,-50%);opacity:0;transition:opacity .5s .2s,transform .6s .2s cubic-bezier(.2,.6,.2,1);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(244,247,251,.22);cursor:pointer;pointer-events:none}'
       + '#rline .card.on ~ .rcdock{opacity:1;transform:translate(0,-50%);pointer-events:auto}';
-    const cv = document.createElement('canvas'); cv.className = 'rcdock'; cv.width = 600; cv.height = 800; cv.title = RC_W('路线卡');
+    const cv = document.createElement('canvas'); cv.className = 'rcdock'; cv.width = 600; cv.height = 800; cv.title = RC_W('i18n_route_card');
     cv.addEventListener('click', e => { e.stopPropagation(); RCg.view = 0; open(); });
     L.el.appendChild(st); L.el.appendChild(cv); RCg.dk = cv; return cv;
   }
@@ -617,11 +617,11 @@ const RouteCard = self.RouteCard = (() => {
   const when = t => { const x = new Date(t), p = n => (n < 10 ? '0' : '') + n; return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + p(x.getHours()) + ':' + p(x.getMinutes()); };
   function paint() {
     const el = RCg.el, cv = el.querySelector('canvas'), msg = el.querySelector('.msg'), H = RCg.hist, i = RCg.view, e = H[i];
-    el.querySelector('[data-a=save]').textContent = RC_W('保存图片'); el.querySelector('[data-a=close]').innerHTML = RC_W('关闭') + '<kbd>Esc</kbd>';
+    el.querySelector('[data-a=save]').textContent = RC_W('i18n_save_image'); el.querySelector('[data-a=close]').innerHTML = RC_W('i18n_close') + '<kbd>Esc</kbd>';
     el.querySelector('[data-a=newer]').disabled = i <= 0; el.querySelector('[data-a=older]').disabled = i >= H.length - 1;
     el.querySelector('.nav').style.display = H.length > 1 ? '' : 'none';
     el.querySelector('.n').textContent = e ? (H.length > 1 ? (i + 1) + ' / ' + H.length + ' · ' : '') + when(e.date) : '';
-    drawEntry(cv, e, ok => { if (RCg.hist[RCg.view] === e) msg.textContent = ok ? RC_W('截图或保存，发给朋友') : ''; });
+    drawEntry(cv, e, ok => { if (RCg.hist[RCg.view] === e) msg.textContent = ok ? RC_W('i18n_take_a_screenshot_or_save_it_and_send_it_t') : ''; });
   }
   function step(k) { const n = RCg.view + k; if (n < 0 || n >= RCg.hist.length) return; RCg.view = n; paint(); }
   // (opened from the result: the result card steps aside and comes back after; from the pause menu: the menu stays under it, paused)
@@ -631,23 +631,23 @@ const RouteCard = self.RouteCard = (() => {
   function save() {
     const el = RCg.el, cv = el.querySelector('canvas'), e = RCg.hist[RCg.view], msg = el.querySelector('.msg');
     const name = 'BYTO_' + (e && e.line ? e.line : 'route') + '_' + new Date(e ? e.date : Date.now()).toISOString().slice(0, 10) + '.png';
-    if (typeof XHS !== 'undefined' && XHS.on && XHS.saveShot) {          // inside 小红书: a download link does nothing there, so straight into the album
+    if (typeof XHS !== 'undefined' && XHS.on && XHS.saveShot) {           
       msg.textContent = RC_W('正在存…');
-      XHS.saveShot(cv.toDataURL('image/jpeg', 0.92)).then(ok => { msg.textContent = RC_W(ok ? '已存到相册' : '没能存到相册，截图就好'); }, () => { msg.textContent = RC_W('没能存到相册，截图就好'); });
+      XHS.saveShot(cv.toDataURL('image/jpeg', 0.92)).then(ok => { msg.textContent = RC_W(ok ? 'i18n_saved_to_photos' : '没能存到相册，截图就好'); }, () => { msg.textContent = RC_W('没能存到相册，截图就好'); });
       return;
     }
     try { cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
-    catch (err) { msg.textContent = RC_W('这里存不了图，截图就好'); }
+    catch (err) { msg.textContent = RC_W('i18n_saving_is_not_possible_here_take_a_screens'); }
   }
   RCg.open = open; RCg.close = close;
-  RG.cardButtons.push({ label: '路线卡', key: 'C', on: () => { RCg.view = 0; open(); } });
+  RG.cardButtons.push({ label: 'i18n_route_card', key: 'C', on: () => { RCg.view = 0; open(); } });
 
-  // ---- the pause menu's 路线卡 (under 挑战 / 上一场回放): whenever there is a card, in a run or at the top
+   
   function menuBtn() {
     if (typeof document === 'undefined') return;
     if (!RCg.mb) {
       const ph = document.getElementById('m-replay') || document.getElementById('m-chal') || document.getElementById('m-go'); if (!ph || !ph.parentNode) return;
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'm-rcard'; if (typeof I18N !== 'undefined' && I18N.live) I18N.live(b, '路线卡'); else b.textContent = '路线卡'; b.hidden = true;
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'm-rcard'; if (typeof I18N !== 'undefined' && I18N.live) I18N.live(b, 'i18n_route_card'); else b.textContent = 'i18n_route_card'; b.hidden = true;
       b.addEventListener('click', e => { e.stopPropagation(); RCg.view = 0; open(); if (e.detail) b.blur(); });
       ph.parentNode.insertBefore(b, ph.nextSibling); RCg.mb = b;
     }

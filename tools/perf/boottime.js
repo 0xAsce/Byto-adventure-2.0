@@ -1,6 +1,6 @@
-// 开机分阶段计时：把计时点拼进 dist/dev.html 的副本，无头打开，记录每一段的耗时，并用 CPU 采样找出每一段里最耗时的函数。
-// 用法: node boottime.js [地址参数] [次数]     例: node boottime.js "backend=webgl2" 3
-// 环境变量: REAL=1 用真显卡（Mac）；CHANNEL=chrome；PROF=1 记 CPU 采样；W/H 视口；CPU=4 降速；SRC=别的 html；PERSIST=目录 第 1 次是首次打开、之后是再次打开（着色器缓存）
+ 
+ 
+ 
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
 const src = path.resolve(process.env.SRC || path.join(__dirname, '../../dist/dev.html'));

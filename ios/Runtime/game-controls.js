@@ -90,7 +90,7 @@
       autoLabel.textContent = I18N.en() ? 'Automatic daylight' : '自动昼夜变化';
       autoRow.append(autoLabel, auto);
       const times = Array.from(byID('sw-time').querySelectorAll('button:not([data-time="auto"])'), b => b.cloneNode(true));
-      const weather = [['auto', '自动'], ...Weather.levels].map(([id, label]) => {
+      const weather = [['auto', 'i18n_auto'], ...Weather.levels].map(([id, label]) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.dataset.wx = id;

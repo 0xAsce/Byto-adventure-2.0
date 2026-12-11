@@ -1,4 +1,4 @@
-// 一起滑 relay: the other skiers on the mountain. A WebSocket server with no dependencies (plain Node 18+), run behind the site's own TLS
+ 
 // proxy (nginx / caddy: wss://<host>/ski -> http://127.0.0.1:<port>/ski).
 //   node server/mp/relay.js [port=8787]
 // It knows nothing of skiing. It puts each player in a room (a room = one mountain: its seed) and passes on what each one says about
@@ -11,7 +11,7 @@
 //   GET /                                             the game (play/index.html beside this file), pointed at this relay: a test link
 // Text frames from the server (JSON): {t:'hi', id, room, seed, peers:[{id,name,col}]} to the one who came, {t:'join', id, name, col} and
 // {t:'bye', id} to the others. Binary from the server: [id u8][the sender's frame as it was]. Nothing a player says is stored; the one
-// thing kept is a count per day (owner 2026-11-26: "记录每天最高真人在线数"): see STATS below.
+ 
 'use strict';
 const http = require('http'), crypto = require('crypto');
 const LAG = +(process.env.LAG_MS || 0);          // (tests: hold every frame this long before passing it on, as a far-away player's would be)
@@ -76,7 +76,7 @@ function pickRoom(want, seed) {
   if (want === 'pub') {
     // (everyone who skis in public meets on one mountain: the one people are already on, whatever day the newcomer's own clock says.
     // The page asks for its own today's mountain, which differs across midnight and time zones, and the robots stayed a day behind:
-    // owner 2026-11-24 18:04 UTC "没看到机器人啊". The page goes to the mountain it is told in hi)
+     
     let best = null; for (const r of rooms.values()) if (r.key.startsWith('pub:') && r.members.size && (!best || r.members.size > best.members.size)) best = r;
     if (best) seed = best.seed;
     for (let k = 1; ; k++) { const key = 'pub:' + seed + ':' + k, r = rooms.get(key); if (!r || r.members.size < ROOM_MAX) return r || makeRoom(key, seed); }
@@ -134,11 +134,11 @@ function reader(c) {
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   // (a test page of its own, away from the site: GET / serves play/index.html from beside this file, if it is there, told to use this
-  // same host for 一起滑)
+   
   if (u.pathname === '/' || u.pathname === '/index.html') {
     let html = null; try { html = require('fs').readFileSync(require('path').join(__dirname, 'play', 'index.html'), 'utf8'); } catch (e) { }
     if (html) {
-      const inj = '<script>self.COLD_SMOKE=Object.assign(self.COLD_SMOKE||{},{lang:"zh",mp:(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ski"})</script>';
+      const inj = '<script>self.BYTO_ADVENTURE=Object.assign(self.BYTO_ADVENTURE||{},{lang:"zh",mp:(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ski"})</script>';
       html = html.includes('<head>') ? html.replace('<head>', () => '<head>' + inj) : inj + html;
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); res.end(html); return;
     }

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- lightweight glTF 2.0 (.glb) loader & PBR + IBL static/prop renderer
 // Zero dependencies. Parses standard binary .glb files (meshes, hierarchy transforms, embedded Albedo / Normal / Metallic-Roughness
-// PBR textures) and renders them with Cold Smoke's GGX PBR + Sky/Snow IBL lighting, shadows, and atmospheric fog.
+// PBR textures) and renders them with BYTO Adventure's GGX PBR + Sky/Snow IBL lighting, shadows, and atmospheric fog.
 //
 // Usage:
 //   const model = await GLB.load(gfx, 'assets/cabin.glb');          // or GLB.parse(gfx, arrayBuffer)

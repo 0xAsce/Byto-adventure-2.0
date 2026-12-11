@@ -36,7 +36,7 @@ HTML
 {
   echo '(() => { "use strict";'
   if [ "$platform" = visionos ]; then
-    echo 'self.COLD_SMOKE = { spatial: true, noTilt: true };'
+    echo 'self.BYTO_ADVENTURE = { spatial: true, noTilt: true };'
   fi
   cat ios/Runtime/platform.js
   for src in src/*.js; do

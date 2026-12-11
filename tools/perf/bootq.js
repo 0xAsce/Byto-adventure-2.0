@@ -1,8 +1,8 @@
-// 开机顺序 bootq 的 a/b 对比（WebGPU）：每次都是真的第一次打开（地址带 cold），量两个时间：
-//   first：开机到能出第一张画面；all：连开机后补编的管线也全部编好。
-// 然后两边同一时刻同一机位各截一张图，用 pngdiff.js 比，确认补编完以后画面和原来一样。
-// 用法: node bootq.js [每边几次=2] [宽=844] [高=390]
-//   云端的软件 WebGPU 开机后几秒设备就会丢（a、b 都一样，和这个改动无关），所以截图对比要在真显卡上跑：
+ 
+ 
+ 
+ 
+ 
 //   REAL=1 CHANNEL=chrome node bootq.js
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const [N = '2', W = '844', H = '390'] = process.argv.slice(2), REAL = !!process.env.REAL;

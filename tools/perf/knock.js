@@ -1,9 +1,9 @@
-// "关掉一项看整帧少多少"：每组管线轮流关掉（钩子里直接不发 draw），量整帧时间，和什么都不关的基准比。
-// 比 passtime.js 的分段计时干净：一帧只同步一次（读回画布 1 个像素），不会把一个渲染通道切碎；真 GPU 上也能用。
-// 各组在同一段滑行里交替着量（一轮里每组各画 1 帧），所以场景变化对各组是一样的。
-// 用法: node knock.js [额外地址参数] [w=1280] [h=720] [轮数=12] [模拟秒数=12]
-//   环境变量 REAL=1：不加软件渲染参数，用这台机器的真 GPU（在用户的 Mac 上用）；HEADFUL=1：开窗口；CHANNEL=chrome：用系统 Chrome；
-//   OUT=文件：写 JSON；GROUPS=a,b：只量这些组；PRE='js'：模拟前在页面里执行。
+ 
+ 
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const [extra = '', W = '1280', H = '720', ROUNDS = '12', simS = '12'] = process.argv.slice(2);
 (async () => {

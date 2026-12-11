@@ -1,6 +1,6 @@
-// 把两张截图的差放大 4 倍画成一张图，并打印差别落在画面的哪几行哪几列（各分 10 份）。
-// 用法: node pngdiff.js a.png b.png out.png [x y w h]
-//   给了 x y w h 时，另外输出 out 同名加 -crop 的图：两张图的这块区域放大 3 倍左右并排（左 a 右 b），用来肉眼对比。
+ 
+ 
+ 
 const { chromium } = require('playwright'), fs = require('fs');
 (async () => {
   const [a, b, out, cx, cy, cw, ch] = process.argv.slice(2);

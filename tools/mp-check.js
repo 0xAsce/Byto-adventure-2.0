@@ -1,4 +1,4 @@
-// 一起滑自测 (headless, no window: playwright's own Chromium, never the installed Chrome).
+ 
 //   node tools/mp-check.js [n=3] [relay=ws://127.0.0.1:8899/ski] [outDir]
 // Starts n pages on today's mountain through the relay (start it first: node server/mp/relay.js 8899), lets them ski in real time with the
 // test pilot, and checks: every page sees the others; where page A shows B is where B is (the gap, taking the time between the two reads);

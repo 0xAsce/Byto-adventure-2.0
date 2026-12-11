@@ -43,7 +43,7 @@ Par.jobs.snowData = a => snowData(a.az, a.only);
 function makeSnowTexture(gfx, sunAz, pre) {
   const D = pre || snowData(sunAz);
   const up = d => { const t = gfx.texture({ w: 512, h: 512, format: 'rgba8', wrap: 'repeat', filter: 'linear', mips: true,
-    anisotropy: /*native{*/self.COLD_SMOKE?.spatial ? 2 : /*}native*/1, data: d }); gfx.genMips(t); return t; };
+    anisotropy: /*native{*/self.BYTO_ADVENTURE?.spatial ? 2 : /*}native*/1, data: d }); gfx.genMips(t); return t; };
   Tex.snow = up(D.snow); Tex.snowFine = up(D.fine);
   return D;
 }
@@ -437,7 +437,7 @@ const Terrain = (() => {
   // the rock on the walls is the owner's to choose: a, spots where the face is steepest (as delivered); b, bands along the beds of the strata
   // with snow on every bench; c, the same with more of each wall bare. [blend toward bands, extra rock]
   const RockV = { a: [0, 0], b: [1, 0], c: [1, 0.06] };
-  if (typeof Variants !== 'undefined') Variants.def('rock', '岩壁', [['a', '斑块'], ['b', '岩带'], ['c', '多岩']], 'b');
+  if (typeof Variants !== 'undefined') Variants.def('rock', 'i18n_rock_walls', [['a', 'i18n_patches'], ['b', 'i18n_bands'], ['c', 'i18n_rocky']], 'b');
   const uni = { lv: [0, 0, 0, 0], tc: [0, 0, 0, 0], p: [0, 0, 0, 0], pt: [0, 0, 0, 0], pk: [0, 0, 0, 0], alp: [0, 0, 0, 0] }, uniS = { lv: uni.lv, tc: uni.tc, p: uni.p, pt: [0, 0, 0, 0], pk: [0, 0, 0, 0], tb: [0, 0, 0, 0] };   // (uniS: for the shadow map, which knows no patch)
   const rockV = () => RockV[typeof Variants !== 'undefined' && Variants.val.rock] || RockV.a;
   T.rockNow = () => { const rv = rockV(); uni.pt[0] = rv[0]; uni.pt[1] = rv[1]; }; T.rockNow();      // (at load, and for tests: no easing)

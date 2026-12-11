@@ -1,6 +1,6 @@
-// Screenshots of 穿圈拖影 (rtrail) for review (headless, no window): playwright's own Chromium, never the installed Chrome.
+ 
 //   node tools/trail-shots.js <outDir> [variants=a,b]
-// For each variant: the 光圈 line (速降线, easy), a pilot aimed at the rings; near one ring the game is stepped a frame at a time and
+ 
 // shots are taken as the skier comes up to the ring, goes through, and rides on (the afterimages trailing behind him).
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');

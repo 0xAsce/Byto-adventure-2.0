@@ -1,5 +1,5 @@
-// 几个版本并排比：读 analyze.js --json 的输出，对它们共有的场景列出每分钟突变次数、靴内侧歪、八字、穿模。
-//   node tools/motion/compare.js 名字=summary.json 名字=summary.json ...
+ 
+ 
 const fs = require('fs');
 const sets = process.argv.slice(2).map(a => { const [n, f] = a.split('='); return { n, d: JSON.parse(fs.readFileSync(f, 'utf8')) }; });
 const ids = Object.keys(sets[0].d).filter(id => sets.every(s => s.d[id]));

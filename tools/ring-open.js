@@ -1,5 +1,5 @@
-// When does each flame open into its ring? The skier is carried down the 速降线 (and 越野线) along its rings at a steady speed, and for every
-// ring the distance to it at the moment it starts to open is noted (用户 2026-11-18 20:36 UTC: only once the skier is near; far off it
+ 
+ 
 // stays a flame with its column). Logic only, no picture. node tools/ring-open.js [lines=a,x] [v=20]
 const path = require('path'); const { chromium } = require('playwright');
 const lines = (process.argv[2] || 'a,x').split(','), V = +(process.argv[3] || 20);

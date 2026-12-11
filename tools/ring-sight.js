@@ -1,10 +1,10 @@
-// (用户 2026-11-18 22:14 UTC: 设定圈的时候要确保追身视角靠近当前圈的时候能看到下一个圈或者光柱！全部检查一遍)
-// Rides every ring line (速降线 a, 越野线 x) at every difficulty with the expert pilot of tools/ring-expert.js and the game's own chase
+ 
+ 
 // camera, and each time the skier is 25, 15 and 8 m short of the ring in front, asks: is the NEXT ring, or the light column standing
 // over it (while it is still a flame), in the picture and not hidden behind the snow or a tree? Physics/logic only, no picture.
 // A point counts as seen when it is inside a 16:9 frame (a little in from the edges) and the straight line from the lens to it clears
 // the snow and every tree crown (a cone, 0.24 x height wide at its foot). Points tried: the ring's centre and top, and the column at
-// 3, 8, 14, 20 and 28 m over the flame (用户 22:31 UTC: 光柱在画面里就行，圈本身可以不在).
+ 
 // node tools/ring-sight.js <out.json> [lines=a,x] [diffs=abc] [html=dist/dev.html]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const out = path.resolve(process.argv[2] || 'ring-sight.json'), lines = (process.argv[3] || 'a,x').split(','), diffs = (process.argv[4] || 'abc').split('');

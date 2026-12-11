@@ -1,5 +1,5 @@
-// Builds the game as a 小红书 小工具 (Builder Hub → 小工具): an offline web package the app opens under a note.
-// The container's rules (小工具容器能力清单, https://miniapp-sandbox.xiaohongshu.com/minitool/doc) differ from a normal page:
+ 
+ 
 //   - scripts only as package .js files (no inline <script>, no onclick=, no eval / new Function / WebAssembly)
 //   - no network at all: fonts and everything else ship in the zip
 //   - the code must run on Chrome 61 / ES2017 (Android 8.1 WebView); iOS 18.4 and later
@@ -8,7 +8,7 @@
 // Run: node tools/build-xhs.js   (uses esbuild through npx for the syntax lowering; the first run downloads it)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..'), out = path.join(root, 'dist-xhs');
-const SKIP = new Set(['20_director.js', '99b_net.js']);           // the trailer's director mode has no place in the package; nor 一起滑 (the 小工具 cannot go online)
+const SKIP = new Set(['20_director.js', '99b_net.js']);            
 
 // ---- the game's code, as build.js puts it together, minus the web-font fetcher (the faces ship in fonts/)
 const files = fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js') && !SKIP.has(f)).sort();
@@ -37,7 +37,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>雪迹 Cold Smoke</title>
+<title>雪迹 BYTO Adventure</title>
 <link rel="stylesheet" href="./fonts/fonts.css">
 </head>
 <body>
@@ -110,10 +110,9 @@ function cssFallbacks(markup) {
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 const raw = path.join(out, 'app.src.js');
-// (which build this is, shown small under 设置 so a phone can tell which package it is running: the date and the commit)
 let stamp = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' (北京时间)';
 try { stamp += ' · ' + require('child_process').execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim(); } catch (e) { }
-fs.writeFileSync(raw, polyfills + '\nself.COLD_SMOKE.build = ' + JSON.stringify(stamp) + ';\n' + script);
+fs.writeFileSync(raw, polyfills + '\nself.BYTO_ADVENTURE.build = ' + JSON.stringify(stamp) + ';\n' + script);
 execFileSync('npx', ['--yes', 'esbuild@0.24.2', raw, '--target=chrome61', '--minify', '--charset=utf8', '--legal-comments=none', '--outfile=' + path.join(out, 'app.js'), '--log-level=warning'], { stdio: 'inherit', cwd: root });
 fs.unlinkSync(raw);
 for (const f of fs.readdirSync(path.join(root, 'xhs', 'fonts'))) fs.copyFileSync(path.join(root, 'xhs', 'fonts', f), path.join(out, 'fonts', f));

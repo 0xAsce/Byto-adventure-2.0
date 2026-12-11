@@ -1,4 +1,4 @@
-// The share link (?chal): the 挑战 button and its panel are there, the dev things are not. DOM only, no picture. node tools/share-check.js
+ 
 const path = require('path'); const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ headless: true }); const pg = await b.newPage({ viewport: { width: 960, height: 540 }, locale: 'zh-CN' });

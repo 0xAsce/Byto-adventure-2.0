@@ -1,18 +1,18 @@
-// ---------------------------------------------------------------- the leaderboards, inside 小红书 only
-// The 小红书 小工具 container offers public boards (submitScore / getRankList / getMyRank, client 9.51+, still in 内测; see the official
-// skill's references/js-api.md, 「排行榜（内测）」). Five board slots are allowed; the platform splits every submission into day / week /
+ 
+ 
+ 
 // month / all-time (Beijing midnight, weeks from Monday) and keeps each player's BEST in each. Three things are ranked:
-//   极速      board 1   top speed of a run, km/h to a tenth                       (best: what the platform keeps anyway)
-//   最远飞行  board 2   the longest flight of a run, m to a tenth (from JUMP_T in the air, as on the splits)
-//   今日之山  board 3   today only: the average speed, km/h to a tenth, over the first three stretches of today's mountain skied in one go
+ 
+ 
+ 
 //             from the gate (UI: SP.d3). Everyone skis the same mountain on the same Beijing day, and the board's day turns with it.
-//   滑雪时长  board 5   minutes skied in all (all time only). A total is not a best, so it is fed the running total; the latest is always
+ 
 //             the best, so the platform's 'keep the best' does the right thing. The total lives in the container's storage (setStorage,
 //             client 9.46+) and is raised to what the platform already holds for this player, so a new phone or cleared storage never
 //             counts down.
-//   (2026-11-14: boards 3 and 4 used to hold 滑雪时长 today / this week. The owner kept only all time; 3 became 今日之山 and 4 is free.
+ 
 //   Board 3's day list may still show minutes from before the change until the next Beijing midnight.)
-// Outside the container (the web build, a browser) nothing here does anything and the menu has no 排行榜 at all.
+ 
 // Calls are few: a figure goes up only when it beats what was already sent for its period, at most once every 30 s (and when the page is
 // put away, the board is opened, or a day card comes); minutes are whole. Lists are cached for 45 s. The platform's own limit is 150 calls
 // a second for the whole tool.
@@ -21,31 +21,31 @@ const Rank = self.Rank = (() => {
   const T = s => I18N.t(s), EN = () => I18N.en();
   const mins = v => { v = Math.round(v); if (v < 60) return v + (EN() ? ' min' : ' 分钟'); const h = Math.floor(v / 60), m = v % 60; return EN() ? h + ' h ' + m + ' min' : h + ' 小时 ' + m + ' 分'; };
   // what is shown: a chip each; which board holds it for each period
-  // (用户 2026-11-18 02:40 UTC: 排行榜只留玩的时间，剩下的都给挑战的排行榜) boards 1-4 are the challenges' now, one per map's ranked line:
-  // 寒烟山 · 整圈 · 标准 on board 4 (the board it already had), boards 1-3 kept for the maps to come. 极速, 最远飞行 and 今日之山 are no longer
+   
+   
   // shown or sent. Their old figures stay on the server for good (km/h, metres; board 4's old minutes): a challenge time goes up as
   // 6000 − seconds, so anything outside 4200..6000 (a time over 30 min) is an old figure and is left out of the lists.
-  // (用户 2026-11-18 06:51 UTC: 每张地图两条线，速降线和越野线) 寒烟山 · 越野线 · 标准 on board 3 (今日之山's old km/h figures are all under 4200)
+   
   const CHAL = [{ map: 'hanyan', line: 'a', board: 4, name: '寒烟山 · 速降线' }, { map: 'hanyan', line: 'x', board: 3, name: '寒烟山 · 越野线' }];
   const tfmt = v => { const t = Math.max(0, Math.round((6000 - v) * 100) / 100), m = Math.floor(t / 60), r = t - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
   const tok = v => v > 4200 && v < 6000;
   const VIEWS = [
     ...CHAL.map(c => ({ id: 'c-' + c.map + '-' + c.line, name: c.name, boards: { day: c.board, week: c.board, all: c.board }, fmt: tfmt, ok: tok, chal: true })),
-    { id: 'time', name: '滑雪时长', boards: { all: 5 }, fmt: mins },
+    { id: 'time', name: 'i18n_time_skied', boards: { all: 5 }, fmt: mins },
   ];
-  // (用户 2026-11-19 19:23 UTC: 在排行榜底下说清楚速降线、越野线是怎么算的) the note under a challenge board: how its time is made, with
+   
   // this line's own numbers (the ring bonus and each level's added time, from 92_rings.js RG.rules, so the note never drifts from the code)
   const chalNote = bd => {
     const c = CHAL.find(q => 'c-' + q.map + '-' + q.line === bd.id), ru = self.__rings && self.__rings.rules, hc = (ru && c && ru.hcOf) ? { a: ru.hcOf(c.line, 'a'), b: ru.hcOf(c.line, 'b'), c: 0 } : {}, bon = (ru && ru.BON.b) || 1.5;
-    const add = d => hc[d] ? ' +' + hc[d] + (EN() ? ' s' : ' 秒') : (EN() ? ' nothing' : '不加'), none = !hc.a && !hc.b;
+    const add = d => hc[d] ? ' +' + hc[d] + (EN() ? ' s' : 'i18n_s') : (EN() ? ' nothing' : '不加'), none = !hc.a && !hc.b;
     return EN()
       ? 'How it is scored: your time, less ' + bon + ' s for every ring you go through. Easy, Standard and Hard share one board' + (none ? ', no level adds time' : ': Easy' + add('a') + ', Standard' + add('b') + ', Hard' + add('c')) + '. Lowest wins. Today and This week restart at Beijing midnight; All time stays. Only your best run counts.'
       : '怎么算：用时，每穿过一个圈减 ' + bon + ' 秒。轻松、标准、难一起排' + (none ? '，三档都不加时' : '：轻松' + add('a') + '，标准' + add('b') + '，难' + add('c')) + '。越少越靠前。今日和本周按北京时间零点重新开始，总榜一直保留。每人只留最好的一次。';
   };
-  const views = () => VIEWS;          // (用户 2026-11-19 00:39 UTC: 挑战直接上线) the challenge boards show for everyone in 小红书
+  const views = () => VIEWS;           
   R.chalBoard = (map, line) => { const c = CHAL.find(q => q.map === map && q.line === line); return c ? c.board : 0; };
-  const PERIODS = [['day', '今日'], ['week', '本周'], ['all', '总榜']];
-  const FLUSH_EVERY = 30000, CACHE = 45000, KEY = 'coldsmoke.playtime';
+  const PERIODS = [['day', 'i18n_today'], ['week', 'i18n_this_week'], ['all', 'i18n_all_time']];
+  const FLUSH_EVERY = 30000, CACHE = 45000, KEY = 'byto.playtime';
   let mt = null, el = null, view = VIEWS[0].id, period = 'day', lastFlush = 0, cool = 0, flushing = null, sig = 0, saved = 0, last = '';
   const sent = {}, pend = {}, cache = {};
 
@@ -55,7 +55,7 @@ const Rank = self.Rank = (() => {
   const bjWeek = () => Math.floor((bjDay() + 3) / 7);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const code = e => (e && typeof e.errCode === 'number') ? e.errCode : (e && +e.errCode) || 0;
-  // no boards for this tool (not authorised at upload, or not let into the 内测): the entry goes away for the rest of the page
+   
   function off(e) { R.on = false; console.warn('rank off', e && e.errMsg, code(e)); { const t = document.getElementById('t-rank'); if (t) t.hidden = true; } if (R.onOff) try { R.onOff(); } catch (_) { } if (el) { el.nav.hidden = true; if (el.sec.classList.contains('on')) el.sec.textContent = ''; } }
   const fatal = c => c === 1005 || c === 10003;
 
@@ -92,7 +92,7 @@ const Rank = self.Rank = (() => {
     if (!el.nav || !el.sec) { el = null; return; }
     R.on = true; roll(); load();
     el.nav.hidden = false;
-    { const t = document.getElementById('t-rank'); if (t) t.hidden = false; }          // (菜单方案 B: 排行榜 on the title too, 19_ui.js layoutB)
+    { const t = document.getElementById('t-rank'); if (t) t.hidden = false; }           
     el.sec.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.rv) { view = b.dataset.rv; render(); } else if (b.dataset.rp) { period = b.dataset.rp; render(); }
@@ -158,31 +158,31 @@ const Rank = self.Rank = (() => {
 
   // ---- the menu's page
   const node = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const who = n => (n == null || n === '') ? T('雪友') : String(n);
+  const who = n => (n == null || n === '') ? T('i18n_a_skier') : String(n);
   function myLine(bd, me) {
-    if (me.status === 'EXACT' && bd.ok && !bd.ok(+me.score)) return T('还没有成绩，滑一趟就会上榜');
-    if (me.status === 'EXACT' && me.rank != null) return T('我') + ' · ' + (EN() ? '#' + me.rank : '第 ' + me.rank + ' 名') + ' · ' + bd.fmt(+me.score);
-    if (me.status === 'OVER_LIMIT') return T('我') + ' · 500+';
-    return T('还没有成绩，滑一趟就会上榜');
+    if (me.status === 'EXACT' && bd.ok && !bd.ok(+me.score)) return T('i18n_no_score_yet_ski_a_run_and_you_are_on_it');
+    if (me.status === 'EXACT' && me.rank != null) return T('i18n_me') + ' · ' + (EN() ? '#' + me.rank : '第 ' + me.rank + ' 名') + ' · ' + bd.fmt(+me.score);
+    if (me.status === 'OVER_LIMIT') return T('i18n_me') + ' · 500+';
+    return T('i18n_no_score_yet_ski_a_run_and_you_are_on_it');
   }
   async function render() {
     if (!el || !R.on) return;
     const list = views(); let bd = list.find(v => v.id === view); if (!bd) { view = list[0].id; bd = list[0]; }
     const my = ++sig, s = el.sec; if (!(period in bd.boards)) period = PERIODS.find(([id]) => id in bd.boards)[0]; const board = bd.boards[period];
     s.textContent = '';
-    s.appendChild(node('h4', null, T('RANKING · 排行榜')));
+    s.appendChild(node('h4', null, T('i18n_leaderboard_2')));
     const row1 = node('div', 'chips rk-b'), row2 = node('div', 'chips rk-p');
     for (const v of list) { const x = node('button', v.id === view ? 'on' : '', T(v.name)); x.type = 'button'; x.dataset.rv = v.id; row1.appendChild(x); }
     for (const [id, name] of PERIODS) { if (!(id in bd.boards)) continue; const x = node('button', id === period ? 'on' : '', T(name)); x.type = 'button'; x.dataset.rp = id; row2.appendChild(x); }
     s.appendChild(row1); s.appendChild(row2);
-    const me = node('p', 'rk-me', T('读取中…')); s.appendChild(me);
+    const me = node('p', 'rk-me', T('i18n_loading')); s.appendChild(me);
     const box = node('ol', 'rk-list'); s.appendChild(box);
     try {
       await R.flush();
       const r = await read(board, period); if (my !== sig) return;
       me.textContent = myLine(bd, r.me);
       const rows = bd.ok ? r.list.filter(it => bd.ok(+it.score)) : r.list;
-      if (!rows.length) box.appendChild(node('li', 'rk-none', T(period === 'day' ? '今天还没有人上榜' : '还没有人上榜')));
+      if (!rows.length) box.appendChild(node('li', 'rk-none', T(period === 'day' ? 'i18n_nobody_on_the_board_yet_today' : 'i18n_nobody_on_the_board_yet')));
       for (const it of rows.slice(0, 100)) {
         const li = node('li', it.rank <= 3 ? 'top' : '');
         li.appendChild(node('b', null, String(it.rank))); li.appendChild(node('span', null, who(it.nickname))); li.appendChild(node('em', null, bd.fmt(+it.score)));
@@ -191,14 +191,14 @@ const Rank = self.Rank = (() => {
     } catch (e) {
       if (my !== sig) return;
       if (fatal(code(e))) { off(e); return; }
-      me.textContent = T(code(e) === 2002 ? '榜单还在准备，稍后再看' : '暂时读不到榜单，稍后再看');
+      me.textContent = T(code(e) === 2002 ? 'i18n_the_board_is_getting_ready_look_again_soon' : 'i18n_the_board_cannot_be_read_right_now_look_ag');
     }
-    s.appendChild(node('p', 'note', (bd.chal ? chalNote(bd) : T(view === 'd3' ? '今日之山：从山顶一口气滑完前三段的平均速度，北京时间零点换山。每人只留最好的一次。' : view === 'time' ? '滑雪时长只算总榜，一直累计。' : '今日和本周按北京时间重新开始，总榜一直保留。每人只留最好的一次。'))));
+    s.appendChild(node('p', 'note', (bd.chal ? chalNote(bd) : T(view === 'd3' ? 'i18n_today_s_mountain_average_speed_over_its_fi' : view === 'time' ? 'i18n_time_skied_is_all_time_only_and_keeps_addi' : 'i18n_today_and_this_week_start_again_on_beijing'))));
   }
-  // ---- 光圈速降线 (dev, 用户 18:54 UTC 成绩页跟个人最好、全部最好比，还有排名): board 4, all time, the 标准 line only. A shorter time is
+   
   // better but the platform keeps each player's highest, so a time goes up as 6000 − seconds (to a tenth) and comes back the same way.
   // Returns { top, mine, rank } (top: the best time of all players; rank: this player's place, or '500+'), or null outside the container.
-  // b: the line's board (R.chalBoard); t null = only read it (the 挑战 panel shows the place and the best before a run)
+   
   R.line = async function (t, b) {
     if (!R.on || !mt) return null;
     b = b || 4;
@@ -209,7 +209,7 @@ const Rank = self.Rank = (() => {
       return { top: top ? back(+top.score) : null, topName: top ? who(top.nickname) : '', mine: me.status === 'EXACT' ? back(+me.score) : null, rank: me.status === 'EXACT' ? me.rank : me.status === 'OVER_LIMIT' ? '500+' : null };
     } catch (e) { if (fatal(code(e))) off(e); return null; }
   };
-  // ---- this player on a board: the nickname the platform shows for them and their place (路线卡, 94_routecard.js). The platform gives the
+   
   // name only in the list, so it is the list entry at the player's own place; null outside the container
   R.me = async function (b) {
     if (!R.on || !mt || !b) return null;
@@ -218,12 +218,12 @@ const Rank = self.Rank = (() => {
       return { nick, rank: me.status === 'EXACT' ? me.rank : me.status === 'OVER_LIMIT' ? '500+' : null };
     } catch (e) { return null; }
   };
-  // (菜单方案 B) opened during a challenge line, the page starts at that line's board
+   
   let shownLine = null;
   R.show = function () { const ln = self.__rings && __rings.line && __rings.line.id; if (ln && ln !== shownLine) R.pick('hanyan', ln); shownLine = ln || null; if (el && R.on) render(); };
-  // (菜单方案 B, 用户 2026-11-22) the board of one challenge line, opened from elsewhere (the result card, the menu during that line)
+   
   R.pick = function (map, line) { const c = CHAL.find(q => q.map === map && q.line === line); if (c) { view = 'c-' + c.map + '-' + c.line; period = 'day'; } };
-  // one board as rows, for the 挑战 panel's own column and the title's card: { rows: [{ rank, name, t }], me: { rank, t } | null, line }
+   
   // (times in m:ss.xx; old figures outside the challenge range are left out, as on the menu's page). null outside the container
   R.top = async function (b, per, n) {
     if (!R.on || !mt || !b) return null;
@@ -232,7 +232,7 @@ const Rank = self.Rank = (() => {
       const r = await read(b, per || 'day'), rows = r.list.filter(it => tok(+it.score)).slice(0, n || 50).map(it => ({ rank: +it.rank, name: who(it.nickname), t: tfmt(+it.score) }));
       const m = r.me || {}, mine = m.status === 'EXACT' && tok(+m.score) ? { rank: m.rank, t: tfmt(+m.score) } : m.status === 'OVER_LIMIT' ? { rank: '500+', t: '' } : null;
       return { rows, me: mine };
-    } catch (e) { if (fatal(code(e))) off(e); return { rows: [], me: null, err: code(e) === 2002 ? '榜单还在准备，稍后再看' : '暂时读不到榜单，稍后再看' }; }
+    } catch (e) { if (fatal(code(e))) off(e); return { rows: [], me: null, err: code(e) === 2002 ? 'i18n_the_board_is_getting_ready_look_again_soon' : 'i18n_the_board_cannot_be_read_right_now_look_ag' }; }
   };
 
   // ---- the day card: today's places, if they come back while the card is still up
@@ -251,7 +251,7 @@ const Rank = self.Rank = (() => {
         else if (me && me.status === 'OVER_LIMIT') out.push(T(v.name) + ' 500+');
       }
       if (R.dayAsk !== my || Date.now() - my > 4000 || !out.length) return;
-      el.day.textContent = T('今日排名') + ' · ' + out.join(' · ');
+      el.day.textContent = T('i18n_today_2') + ' · ' + out.join(' · ');
     } catch (e) { if (fatal(code(e))) off(e); }
   };
   R.state = () => ({ P: Object.assign({}, P), pend: JSON.parse(JSON.stringify(pend)), sent: JSON.parse(JSON.stringify(sent)), flushing: !!flushing });          // (for the tests)

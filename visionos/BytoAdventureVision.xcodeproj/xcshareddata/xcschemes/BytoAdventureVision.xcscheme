@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "5A3F8EFA440B9325CE64E3EA"
-               BuildableName = "ColdSmokeVision.app"
-               BlueprintName = "ColdSmokeVision"
-               ReferencedContainer = "container:ColdSmokeVision.xcodeproj">
+               BuildableName = "BytoAdventureVision.app"
+               BlueprintName = "BytoAdventureVision"
+               ReferencedContainer = "container:BytoAdventureVision.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -31,9 +31,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5A3F8EFA440B9325CE64E3EA"
-            BuildableName = "ColdSmokeVision.app"
-            BlueprintName = "ColdSmokeVision"
-            ReferencedContainer = "container:ColdSmokeVision.xcodeproj">
+            BuildableName = "BytoAdventureVision.app"
+            BlueprintName = "BytoAdventureVision"
+            ReferencedContainer = "container:BytoAdventureVision.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -54,9 +54,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5A3F8EFA440B9325CE64E3EA"
-            BuildableName = "ColdSmokeVision.app"
-            BlueprintName = "ColdSmokeVision"
-            ReferencedContainer = "container:ColdSmokeVision.xcodeproj">
+            BuildableName = "BytoAdventureVision.app"
+            BlueprintName = "BytoAdventureVision"
+            ReferencedContainer = "container:BytoAdventureVision.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -71,9 +71,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "5A3F8EFA440B9325CE64E3EA"
-            BuildableName = "ColdSmokeVision.app"
-            BlueprintName = "ColdSmokeVision"
-            ReferencedContainer = "container:ColdSmokeVision.xcodeproj">
+            BuildableName = "BytoAdventureVision.app"
+            BlueprintName = "BytoAdventureVision"
+            ReferencedContainer = "container:BytoAdventureVision.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

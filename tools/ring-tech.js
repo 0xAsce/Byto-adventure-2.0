@@ -46,7 +46,7 @@ const lines = (process.argv[4] || 'a,x').split(','), diffs = (process.argv[5] ||
           mog.push({ s: Math.round(q.s), ty, u: +q.u.toFixed(1), chan: ch === null ? null : +ch.toFixed(1), gapNext: nx ? Math.round(nx.s - q.s) : null, trough: +(hb - hh).toFixed(2), r: q.r });
         }
       });
-      // where each ring stands (越野线 is meant to be off the run, in the places the run does not go)
+       
       const where = {}, side = []; for (const q of rings) { const c = C.at(q.s), u = q.x - c.cx, e = Math.abs(u) - c.hw; let w;
         const lane = (C.waysK ? C.waysK(q.s) : []).find(l => Math.abs(u - l.u) < l.w * 1.3);
         let drop = false; for (let bb = Math.floor((q.s - 40) / 32); bb <= Math.floor((q.s + 40) / 32); bb++) for (const f of C.feats.get(bb) || []) if (f.kind === 'drop' && q.s - f.lip > -12 && q.s - f.lip < 24 && Math.abs(u - f.u) < f.wid * 0.6) drop = true;

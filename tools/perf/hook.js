@@ -1,5 +1,5 @@
-// 性能测量的钩子。由 mkperf.js 拼进 dist/dev.html 的副本（游戏闭包的最末尾），不改 src。
-// 能看到闭包里的全部模块（App、Render、Terrain、createGL…），把渲染层包一层来记账。
+ 
+ 
 ;(function () {
   const P = window.__perf = {
     tex: [], buf: [], pipes: [], rec: false, passes: [], up: { texBytes: 0, texCalls: 0, bufBytes: 0, bufCalls: 0, globCalls: 0 },
@@ -21,13 +21,13 @@
     g.updateBuffer = (b, off, data) => { if (P.rec) { P.up.bufBytes += data.byteLength; P.up.bufCalls++; } return O.updateBuffer(b, off, data); };
     g.setGlobals = f => { if (P.rec) P.up.globCalls++; return O.setGlobals(f); };
     let pass = null, passN = 0;
-    // 同步点：从"当前绑定的渲染目标"读回 1 个像素，逼软件光栅把之前的 draw 做完（Chrome 里 gl.finish() 不会等）。
-    // 只有深度的目标（阴影图）读不了：那一段的耗时会并到下一个有颜色目标的段里，阴影通道的耗时改用"关掉某条管线"的 A/B 来测（P.skip）。
+     
+     
     let curT = null; const pxU = new Uint8Array(4), pxF = new Float32Array(4);
     const sync = () => { P.syncN++; if (curT === null || (curT && curT.color && curT.color.format === 'rgba8')) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pxU); else if (curT && curT.color) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pxF); else gl.finish(); };
     P.syncNow = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pxU); };
     P.skip = new Set();
-    // P.skip 里放 '#mips'：雪痕贴图每帧的整张 mip 重生成（gfx.genMips）也不做，用来量它值多少
+     
     if (g.genMips) { const gm = g.genMips; g.genMips = t => { if (P.skip.size && P.skip.has('#mips')) return; return gm(t); }; }
     const mark = label => {
       if (!P.timing) return;
@@ -45,7 +45,7 @@
       return O.beginPass(T, o);
     };
     g.draw = (p, d) => {
-      // '#patch' / '#rings'：只关地形里脚下的细网格（691,200 个索引）或只关各层环形网格，用来把地形的顶点开销拆开
+       
       if (P.skip.size && (P.skip.has(p.name) || (p.name === 'terrain' && P.skip.has(d.count > 300000 ? '#patch' : '#rings')))) return;
       const inst = d.instances == null ? 1 : d.instances;
       if (inst > 0 && d.count > 0) {
@@ -57,13 +57,13 @@
     return g;
   }
   { const cg = createGL; createGL = function (c, o) { return wrap(cg(c, o)); }; }
-  // WebGPU：只记每条管线什么时候建、什么时候编译好（开机测试看第一次打开时哪几条最慢）
+   
   P.gpuPipes = [];
   { const cgp = createGPU; createGPU = async function (c, o) { const g = await cgp(c, o); if (!g) return g; const op = g.pipeline;
     g.pipeline = (desc, P0) => { const t0 = performance.now(), p = op(desc, P0); if (p.held) return p; const e = { name: desc.name, t0, tDone: 0, len: p.src && p.src.code ? p.src.code.length : 0 }; P.gpuPipes.push(e);
       if (p.promise) p.promise.then(() => { e.tDone = performance.now(); }); return p; }; return g; }; }
-  // 地址带 cold：每条着色器里加一句这次打开独有、但永远不生效的判断（和一个不可能的数比较），生成的机器码因此每次都不一样，
-  // 浏览器和系统（Metal）两层的着色器缓存都认不出来，等于第一次打开。只加注释不够：注释在翻译时就被去掉了，底层缓存照样命中
+   
+   
   if (/[?&]cold\b/.test(location.search)) { const k = -(1e6 + Math.floor(Math.random() * 8e6)) + '.0', b0 = buildShader;
     buildShader = function (d, l) { const r = b0(d, l);
       if (r.code) r.code = r.code.replace('{ return vert(a); }', `{ var r: VOut = vert(a); if (U.origin.w == ${k}) { r.clip.w = r.clip.w * 1.0001; } return r; }`);
@@ -73,7 +73,7 @@
   P.frameEnd = () => { P.rec = false; return { passes: P.passes, up: P.up }; };
   P.timeBegin = () => { P.sect = {}; P.lastLabel = null; P.timing = true; P.mark('start'); };
   P.timeEnd = () => { P.mark('end'); P.timing = false; const s = P.sect; delete s.start; return s; };
-  // 每个模块的每帧 JS 耗时：把 tick 里调到的方法各包一层计时
+   
   P.mods = {};
   P.wrapMods = () => {
     const T = P.mods, w = (obj, name, label) => { const f = obj[name]; if (typeof f !== 'function') return; obj[name] = function () { const t0 = performance.now(); try { return f.apply(this, arguments); } finally { const e = T[label] || (T[label] = { ms: 0, n: 0 }); e.ms += performance.now() - t0; e.n++; } }; };

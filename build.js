@@ -31,7 +31,7 @@ js = js.replace("'__BUILD_HASH__'", () => "'" + require('crypto').createHash('sh
 let tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');
 tpl = tpl.replace(/\/\*__PHOTO_CSS_START__\*\/[\s\S]*?\/\*__PHOTO_CSS_END__\*\//, '')
   .replace(/<!--__PHOTO_MARKUP_START__-->[\s\S]*?<!--__PHOTO_MARKUP_END__-->/, '');
-// the three faces ride inside the page (the same subsets the 小红书 package carries, xhs/fonts/, made by tools/fetch-xhs-fonts.js), so the
+ 
 // title is set in its own Song wherever Google Fonts cannot be reached. The template's loader sees #faces and fetches nothing
 {
   const fd = path.join(root, 'xhs', 'fonts');

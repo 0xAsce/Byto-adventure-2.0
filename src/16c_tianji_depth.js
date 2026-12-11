@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- TianjiDepth: Strategy B (4K Panorama + Real-Time 2.5D Depth-Map Parallax Reprojection + Depth-Occluded Clouds)
-// For Map 2 (天脊峰 / Grand Crest, style: 'alpine').
+ 
 // build.js copies data/tianji_depth.jpg to dist/assets/tianji_depth.jpg for on-demand lazy-loading.
 // Integration interface for 05_sky.js / 16_vista.js:
 //   - Call TianjiDepth.init(gfx) outside any render pass (e.g. inside Vista.init / Vista.ensureAlpine).
@@ -68,7 +68,7 @@ const TianjiDepth = (() => {
     img.src = DEPTH_URL;
   };
 
-  // Cold Smoke SSL (typed WGSL subset, WebGPU + WebGL2 compatible).
+  // BYTO Adventure SSL (typed WGSL subset, WebGPU + WebGL2 compatible).
   // Expects:
   //   tFarA = 4K color panorama (data/tianji_vista.jpg)
   //   tFarB = edge-aware grayscale depth map (data/tianji_depth.jpg, sky=1.0, far=0.72..0.92, mid=0.41..0.68, near=0.12..0.37)

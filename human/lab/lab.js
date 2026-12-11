@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- 人体实验室 (the human lab): look at the body, pose it, compare the skinning
+ 
 // Everything on this page is computed by the code in human/src: no model files. Drag to turn the body, wheel or pinch to zoom.
 (() => {
   const V = Human.v3, Q = Human.q;

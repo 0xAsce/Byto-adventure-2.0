@@ -1,7 +1,7 @@
-// 把 Mac 上从专业滑手视频量出来的两份汇总（refs/turns_summary.txt、refs/tricks_summary.txt）转成 refs.json。
+ 
 //   node tools/motion/score/refs_build.js
-// 只收"可信"的段：汇总里标 FAILED 的整段不要；技巧里标了慢动作的，只取角度，不取时间。
-// 数字的来源和量法见两份汇总文件开头的说明（MediaPipe heavy + 跟拍裁切，脚本在 Mac 的 human/video_tricks/scripts/）。
+ 
+ 
 const fs = require('fs'), path = require('path');
 const D = path.join(__dirname, 'refs');
 
@@ -10,7 +10,7 @@ function turns() {
   const out = []; let cur = null;
   for (const ln of txt) {
     let m = ln.match(/^== (\S+)\s+\[(.+?) \((ski|board)\)\](.*)$/);
-    if (m) { cur = { clip: m[1], rider: m[2], gear: m[3], failed: /FAILED/.test(m[4]), pro: !/owner/.test(m[2]) }; continue; }   // pro: 只收职业滑手（用户的规矩），不收用户自己的片子
+    if (m) { cur = { clip: m[1], rider: m[2], gear: m[3], failed: /FAILED/.test(m[4]), pro: !/owner/.test(m[2]) }; continue; }    
     if (!cur) continue;
     m = ln.match(/^\s+period (\S+) s \| edge changes \[(.*?)\] \| ecdur \[(.*?)\] \| knee@ec \[(.*?)\]/);
     if (m) { const num = s => s.split(',').map(Number).filter(x => isFinite(x) && s.trim()); cur.period = m[1] === 'None' ? null : +m[1]; cur.ecdur = num(m[3]); cur.kneeEc = num(m[4]);
@@ -28,7 +28,7 @@ function tricks() {
     if (!gear || /^move\s/.test(ln) || /FAILED/.test(ln)) continue;
     const m = ln.match(/^(.{26})\s(\S+)\s+([\d.]+-[\d.]+)\s+(.{14})\s+(\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+(\d+)\s+(\S+)\s+([+-]?\d+)\s+(\d+)\s+([\d.]+)\s+(\d+)\s+([\d.]+)/);
     if (!m) continue;
-    const cam = m[4].trim(), slo = /\bsl|slo|slow/.test(cam) || /^transworld|old-school-backscratcher|safety-mute/.test(m[2]);   // 慢动作：汇总末尾的 NOTES 列的那些
+    const cam = m[4].trim(), slo = /\bsl|slo|slow/.test(cam) || /^transworld|old-school-backscratcher|safety-mute/.test(m[2]);    
     out.push({ gear, move: m[1].trim(), clip: m[2], range: m[3], cam, slowmo: slo, crouchK: +m[5], popK: +m[6], air: slo ? null : +m[7], tuck: +m[8], kAir: +m[9], twist: m[10], landK: +m[12], absorb: slo ? null : +m[13], armV: +m[14], rel: +m[15] });
   }
   return out;

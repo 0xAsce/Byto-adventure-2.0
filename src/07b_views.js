@@ -39,7 +39,7 @@
   // (and where the hands are carried in a tuck from the helmet, Variants 'fptuck': a low, under the line of sight; b up in front of the chin, as a racer holds them)
   const TUCKV = G.tuckVersions = { a: [-0.14, -0.03], b: [-0.09, 0.01] };
   const hasV = typeof Variants !== 'undefined';
-  if (hasV) { Variants.def('tips', '雪板尖机位', [['a', '贴板'], ['b', '大腿'], ['c', '头盔']], 'a'); Variants.def('fptuck', '俯冲手位', [['a', '压低'], ['b', '面前']], 'a'); }
+  if (hasV) { Variants.def('tips', 'i18n_ski_tips_camera', [['a', 'i18n_on_the_ski'], ['b', 'i18n_thigh'], ['c', 'i18n_helmet']], 'a'); Variants.def('fptuck', 'i18n_hands_in_a_tuck', [['a', 'i18n_low_3'], ['b', 'i18n_in_front']], 'a'); }
   const tipV = () => TIPV[hasV && Variants.val.tips] || TIPV.a, tuckV = () => TUCKV[hasV && Variants.val.fptuck] || TUCKV.a;
   Object.assign(VD.tips, tipV()); VD.fp.armT = tuckV().slice();
   G.views = [{ id: 'fp', name: 'First person' }];

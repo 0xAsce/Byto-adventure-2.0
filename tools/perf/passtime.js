@@ -1,7 +1,7 @@
-// 各通道的相对耗时（SwiftShader 软件光栅）。做法：每换一条管线（或换一个渲染目标）就 gl.finish() 一次再记时间，
-// 这样每段时间 ≈ 上一段 draw 的顶点 + 像素工作量。绝对值不代表任何真机，只用来看"谁占大头"和做开关前后的 A/B。
-// 用法: node passtime.js [额外地址参数] [模拟秒数=12] [w=640] [h=360] [帧数=6]
-//   环境变量 PRE='js 表达式'：模拟前在页面里执行（比如切换画质、关模块）；OUT=文件：写 JSON。
+ 
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const [extra = '', simS = '12', W = '640', H = '360', NF = '6'] = process.argv.slice(2);
 (async () => {
@@ -18,7 +18,7 @@ const [extra = '', simS = '12', W = '640', H = '360', NF = '6'] = process.argv.s
   const out = await page.evaluate(async ([nf]) => {
     const P = __perf, pilot = window.__ski.pilot(), sects = [], plain = [], ledger = [];
     const step = () => { window.__ski.input().script = pilot(window.__ski.game().runT); };
-    for (let i = 0; i < 3; i++) { step(); window.__ski.frame(); P.syncNow(); }           // 热身：着色器第一次用到时的编译不计
+    for (let i = 0; i < 3; i++) { step(); window.__ski.frame(); P.syncNow(); }            
     for (let i = 0; i < nf; i++) {
       step(); P.frameBegin(); P.timeBegin(); const a = performance.now(); window.__ski.frame(); P.syncNow(); const s = P.timeEnd(); const b = performance.now(); const L = P.frameEnd();
       s.__total = b - a; sects.push(s);

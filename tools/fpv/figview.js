@@ -1,6 +1,6 @@
-// 第一视角：急转刹车时人物自己的身体哪些部位进画面、离镜头多远（不出图，只量数）。
-// 用法: node tools/fpv/figview.js [页面=dist/dev.html]
-// 每帧把人物关节（领口、胸、肩、背包、骨盆、髋、膝、踝）投到画面上，记下落在画面里的、离镜头多远。
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path');
 const [PAGE = 'dist/dev.html'] = process.argv.slice(2);
 const ONLY = process.env.ONLY; const CASES0 = [{ id: '急转刹车左', seed: 0, t: 12, hard: [-0.85, 1.6] }, { id: '急转刹车右', seed: 0, t: 20, hard: [0.85, 2.2] }, { id: '急转刹车左2', seed: 1, t: 15, hard: [-1, 2.5] }, { id: '急转刹车右2', seed: 2, t: 15, hard: [1, 2.5] }], CASES = CASES0.filter(c => !ONLY || ONLY.split(',').includes(c.id));

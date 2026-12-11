@@ -1,4 +1,4 @@
-// 在无头浏览器里把真机测量页跑一遍，确认它能出结果。用法: node benchtest.js [额外参数，如 "quick"] [w=844] [h=390] ; REAL=1 用真 GPU
+ 
 const { chromium } = require('playwright'), path = require('path');
 const [extra = 'quick', W = '844', H = '390'] = process.argv.slice(2);
 (async () => {

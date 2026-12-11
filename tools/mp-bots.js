@@ -1,11 +1,11 @@
-// 一起滑 robots: skiers who are always on the mountain, so nobody skis it alone (owner 2026-11-24 18:08 UTC: ten of them, named like people,
-// "别人看不出来是机器人", from beginners to experts, "线上永远显示是有人"). Bot k has a level from 0 (beginner: wide slow turns, held under
+ 
+ 
 // 9 m/s) to 1 (expert: tight fast lines, no limit). Four of them, of different levels, come back up and push off with a person who starts
 // (the followers); the rest ski their own laps spread over the loop. Each is the game itself in a headless Chromium (its own
 // process, so none is throttled as a background page), stepped on a timer at real speed without drawing a picture (there is no GPU on the
 // server; the body is still worked out every step, and that is what goes over the wire), steered by the test pilot, each a little differently.
 //   node tools/mp-bots.js <page url> [n=4]
-//   e.g. node tools/mp-bots.js http://coldsmoke-mp:8787/ 4        (the relay serves the page, pointed at itself)
+//   e.g. node tools/mp-bots.js http://byto-mp:8787/ 4        (the relay serves the page, pointed at itself)
 // A robot that stops (page error, lost connection, stuck) is started again.
 const { chromium } = require('playwright');
 const URL0 = process.argv[2] || 'http://127.0.0.1:8787/', N = +(process.argv[3] || 10);
@@ -41,12 +41,12 @@ async function bot(k) {
           const ahead = -G.s.p[2] - -L.p[2];
           I.script = (ahead > 12 ? slow : ahead < -10 ? fast : mid)(G.runT);
           if (ahead > 40) { G.s.v[0] *= 0.995; G.s.v[2] *= 0.995; }          // (far ahead: let them come)
-          // (lost them, e.g. missed their push-off: more than 150 m apart for 3 s → 找人 to just behind them)
+           
           const t = performance.now(); if (Math.abs(ahead) < 150) far = t; else if (t - far > 3000 && !A.swapping) { far = t; Net.find(Net.lead); }
         });
         // (nothing is drawn, so the page asks for no frames at all: the browser's own frame loop, the compositor and the software GPU behind
         // it stay idle. The game is stepped 20 times a second, which is what its physics takes (it holds a step to 1/20 s at most). Owner
-        // 2026-11-24 18:10 UTC: "为什么机器人这么占用cpu？" — four of them took the eight cores they were given)
+         
         window.requestAnimationFrame = () => 0;
         let last = performance.now(); A.paused = true;
         setInterval(() => { const t = performance.now(); let d = Math.min(0.5, (t - last) / 1000); last = t; while (d > 0) { const h = Math.min(d, 1 / 20); A.paused = false; __ski.step(h); A.paused = true; d -= h; } }, 50);

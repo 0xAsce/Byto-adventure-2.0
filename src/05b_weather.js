@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- weather: a clear sky (晴), the fine snow of a clear day (小雪, as it always was) or a heavy snowfall (大雪)
+ 
 // Heavy snow comes under a broken overcast. The clouds roll in first and the snowfall thickens after them (seven seconds when a weather is
 // chosen by hand, about half a minute when the day chooses it), the wind rises and gusts, the light goes flat and soft while the sun is in,
 // and now and then a break drifts across the sun and lets it out for a while. The far city and ranges fade to shapes behind the falling snow;
@@ -9,9 +9,9 @@
 //   Weather.levels (clear / light / heavy), .level, .auto / .setAuto(on) (the day's own weather, the default), .set(id) (eases there and holds it), .set(id, true) (there at once), .flash(opt), .sun(v)
 //   .tune / .configure(o) / .spellAt(t): the probabilities, the lengths, the fade and the seed (developer mode edits these)
 //   .shown(): what the corner should say (clear, light, heavy, or aurora once that is the sky)
-//   For others to read: .k (0 clear or light .. 1 heavy), .dust (0 a bare sky .. 1 the diamond dust of 小雪), .kc (cloud), .ks (snowfall), .v, .wind, .hush
+ 
 const Weather = (() => {
-  const W = { levels: [['clear', '晴'], ['light', '小雪'], ['heavy', '大雪']], level: 'light', k: 0, dust: 1, kc: 0, ks: 0, v: 1, hold: null, wind: 1, hush: 0, gust: 0, ramp: 7,
+  const W = { levels: [['clear', 'i18n_clear'], ['light', 'i18n_light_snow'], ['heavy', 'i18n_heavy_snow']], level: 'light', k: 0, dust: 1, kc: 0, ks: 0, v: 1, hold: null, wind: 1, hush: 0, gust: 0, ramp: 7,
     off: [0, 0, 0], cloud: [0, 0], windNow: [1.2, 0, 0.4], F: 0, fl: null, flashes: 0, flashAt: -1, ex: null, hole: [0.6, 0, 0, 0], cityK: 1, cityOut: 0 };
   // the two kinds of heavy snow the owner can pick between (Variants 'snow'). a: snow showers under a broken sky, the sun out for a while now and
   // then (the owner's own words); b: a blizzard, thicker and windier, the sun seldom out (and then mostly as a pale disc), lightning more often.
@@ -22,7 +22,7 @@ const Weather = (() => {
     b: { sig: 0.0034, D: 760, sky: 2.3, hid: [24, 58], out: [5, 11], thin: 0.55, flash: [11, 30], wind: 7.5, gust: 0.5, flakes: 1.35, seed: 51137 },
   };
   const kind = () => (typeof Variants !== 'undefined' && KIND[Variants.val.snow]) ? Variants.val.snow : 'a';
-  if (typeof Variants !== 'undefined') Variants.def('snow', '大雪样式', [['a', '阵雪'], ['b', '暴风雪']], 'a');
+  if (typeof Variants !== 'undefined') Variants.def('snow', 'i18n_heavy_snow_style', [['a', 'i18n_showers'], ['b', 'i18n_blizzard']], 'a');
   W.kind = kind; W.KIND = KIND;
   // (what moves on screen when the kind is changed is eased there over a second or two: no snap)
   const NUM = ['sig', 'D', 'sky', 'wind', 'gust', 'flakes']; W.P = Object.assign({}, KIND[kind()]);
@@ -53,9 +53,9 @@ const Weather = (() => {
   // (the break is a tear stretched along the drift, ST times longer than it is wide: H[2] is its half length, the sky draws it the same way)
   const ST = 3, sunIn = H => 1 - H[3] * smooth(H[2] + E, H[2] - E, Math.hypot(H[0], H[1] * ST));
 
-  // ---- 自动 (the default): the weather is a function of the day's clock. The run opens on 小雪, as it always has (two and a half to five
+   
   // minutes of it, from the afternoon the picture starts in), and after that each spell is drawn from the seed: mostly light or heavy, now
-  // and then a clear sky, a spell never the same as the one before it. Picking 晴, 小雪 or 大雪 holds that one. There is no fog.
+   
   W.auto = true;
   W.tune = { seed: 40961, ramp: 30, noRepeat: true, p: { clear: 0.12, light: 0.40, heavy: 0.48 }, dur: { clear: [90, 180], light: [150, 300], heavy: [60, 150] } };
   const IDS = ['clear', 'light', 'heavy'];
@@ -85,7 +85,7 @@ const Weather = (() => {
   function atRel(x) {
     const key = tuneKey();
     if (key !== cache.key) cache = { key, spells: [], lo: 0, hi: 0, t0: 0, t1: 0 };
-    if (!cache.spells.length) { const s = roll(0, null); cache.spells.push(s); cache.t1 = s.dur; cache.hi = 1; }     // spell 0 is the opening 小雪, so the one before it can avoid it
+    if (!cache.spells.length) { const s = roll(0, null); cache.spells.push(s); cache.t1 = s.dur; cache.hi = 1; }      
     let guard = 0;
     while (x >= cache.t1 && guard++ < 100000) { const prev = cache.spells.length ? cache.spells[cache.spells.length - 1].id : null; const s = roll(cache.hi, cache.hi ? prev : null); cache.spells.push(s); cache.t1 += s.dur; cache.hi++; }
     while (x < cache.t0 && guard++ < 100000) { const avoid = cache.spells.length ? cache.spells[0].id : null; const s = roll(cache.lo - 1, avoid); cache.spells.unshift(s); cache.t0 -= s.dur; cache.lo--; }
@@ -163,7 +163,7 @@ const Weather = (() => {
     // toward the chosen weather, at an even pace: the cloud leads, the snowfall follows (and on the way back the snow eases before the sky clears)
     const prev = W._ck; W._ck = typeof Sky !== 'undefined' ? Sky.clock : 0;
     autoStep();
-    const lapse = typeof Sky !== 'undefined' && Sky.rate > 1 ? Sky.rate : 1;          // (a day sped up (延时): its own weather comes and goes as much faster, down to a second and a half)
+    const lapse = typeof Sky !== 'undefined' && Sky.rate > 1 ? Sky.rate : 1;           
     const m = mixOf(W.level), rp = Math.max(0.05, W.auto ? Math.max(Math.min(1.5, W.tune.ramp), W.tune.ramp / lapse) : W.ramp);
     // a clock wound by hand (a time of day chosen) shows the weather of that hour at once; a clock that runs by itself eases there
     const jumped = primed && prev != null && Math.abs(W._ck - prev) > Math.max(0.05, dt) * 3 * lapse;

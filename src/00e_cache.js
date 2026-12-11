@@ -10,7 +10,7 @@ const BootCache = (() => {
   const C = { BUILD: '__BUILD_HASH__', rec: null, key: null, on: false, p: null, ms: 0 };
   if (self.CS_WORKER) return C;
   Variants.def('bcache', '开机缓存', [['a', '每次重算'], ['b', '第二次读上次的']], 'b');
-  const NAME = 'cold-smoke-boot', STORE = 'b', ID = 'boot';
+  const NAME = 'byto-adventure-boot', STORE = 'b', ID = 'boot';
   let dbP = null;
   function db() {
     if (!dbP) dbP = new Promise((go, no) => {

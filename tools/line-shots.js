@@ -1,7 +1,7 @@
-// Screenshots of the 光圈速降线 flow, step by step, for review (headless, no window): playwright's own Chromium, never the installed Chrome.
+ 
 //   node tools/line-shots.js <outDir> [line=b] [diff=b]
 // Rides the line twice with a simple pilot aimed at the rings (the first run only leaves a record, so the second shows the comparisons),
-// misses one ring on purpose, and takes: title, count-down 3, 出发, a ring ahead, a missed ring (+4), a station split, the finish, the card.
+ 
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const out = path.resolve(process.argv[2] || 'line-shots'), line = process.argv[3] || 'b', diff = process.argv[4] || 'b';
@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
   const url = 'file://' + path.resolve(__dirname, '../dist/dev.html') + '?dev&v-rline=' + line + '&v-ringdiff=' + diff;
   await pg.goto(url);
   await pg.waitForFunction(() => window.__ski && window.__rings && __ski.ui().state === 'title', null, { timeout: 180000 });
-  await pg.evaluate(() => { try { localStorage.removeItem('coldsmoke.line.' + __rings.line.id + '.' + (__ski.m.Variants.val.ringdiff || 'b')); } catch (e) { } __ski.tod('day'); });
+  await pg.evaluate(() => { try { localStorage.removeItem('byto.line.' + __rings.line.id + '.' + (__ski.m.Variants.val.ringdiff || 'b')); } catch (e) { } __ski.tod('day'); });
   await pg.waitForTimeout(5000);
   let n = 0; const shot = async name => { n++; const f = path.join(out, String(n).padStart(2, '0') + '_' + name + '.png'); await pg.screenshot({ path: f }); console.log('shot', f); };
   // the pilot: at the ring in front (one ring, the missN-th, deliberately wide), else down the middle of the run
@@ -64,7 +64,7 @@ fs.mkdirSync(out, { recursive: true });
     const p1 = await pg.evaluate(() => __ski.game().s.p.slice()); console.log('stopped after (s)', ((Date.now() - t0) / 1000).toFixed(1), 'distance (m)', Math.hypot(p1[0] - p0[0][0], p1[2] - p0[0][2]).toFixed(1)); }
   await settle(300); await shot('过终点_成绩');
   await settle(1800); await shot('成绩页');
-  // (用户 18:54 UTC: 结束后就停下来): the skier brakes by himself; the game runs on in real time until he stands still
+   
   await pg.waitForFunction(() => __ski.game().s.speed < 0.6, null, { timeout: 15000 }).catch(() => console.log('did not stop, speed', 0));
   console.log('speed after finish', await pg.evaluate(() => __ski.game().s.speed.toFixed(2)), 'mode', await pg.evaluate(() => __ski.game().mode)); await shot('刹停');
   const p0 = await pg.evaluate(() => __ski.game().s.p.slice()); await settle(3000);

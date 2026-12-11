@@ -1,4 +1,4 @@
-// 菜单方案 B（2026-11-22）做出来以后的真实截图 + 几个排版量数：首页、挑战面板带榜、滑雪中、暂停菜单、设置页、成绩卡、菜单里的排行榜。
+ 
 // Headless only: never opens a window.
 //   node tools/menu-b-shots.js <out dir> [html] [only=<regex on config ids>]
 const PW = require('playwright'), chromium = PW[process.env.ENGINE || 'chromium'];
@@ -23,8 +23,8 @@ const metrics = {};
     const pg = await ctx.newPage();
     const errs = []; pg.on('pageerror', e => errs.push(String(e))); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.addInitScript(c => {
-      localStorage.setItem('coldsmoke.lang', 'zh');
-      localStorage.setItem('coldsmoke.line2.a.b', JSON.stringify({ best: { score: 101.08 } }));          // (a best of this device, so the web card has something to show)
+      localStorage.setItem('byto.lang', 'zh');
+      localStorage.setItem('byto.line2.a.b', JSON.stringify({ best: { score: 101.08 } }));          // (a best of this device, so the web card has something to show)
       const s = c.safe, st = document.createElement('style');
       st.textContent = '#app{--sl:' + s.l + 'px!important;--sr:' + s.r + 'px!important;--st:' + s.t + 'px!important;--sb:' + s.b + 'px!important}';
       document.addEventListener('DOMContentLoaded', () => {
@@ -74,7 +74,7 @@ const metrics = {};
     await shot('4暂停菜单');
     if (c.xhs) { await pg.evaluate(() => document.querySelector('#menu nav [data-sec="rank"]').click()); await pg.waitForTimeout(1500); await shot('5菜单里的排行榜'); }
     await pg.evaluate(() => __ski.ui().menu(false)); await pg.waitForTimeout(800);
-    // a challenge line: its menu says 重来这条线; the result card has 看排行榜
+     
     await pg.evaluate(() => { __ski.ui().toTop(); });
     await pg.waitForFunction(() => __ski.ui().state === 'title', null, { timeout: 60000 }); await pg.waitForTimeout(1500);
     await pg.evaluate(() => { const V = __ski.m.Variants; V.set('ringdiff', 'b'); V.set('rline', 'a'); __rings.chal = true; __ski.ui().go(); });

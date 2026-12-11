@@ -1,6 +1,6 @@
-// "分摊到多帧"的原型安不安全：一段滑行里，排队的带子最多攒了多少条、每层窗口边上最多有几行（列）还没生成。
-// 网格只画到窗口中心 ±64 格，窗口是 ±128 格，所以"没生成的行数"只要远小于 64，就不可能被画到。
-// 用法: node sliceq.js [帧数=1800] [CPU 降速倍数=1]   （PAGE=别的页面；Q=额外地址参数）
+ 
+ 
+ 
 const { chromium } = require('playwright'), path = require('path');
 const [NF = '1800', RATE = '1'] = process.argv.slice(2);
 (async () => {
@@ -12,7 +12,7 @@ const [NF = '1800', RATE = '1'] = process.argv.slice(2);
   await page.evaluate(() => { window.__ski.sim(6, window.__ski.pilot(), { draw: false }); const gl = __perf.gl; gl.drawElementsInstanced = () => { }; gl.drawArraysInstanced = () => { }; gl.clear = () => { }; });
   const r = await page.evaluate(([nf]) => {
     const I = __int, T = I.Terrain, pilot = window.__ski.pilot();
-    for (let i = 0; i < 200; i++) { window.__ski.input().script = pilot(window.__ski.game().runT); I.tick(1 / 60, true); }      // 先把"瞬移"攒下的队列干完
+    for (let i = 0; i < 200; i++) { window.__ski.input().script = pilot(window.__ski.game().runT); I.tick(1 / 60, true); }       
     let maxQ = 0, sumQ = 0, maxK = 0, maxSp = 0; const pend = T.levels.map(() => [0, 0, 0, 0]), lagX = T.levels.map(() => 0);
     for (let f = 0; f < nf; f++) {
       window.__ski.input().script = pilot(window.__ski.game().runT); I.tick(1 / 60, true);

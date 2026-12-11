@@ -1,9 +1,9 @@
-// (用户 2026-11-19 19:29 UTC，iPhone 横屏截图：「画面 responsive 完全一塌糊涂…挤在一起被 crop out」「连点开始挑战的开始都点不到」「整体排查一遍所有尺寸」)
+ 
 // Every panel of the game, laid out at the sizes of the phones and screens it runs on, measured (no pictures): each piece of text and each
-// button must lie inside the frame's safe area (notch, home bar, and in 小红书 the host's own buttons), must not be cut off by the panel it
+ 
 // sits in, must not have its words run out of its box, and a button must be the thing a finger at its middle actually lands on.
 // Phones are checked both ways the game meets them: held sideways, and held upright with the game turning the picture itself (#app.rot),
-// inside 小红书 (the host's buttons along the top of the screen) and outside it.
+ 
 //   node tools/layout-check.js [out.json] [only=<regex on the names>] [html]     exit 1 when anything is wrong
 const PW = require('playwright'), ENGINE = process.env.ENGINE || 'chromium', chromium = PW[ENGINE];          // (ENGINE=webkit: Safari's engine, as on an iPhone; the 21:15 UTC break showed only there)
 const fs = require('fs'), path = require('path');
@@ -26,7 +26,7 @@ for (const [n, w, h, notch, home] of PH) {
 }
 CFG.push({ name: 'iPhone Safari 竖拿 网站', vw: 375, vh: 627, touch: true, safe: { l: 0, r: 0, t: 0, b: 0 }, xhs: false }, { name: 'iPhone Safari 横拿 网站', vw: 812, vh: 340, touch: true, safe: { l: 47, r: 47, t: 0, b: 0 }, xhs: false });          // (between Safari's own bars)
 for (const [w, h] of [[1024, 640], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) CFG.push({ name: '桌面 ' + w + 'x' + h, vw: w, vh: h, touch: false, safe: { l: 0, r: 0, t: 0, b: 0 }, xhs: false });
-const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面 1280x720']);          // (English only where the website is: 小红书 needs no English, 用户 2026-11-19 21:18 UTC)
+const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面 1280x720']);           
 
 (async () => {
   const b = await chromium.launch({ headless: true });
@@ -37,7 +37,7 @@ const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面
     const ctx = await b.newContext({ viewport: { width: c.vw, height: c.vh }, isMobile: c.touch, hasTouch: c.touch, locale: loc, deviceScaleFactor: 1 });
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.addInitScript(([c, loc]) => {
-      localStorage.setItem('coldsmoke.lang', loc.startsWith('en') ? 'en' : 'zh');
+      localStorage.setItem('byto.lang', loc.startsWith('en') ? 'en' : 'zh');
       // the safe insets: env() cannot be set from a page, so the frame's own variables are, the way the template maps them (turned or not)
       const s = c.safe, rot = c.touch && c.vh > c.vw * 1.04;
       const f = rot ? { l: s.t, r: s.b, t: s.r, b: s.l } : s;
@@ -45,7 +45,7 @@ const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面
       st.textContent = '#app,#app.rot,#app.rot.flip{--sl:' + f.l + 'px!important;--sr:' + f.r + 'px!important;--st:' + f.t + 'px!important;--sb:' + f.b + 'px!important}';
       document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st));
       if (c.xhs) {
-        // the host's three buttons in a row along the top of the screen (back on the left; 我 and share on the right), as on the owner's phone
+         
         const top = s.t + 10, sz = 34, W = c.vw;
         const mb = { back: { left: 12 + s.l, top, width: sz, height: sz }, me: { left: W - 12 - s.r - sz * 2 - 10, top, width: sz, height: sz }, share: { left: W - 12 - s.r - sz, top, width: sz, height: sz } };
         for (const k in mb) { mb[k].right = mb[k].left + mb[k].width; mb[k].bottom = mb[k].top + mb[k].height; }
@@ -77,11 +77,11 @@ const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面
       const nm = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '')) + ' "' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24) + '"';
       const where = e => { const p = []; for (let q = e.parentElement; q && q !== app && p.length < 3; q = q.parentElement) if (q.id) p.push('#' + q.id); return p.reverse().join(' '); };
       const probs = [], under = new Set();
-      // (Safari places position:sticky wrongly inside the frame the game turns a quarter: 用户 2026-11-19 21:15 UTC 截图, 开始挑战 in the middle of its panel. None at all inside #app)
+       
       for (const e of app.querySelectorAll('*')) if (getComputedStyle(e).position === 'sticky') probs.push({ k: '用了 position:sticky（Safari 转画面时会错位）', id: e.id || e.className });
       if (!document.querySelector('meta[name=viewport]')) probs.push({ k: '页面没有 viewport（手机会按 980 px 宽排版再整页缩小）', id: document.title });
       // (a panel over the whole frame, like the route card: what lies under it is out of play until it closes, not a fault)
-      const modal = (e, hit) => { for (let q = hit; q && q !== app; q = q.parentElement) { if (q.contains(e)) return false; if (q.id === 'rpick' || q.id === 'pkscrim') return true; const Q = box(q.getBoundingClientRect());          // (the 挑战 panel is a layer too: what it lies over is out of play, 菜单方案 B made it wide)
+      const modal = (e, hit) => { for (let q = hit; q && q !== app; q = q.parentElement) { if (q.contains(e)) return false; if (q.id === 'rpick' || q.id === 'pkscrim') return true; const Q = box(q.getBoundingClientRect());           
          if ((Q.r - Q.l) * (Q.b - Q.t) > W * H * 0.85) return true; } return false; };
       const sticky = e => { for (let q = e; q && q !== app; q = q.parentElement) if (getComputedStyle(q).position === 'sticky') return q; return null; };
       for (const e of app.querySelectorAll('*')) {
@@ -150,7 +150,7 @@ const EN = new Set(['iPhone Safari 竖拿 网站', 'Android 360 横拿', '桌面
     if (c.touch) { await pg.evaluate(() => document.getElementById('app').classList.add('tiltfa')); await pg.waitForTimeout(300); res.push(await look('挑战中 · 倾斜转弯（▲▼）')); await pg.evaluate(() => document.getElementById('app').classList.remove('tiltfa')); }
     await pg.evaluate(() => __ski.ui().pause()); await pg.waitForTimeout(900); res.push(await look('暂停菜单'));
     await pg.evaluate(() => __ski.ui().menu(false)); await pg.waitForTimeout(300);
-    await pg.evaluate(() => { __rings.finishNow(); }); await pg.waitForTimeout(3200);          // (the card slides in after 0.35 s, over 0.6 s; headless pages run their timers late) res.push(await look('成绩卡'));
+    await pg.evaluate(() => { __rings.finishNow(); }); await pg.waitForTimeout(3200);           
     const cbs = await pg.evaluate(() => [...document.querySelectorAll('#rline [data-cb]')].map(x => x.textContent));
     for (let i = 0; i < cbs.length; i++) {
       await pg.evaluate(i => document.querySelectorAll('#rline [data-cb]')[i].click(), i); await pg.waitForTimeout(1500);

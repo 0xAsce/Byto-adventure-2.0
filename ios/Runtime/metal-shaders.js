@@ -29,7 +29,7 @@ function metalShader(desc) {
     });
   // Fragment position is physical in a rate-mapped pass. Reconstruct logical
   // screen pixels for effects that index the scene by position.
-  const logicalPosition = self.COLD_SMOKE?.spatial && /v\.clip\.(?:x|y)/.test(desc.fs || '');
+  const logicalPosition = self.BYTO_ADVENTURE?.spatial && /v\.clip\.(?:x|y)/.test(desc.fs || '');
   const common = [
     '#include <metal_stdlib>', 'using namespace metal;',
     '#define tex(t,p) t.sample(t##_s,(p))',

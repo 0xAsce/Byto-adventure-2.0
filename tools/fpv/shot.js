@@ -1,9 +1,9 @@
-// 第一视角修前修后：同一段滑行、同一时刻，各出一张图（雪道上，不在空中）。
-// 用法: node tools/fpv/shot.js <页面 html> <输出目录> <前缀> [宽=1600] [高=1000] [额外 query，如 "&v-fpcam=a"]
-// REALGPU=1 用本机显卡（Mac 上用这个）；总是无头、无窗口，只用 playwright 自带的 Chromium（不碰系统里的 Chrome）。
+ 
+ 
+ 
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const [PAGE, OUT, TAG, W = '1600', H = '1000', Q = ''] = process.argv.slice(2);
-// seed: 哪座山；t: 滑多少秒再拍；amp/period: 测试驾驶员转弯多大、多快；tuck: 最后几秒压低
+ 
 const CASES = [
   { id: '1_起步慢滑', seed: 0, t: 4 },
   { id: '2_中速转弯', seed: 0, t: 17 },
